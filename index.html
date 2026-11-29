@@ -2270,13 +2270,20 @@ function paintReader(id, surah, failed) {
     if (state.scrollToVerse) {
         const wanted = state.scrollToVerse;
         state.scrollToVerse = null;
-        const row = verses.querySelector(`.ayah[data-num="${wanted}"]`);
-        if (row) {
+        // Translations and the basmala arrive after first paint and shift every row,
+        // so the jump retargets a few times instead of trusting the first layout.
+        const jump = () => {
+            if (state.open !== id) return;
+            const row = verses.querySelector(`.ayah[data-num="${wanted}"]`);
+            if (!row) return;
             saveLast(id, wanted);
             for (const other of verses.querySelectorAll('.ayah')) other.classList.remove('is-marked');
             row.classList.add('is-marked');
             row.scrollIntoView({ block: 'center' });
-        }
+        };
+        jump();
+        setTimeout(jump, 600);
+        setTimeout(jump, 1800);
     }
 }
 
