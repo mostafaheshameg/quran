@@ -41,7 +41,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
+    :root:not([data-theme]) {
         --bg: #0b1512;
         --bg-2: #101d19;
         --surface: #13211d;
@@ -81,6 +81,111 @@
     --shadow-lift: 0 2px 8px rgba(0, 0, 0, .5), 0 16px 36px rgba(0, 0, 0, .45);
     color-scheme: dark;
 }
+
+/* warm paper, like a classic mushaf page */
+:root[data-theme="paper"] {
+    --bg: #f3ead6;
+    --bg-2: #eadfc6;
+    --surface: #fbf5e6;
+    --ink: #3a2e18;
+    --muted: #7c6a48;
+    --line: #e0d2ae;
+    --brand: #6d5518;
+    --brand-2: #86691f;
+    --on-brand: #fdf7e7;
+    --gold: #8f6b14;
+    --gold-soft: #eee0ba;
+    --danger: #a4271f;
+    --danger-bg: #f7ebe2;
+    --danger-line: #e5c4b8;
+    --shadow: 0 1px 2px rgba(58, 46, 24, .06), 0 8px 24px rgba(58, 46, 24, .08);
+    --shadow-lift: 0 2px 6px rgba(58, 46, 24, .10), 0 14px 32px rgba(58, 46, 24, .12);
+    color-scheme: light;
+}
+
+/* deep emerald with gold accents */
+:root[data-theme="emerald"] {
+    --bg: #04231e;
+    --bg-2: #07302a;
+    --surface: #0a3a32;
+    --ink: #ecf6ef;
+    --muted: #8fb5a7;
+    --line: #165146;
+    --brand: #c9a24b;
+    --brand-2: #ddb75e;
+    --on-brand: #221a04;
+    --gold: #d9b45f;
+    --gold-soft: #2f2c12;
+    --danger: #ff9d94;
+    --danger-bg: #2c1512;
+    --danger-line: #552620;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .45), 0 10px 26px rgba(0, 0, 0, .4);
+    --shadow-lift: 0 2px 8px rgba(0, 0, 0, .5), 0 16px 36px rgba(0, 0, 0, .5);
+    color-scheme: dark;
+}
+
+/* midnight blue */
+:root[data-theme="midnight"] {
+    --bg: #0c1424;
+    --bg-2: #111c33;
+    --surface: #152238;
+    --ink: #e9eefa;
+    --muted: #94a4c6;
+    --line: #24365c;
+    --brand: #5b8def;
+    --brand-2: #74a0f4;
+    --on-brand: #081226;
+    --gold: #e0b56a;
+    --gold-soft: #33304a;
+    --danger: #ffa8a0;
+    --danger-bg: #2a161d;
+    --danger-line: #52262f;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .45), 0 10px 26px rgba(0, 0, 0, .4);
+    --shadow-lift: 0 2px 8px rgba(0, 0, 0, .5), 0 16px 36px rgba(0, 0, 0, .5);
+    color-scheme: dark;
+}
+
+/* theme picker sheet */
+.theme-sheet-backdrop {
+    position: fixed; inset: 0; z-index: 100;
+    background: rgba(0, 0, 0, .45);
+    display: flex; align-items: flex-end; justify-content: center;
+}
+.theme-sheet {
+    background: var(--surface); color: var(--ink);
+    width: min(430px, 100%);
+    border: 1px solid var(--line); border-bottom: none;
+    border-radius: var(--radius) var(--radius) 0 0;
+    box-shadow: var(--shadow-lift);
+    padding: 16px 14px calc(16px + env(safe-area-inset-bottom, 0px));
+}
+.theme-sheet h2 { margin: 0 4px 10px; font-size: 16px; }
+.theme-option {
+    display: flex; align-items: center; gap: 12px;
+    width: 100%; padding: 12px 10px;
+    border: 1px solid transparent; border-radius: 12px;
+    background: none; color: var(--ink);
+    font: inherit; text-align: start; cursor: pointer;
+}
+.theme-option:hover, .theme-option:focus-visible { background: var(--bg-2); }
+.theme-option.is-active { border-color: var(--brand); }
+.theme-swatch { width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--line); flex: none; }
+.theme-hint { font-size: 12px; color: var(--muted); }
+.theme-check { margin-inline-start: auto; color: var(--brand); font-weight: 700; }
+
+/* icons inside buttons and fields */
+.play-ic { display: inline-flex; }
+.ayah-play, .ayah-tafsir { display: inline-flex; align-items: center; gap: 6px; }
+.ayah-play svg, .ayah-tafsir svg { width: 14px; height: 14px; display: block; }
+.button[data-main-play] { display: inline-flex; align-items: center; gap: 8px; }
+.button[data-main-play] svg { width: 16px; height: 16px; display: block; }
+.search-wrap { position: relative; width: 100%; }
+.search-wrap > svg {
+    position: absolute; inset-inline-start: 14px; top: 50%;
+    transform: translateY(-50%);
+    width: 18px; height: 18px; color: var(--muted); pointer-events: none;
+}
+.search-wrap .search { padding-inline-start: 42px; }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
@@ -545,25 +650,69 @@ const app = document.getElementById('app');
 /* ---------- theme ---------- */
 
 const THEME_KEY = 'quran.theme.v1';
-let themeMode = (() => { try { return localStorage.getItem(THEME_KEY) || 'auto'; } catch (error) { return 'auto'; } })();
+const THEMES = [
+    { id: 'auto', label: 'تلقائي', hint: 'حسب الجهاز', swatch: 'linear-gradient(135deg, #f7f3ea 50%, #13211d 50%)' },
+    { id: 'light', label: 'فاتح', swatch: '#f7f3ea' },
+    { id: 'dark', label: 'داكن', swatch: '#13211d' },
+    { id: 'paper', label: 'ورقي', swatch: '#f3ead6' },
+    { id: 'emerald', label: 'زمردي', swatch: '#0a3a32' },
+    { id: 'midnight', label: 'ليلي أزرق', swatch: '#152238' },
+];
+const THEME_IDS = THEMES.map((item) => item.id);
+const THEME_META = { light: '#0f3d3e', dark: '#0b1512', paper: '#6d5518', emerald: '#04231e', midnight: '#0c1424' };
+let themeMode = (() => {
+    try {
+        const value = localStorage.getItem(THEME_KEY);
+        return THEME_IDS.includes(value) ? value : 'auto';
+    } catch (error) { return 'auto'; }
+})();
 const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+function themeLabel(id) {
+    const found = THEMES.find((item) => item.id === id);
+    return found ? found.label : 'تلقائي';
+}
 
 function applyTheme() {
     const root = document.documentElement;
     if (themeMode === 'auto') root.removeAttribute('data-theme');
     else root.setAttribute('data-theme', themeMode);
-    const dark = themeMode === 'dark' || (themeMode === 'auto' && darkQuery.matches);
+    const dark = themeMode === 'dark' || themeMode === 'emerald' || themeMode === 'midnight' || (themeMode === 'auto' && darkQuery.matches);
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', dark ? '#0b1512' : '#0f3d3e');
+    if (meta) meta.setAttribute('content', THEME_META[themeMode] || (dark ? '#0b1512' : '#0f3d3e'));
     document.querySelectorAll('[data-theme-label]').forEach((node) => {
-        node.textContent = themeMode === 'auto' ? 'تلقائي' : themeMode === 'dark' ? 'داكن' : 'فاتح';
+        node.textContent = themeLabel(themeMode);
     });
 }
 
-function cycleTheme() {
-    themeMode = themeMode === 'auto' ? 'light' : themeMode === 'light' ? 'dark' : 'auto';
+function setTheme(mode) {
+    themeMode = THEME_IDS.includes(mode) ? mode : 'auto';
     try { localStorage.setItem(THEME_KEY, themeMode); } catch (error) { /* storage may be blocked */ }
     applyTheme();
+}
+
+let themeSheet = null;
+
+function closeThemeSheet() {
+    if (themeSheet) { themeSheet.remove(); themeSheet = null; }
+}
+
+function openThemeSheet() {
+    closeThemeSheet();
+    const backdrop = h('div', { class: 'theme-sheet-backdrop', onclick: (event) => { if (event.target === backdrop) closeThemeSheet(); } });
+    backdrop.append(h('div', { class: 'theme-sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'اختيار المظهر' },
+        h('h2', { text: 'المظهر' }),
+        THEMES.map((item) => h('button', {
+            type: 'button',
+            class: themeMode === item.id ? 'theme-option is-active' : 'theme-option',
+            onclick: () => { setTheme(item.id); closeThemeSheet(); },
+        },
+            h('span', { class: 'theme-swatch', style: `background: ${item.swatch}` }),
+            h('span', { class: 'theme-name', text: item.label }),
+            item.hint ? h('span', { class: 'theme-hint', text: item.hint }) : null,
+            themeMode === item.id ? h('span', { class: 'theme-check', text: '✓' }) : null))));
+    document.body.append(backdrop);
+    themeSheet = backdrop;
 }
 
 darkQuery.addEventListener('change', () => { if (themeMode === 'auto') applyTheme(); });
@@ -607,6 +756,18 @@ function h(tag, props, ...children) {
     return node;
 }
 
+// One consistent 24x24 stroke icon set. Every icon strokes currentColor, so it always
+// takes its colour from the active theme and never clashes with it.
+const ICONS = {
+    book: ['M12 6.5C10.6 5.1 8.5 4.5 5.6 4.5c-.8 0-1.5.06-2.1.2v14.6c.6-.14 1.3-.2 2.1-.2 2.9 0 5 .6 6.4 2 1.4-1.4 3.5-2 6.4-2 .8 0 1.5.06 2.1.2V4.7c-.6-.14-1.3-.2-2.1-.2-2.9 0-5 .6-6.4 2z', 'M12 6.5v14.6'],
+    bookmark: ['M7 3.5h10a.5.5 0 0 1 .5.5v16l-5.5-3.3L6.5 20V4a.5.5 0 0 1 .5-.5z'],
+    palette: ['M12 3a9 9 0 1 0 0 18c1 0 1.7-.8 1.7-1.7 0-.5-.2-.9-.5-1.2-.3-.4-.5-.8-.5-1.2 0-1 .8-1.7 1.7-1.7h2A4.6 4.6 0 0 0 21 10.5C20.4 6.4 16.6 3 12 3z', 'M7.6 10.6h.01', 'M10.4 7.4h.01', 'M15 8.6h.01'],
+    search: ['M11 4.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13z', 'M20 20l-4.3-4.3'],
+    play: ['M8 5.5v13l10.5-6.5z'],
+    pause: ['M9 5.5v13', 'M15 5.5v13'],
+    tafsir: ['M6.5 3.5h8l3 3V20a.5.5 0 0 1-.5.5H7a.5.5 0 0 1-.5-.5z', 'M9.5 11.5h5', 'M9.5 15.5h5'],
+};
+
 function icon(paths) {
     const node = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     node.setAttribute('viewBox', '0 0 24 24');
@@ -625,8 +786,8 @@ function icon(paths) {
 }
 
 function themeButton() {
-    return h('button', { type: 'button', class: 'theme-toggle', 'aria-label': 'تغيير المظهر', onclick: cycleTheme },
-        icon(['M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z']),
+    return h('button', { type: 'button', class: 'theme-toggle', 'aria-label': 'تغيير المظهر', onclick: openThemeSheet },
+        icon(ICONS.palette),
         h('span', { 'data-theme-label': '', text: 'تلقائي' }));
 }
 
@@ -635,16 +796,16 @@ let chromeBar = null;
 function tabBar(active) {
     const tabs = [
         h('a', { class: active === 'home' ? 'tab is-active' : 'tab', href: '#/' },
-            icon(['M4 5.5A1.5 1.5 0 0 1 5.5 4H10v16H5.5A1.5 1.5 0 0 1 4 18.5z', 'M14 4h4.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H14z']),
+            icon(ICONS.book),
             h('span', { text: 'السور' })),
     ];
     if (state.last) {
         tabs.push(h('a', { class: active === 'reader' ? 'tab is-active' : 'tab', href: `#/surah/${state.last.surah}` },
-            icon(['M6 3.5h9l3 3V20a.5.5 0 0 1-.5.5h-11A.5.5 0 0 1 6 20z', 'M9 12h6', 'M9 16h4']),
+            icon(ICONS.bookmark),
             h('span', { text: 'متابعة' })));
     }
-    tabs.push(h('button', { type: 'button', class: 'tab', 'aria-label': 'تغيير المظهر', onclick: cycleTheme },
-        icon(['M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z', 'M12 3v18']),
+    tabs.push(h('button', { type: 'button', class: 'tab', 'aria-label': 'تغيير المظهر', onclick: openThemeSheet },
+        icon(ICONS.palette),
         h('span', { 'data-theme-label': '', text: 'تلقائي' })));
     return h('nav', { class: 'tabbar', 'aria-label': 'التنقل' }, tabs);
 }
@@ -915,7 +1076,11 @@ function paintAudio() {
     if (bar) {
         const main = bar.querySelector('[data-main-play]');
         if (main) {
-            main.textContent = state.playing === null ? 'استمع للسورة' : 'إيقاف الاستماع';
+            const label = main.querySelector('[data-play-label]');
+            if (label) label.textContent = state.playing === null ? 'استمع للسورة' : 'إيقاف الاستماع';
+            const icPlay = main.querySelector('[data-ic-play]');
+            const icPause = main.querySelector('[data-ic-pause]');
+            if (icPlay && icPause) { icPlay.hidden = state.playing !== null; icPause.hidden = state.playing === null; }
             main.classList.toggle('is-playing', state.playing !== null);
         }
         const status = bar.querySelector('[data-status]');
@@ -931,7 +1096,11 @@ function paintAudio() {
     }
     for (const button of document.querySelectorAll('.ayah-play')) {
         const number = Number(button.dataset.num);
-        button.textContent = state.preparing === number ? '…' : state.playing === number ? 'إيقاف' : 'استمع';
+        const label = button.querySelector('[data-play-label]');
+        if (label) label.textContent = state.preparing === number ? '…' : state.playing === number ? 'إيقاف' : 'استمع';
+        const icPlay = button.querySelector('[data-ic-play]');
+        const icPause = button.querySelector('[data-ic-pause]');
+        if (icPlay && icPause) { icPlay.hidden = state.playing === number; icPause.hidden = state.playing !== number; }
         button.classList.toggle('is-playing', state.playing === number);
     }
 }
@@ -1015,7 +1184,9 @@ function paintHome(chapters) {
             location.hash = `#/search/${encodeURIComponent(value)}`;
         },
     });
-    view.append(h('div', { class: 'search-box' }, search, verseSearch));
+    view.append(h('div', { class: 'search-box' },
+        h('div', { class: 'search-wrap' }, icon(ICONS.search), search),
+        h('div', { class: 'search-wrap' }, icon(ICONS.search), verseSearch)));
 
     if (state.chaptersFailed) {
         view.append(errorBox('تعذّر تحميل قائمة السور', 'لم يصل رد من مصدر النص. تحقق من اتصالك بالإنترنت، ثم حاول مرة أخرى.', () => { state.chapters = null; showHome(); }));
@@ -1103,7 +1274,10 @@ function paintReader(id, surah, failed) {
     document.title = `سورة ${chapter.name_arabic} — القرآن الكريم`;
 
     const status = h('span', { class: 'audio-status', 'data-status': '', role: 'status' });
-    const mainPlay = h('button', { type: 'button', class: 'button', 'data-main-play': '', onclick: () => play(state.playing === null ? 1 : state.playing) }, 'استمع للسورة');
+    const mainPlay = h('button', { type: 'button', class: 'button', 'data-main-play': '', onclick: () => play(state.playing === null ? 1 : state.playing) },
+        h('span', { class: 'play-ic', 'data-ic-play': '' }, icon(ICONS.play)),
+        h('span', { class: 'play-ic', 'data-ic-pause': '', hidden: true }, icon(ICONS.pause)),
+        h('span', { 'data-play-label': '', text: 'استمع للسورة' }));
     const audioError = h('p', { class: 'audio-error', 'data-audio-error': '', hidden: true, role: 'alert', text: 'لم يصل تسجيل هذه الآية. تحقق من اتصالك بالإنترنت، ثم حاول مرة أخرى.' });
     const audioBar = h('div', { class: 'audio-bar', id: 'audio-bar' },
         h('div', { class: 'audio-row' }, mainPlay, status),
@@ -1160,7 +1334,7 @@ function paintReader(id, surah, failed) {
             'aria-expanded': 'false',
             'aria-label': `تفسير الآية ${arabicNumber(verse.number)}`,
             onclick: () => toggleTafsir(tafsirButton, tafsirPanel, id, verse.number),
-        }, 'تفسير');
+        }, icon(ICONS.tafsir), 'تفسير');
         const row = h('div', { class: `ayah${position === verse.number ? ' is-marked' : ''}`, 'data-num': verse.number },
             h('div', { class: 'ayah-top' },
             h('p', { class: 'ayah-text' }, verse.text,
@@ -1183,7 +1357,10 @@ function paintReader(id, surah, failed) {
                     'aria-label': `استمع للآية ${arabicNumber(verse.number)}`,
                     disabled: !verse.audio,
                     onclick: () => play(verse.number),
-                }, 'استمع'),
+                },
+                    h('span', { class: 'play-ic', 'data-ic-play': '' }, icon(ICONS.play)),
+                    h('span', { class: 'play-ic', 'data-ic-pause': '', hidden: true }, icon(ICONS.pause)),
+                    h('span', { 'data-play-label': '', text: 'استمع' })),
                 tafsirButton)),
             tafsirPanel);
         verses.append(row);
