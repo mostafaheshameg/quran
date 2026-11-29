@@ -3,7 +3,7 @@
 // App shell and Quran data are cached separately: the shell updates with the app, the data keeps every
 // surah and recitation a reader has already opened so the app works with no connection.
 
-const VERSION = 'quran-v3';
+const VERSION = 'quran-v4';
 const SHELL = `${VERSION}-shell`;
 const DATA = `${VERSION}-data`;
 const SHELL_FILES = [
@@ -50,8 +50,16 @@ self.addEventListener('fetch', (event) => {
 
     if (url.origin === self.location.origin) {
         if (request.mode === 'navigate') {
+            // Network first, so a new version of the app arrives on the next load; the cached shell is
+            // only the fallback when there is no connection.
             event.respondWith(
-                caches.match('./index.html').then((hit) => hit || fetch(request)),
+                fetch(request)
+                    .then((response) => {
+                        const copy = response.clone();
+                        caches.open(SHELL).then((cache) => cache.put('./index.html', copy)).catch(() => {});
+                        return response;
+                    })
+                    .catch(() => caches.match('./index.html')),
             );
             return;
         }
