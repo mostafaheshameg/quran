@@ -378,7 +378,7 @@ a { color: inherit; }
 /* Reader */
 .reader-head {
     position: sticky;
-    top: 0;
+    top: 59px; /* sits just under the sticky app bar */
     z-index: 5;
     margin: 0 -14px;
     padding: 10px 14px 8px;
@@ -460,7 +460,7 @@ a { color: inherit; }
     flex: 1 1 auto;
     margin: 0;
     font-family: var(--arabic);
-    font-size: 24px;
+    font-size: var(--ayah-size, 26px);
     line-height: 2.05;
 }
 .ayah-num {
@@ -576,6 +576,240 @@ a { color: inherit; }
 .nav-bottom { border-bottom: 0; border-top: 1px solid var(--line); margin-top: 20px; }
 .nav-pages { display: flex; gap: 8px; }
 
+/* App bar */
+.appbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 10px 14px;
+    background: color-mix(in srgb, var(--bg) 82%, transparent);
+    backdrop-filter: saturate(1.5) blur(16px);
+    -webkit-backdrop-filter: saturate(1.5) blur(16px);
+    border-bottom: 1px solid var(--line);
+    transition: background-color .3s ease, border-color .3s ease;
+}
+.appbar-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -.01em;
+    text-decoration: none;
+    color: var(--ink);
+}
+.appbar-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--gold);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 18%, transparent);
+}
+.appbar-actions { display: flex; align-items: center; gap: 6px; }
+.icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
+    color: var(--muted);
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    text-decoration: none;
+    transition: transform .15s ease, color .2s ease, border-color .2s ease;
+}
+.icon-btn:active { transform: scale(.92); color: var(--brand); border-color: var(--brand); }
+.icon-btn svg { width: 18px; height: 18px; display: block; }
+.avatar-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--brand);
+    color: var(--on-brand);
+    font-size: 15px;
+    font-weight: 800;
+    text-decoration: none;
+    box-shadow: var(--shadow);
+    transition: transform .15s ease;
+}
+.avatar-btn:active { transform: scale(.92); }
+.avatar-btn svg { width: 18px; height: 18px; display: block; }
+
+/* Home hero */
+.hero {
+    position: relative;
+    overflow: hidden;
+    margin-top: 16px;
+    padding: 20px 18px;
+    border-radius: 22px;
+    background: linear-gradient(140deg, var(--brand), var(--brand-2));
+    color: var(--on-brand);
+    box-shadow: var(--shadow-lift);
+}
+.hero::after {
+    content: '';
+    position: absolute;
+    inset-inline-end: -42px;
+    top: -42px;
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--on-brand) 7%, transparent);
+    pointer-events: none;
+}
+.hero-kicker { margin: 0 0 8px; font-size: 12px; font-weight: 700; letter-spacing: .06em; opacity: .8; }
+.hero-ayah { margin: 0; font-family: var(--arabic); font-size: 23px; line-height: 2; }
+.hero-ref { margin: 8px 0 0; font-size: 12.5px; opacity: .85; }
+.hero-continue {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 14px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--on-brand) 12%, transparent);
+    color: inherit;
+    text-decoration: none;
+    transition: transform .15s ease, background-color .2s ease;
+}
+.hero-continue:active { transform: scale(.98); background: color-mix(in srgb, var(--on-brand) 18%, transparent); }
+.hero-continue-title { display: block; font-size: 14px; font-weight: 700; }
+.hero-continue-meta { display: block; font-size: 11.5px; opacity: .8; }
+.hero-skip { font-size: 16px; opacity: .75; }
+
+/* Surah cards depth */
+.surah { box-shadow: var(--shadow); }
+@media (hover: hover) {
+    .surah:hover { transform: translateY(-1px); box-shadow: var(--shadow-lift); border-color: color-mix(in srgb, var(--brand) 30%, var(--line)); }
+}
+
+/* Settings */
+.settings-group {
+    margin-top: 18px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+}
+.settings-group-title { margin: 0; padding: 14px 16px 2px; font-size: 12px; letter-spacing: .04em; color: var(--muted); }
+.setting-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-top: 1px solid var(--line); }
+.setting-row:first-of-type { border-top: 0; }
+.setting-label { font-size: 14.5px; font-weight: 600; }
+.setting-note { margin: 2px 0 0; font-size: 12px; color: var(--muted); font-weight: 400; }
+.setting-control { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; }
+.font-preview {
+    margin: 2px 16px 14px;
+    padding: 10px 14px;
+    border: 1px dashed var(--line);
+    border-radius: 12px;
+    font-family: var(--arabic);
+    font-size: var(--ayah-size, 26px);
+    line-height: 1.9;
+}
+.setting-range { accent-color: var(--brand); width: 130px; }
+.setting-value { min-width: 36px; text-align: center; font-size: 13px; color: var(--muted); }
+.switch {
+    position: relative;
+    width: 46px;
+    height: 26px;
+    flex: 0 0 auto;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--bg-2);
+    cursor: pointer;
+    transition: background-color .2s ease, border-color .2s ease;
+}
+.switch::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    inset-inline-start: 2px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+    transition: transform .2s ease;
+}
+.switch[aria-checked='true'] { background: var(--brand); border-color: var(--brand); }
+.switch[aria-checked='true']::after { transform: translateX(-20px); }
+.theme-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 10px 16px 16px; }
+.theme-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 6px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--ui);
+    font-size: 12px;
+    cursor: pointer;
+    transition: border-color .2s ease, box-shadow .2s ease;
+}
+.theme-cell.is-active { border-color: var(--brand); box-shadow: 0 0 0 2px color-mix(in srgb, var(--brand) 25%, transparent); }
+.theme-cell .theme-swatch { width: 30px; height: 30px; border-radius: 9px; border: 1px solid var(--line); }
+.danger-btn { border-color: var(--danger-line) !important; background: var(--danger-bg) !important; color: var(--danger) !important; }
+
+/* Profile */
+.profile-card {
+    margin-top: 18px;
+    padding: 22px 18px;
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    background: linear-gradient(160deg, var(--surface), var(--bg-2));
+    box-shadow: var(--shadow-lift);
+    text-align: center;
+}
+.avatar-xl {
+    width: 72px;
+    height: 72px;
+    margin: 0 auto 10px;
+    border-radius: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--brand);
+    color: var(--on-brand);
+    font-size: 30px;
+    font-weight: 800;
+    box-shadow: var(--shadow-lift);
+}
+.profile-name { margin: 0; font-size: 20px; font-weight: 800; }
+.profile-sub { margin: 4px 0 0; font-size: 12.5px; color: var(--muted); }
+.chips { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.chip { padding: 8px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); font-size: 12.5px; color: var(--muted); box-shadow: var(--shadow); }
+.chip strong { color: var(--ink); font-size: 14px; }
+.avatar-pick { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; padding: 12px 16px 18px; }
+.avatar-choice { width: 40px; height: 40px; border-radius: 14px; border: 2px solid transparent; cursor: pointer; }
+.avatar-choice.is-active { border-color: var(--brand); }
+.name-input {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 14px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--bg);
+    color: var(--ink);
+    font: inherit;
+}
+.bookmark-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+
 /* States */
 .loading { padding: 48px 0; text-align: center; color: var(--muted); }
 .error {
@@ -635,7 +869,7 @@ a { color: inherit; }
     .reader-head { margin: 0 -24px; padding: 12px 24px 10px; }
     .page-title { font-size: 31px; }
     .surah-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-    .ayah-text { font-size: 27px; }
+    .ayah-text { font-size: var(--ayah-size, 29px); }
     .ayah-play { min-height: 44px; }
     .tabbar {
         inset-inline: auto;
@@ -815,6 +1049,8 @@ const ICONS = {
     tafsir: ['M6.5 3.5h8l3 3V20a.5.5 0 0 1-.5.5H7a.5.5 0 0 1-.5-.5z', 'M9.5 11.5h5', 'M9.5 15.5h5'],
     clock: ['M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17z', 'M12 7.5V12l3 2'],
     repeat: ['M17 2.5l3 3-3 3', 'M20 5.5H8a4 4 0 0 0-4 4v1', 'M7 21.5l-3-3 3-3', 'M4 18.5h12a4 4 0 0 0 4-4v-1'],
+    gear: ['M12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8z', 'M18.9 12a6.9 6.9 0 0 0-.1-1.2l2-1.5-2-3.4-2.3 1a7.2 7.2 0 0 0-2-1.2L14 3.2h-4l-.5 2.5a7.2 7.2 0 0 0-2 1.2l-2.3-1-2 3.4 2 1.5a6.9 6.9 0 0 0 0 2.4l-2 1.5 2 3.4 2.3-1a7.2 7.2 0 0 0 2 1.2l.5 2.5h4l.5-2.5a7.2 7.2 0 0 0 2-1.2l2.3 1 2-3.4-2-1.5c.07-.4.1-.8.1-1.2z'],
+    user: ['M12 11.5a4 4 0 1 0 0-8 4 4 0 0 0 0 8z', 'M4.5 20.5c1.2-3.5 4-5.3 7.5-5.3s6.3 1.8 7.5 5.3'],
 };
 
 function icon(paths) {
@@ -834,6 +1070,111 @@ function icon(paths) {
     return node;
 }
 
+/* ---------- settings, profile, activity ---------- */
+
+const SETTINGS_KEY = 'quran.settings.v1';
+const PROFILE_KEY = 'quran.profile.v1';
+const BOOKMARKS_KEY = 'quran.bookmarks.v1';
+const ACTIVITY_KEY = 'quran.activity.v1';
+
+function readSettings() {
+    const fallback = { fontSize: 26, tafsir: true };
+    try {
+        const raw = JSON.parse(localStorage.getItem(SETTINGS_KEY));
+        if (!raw) return fallback;
+        return {
+            fontSize: Number.isFinite(raw.fontSize) ? Math.min(40, Math.max(20, raw.fontSize)) : fallback.fontSize,
+            tafsir: raw.tafsir !== false,
+        };
+    } catch (error) {
+        return fallback;
+    }
+}
+
+function saveSettings(patch) {
+    const next = Object.assign(readSettings(), patch);
+    try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(next)); } catch (error) { /* storage may be blocked */ }
+    applyFontSize();
+    return next;
+}
+
+function applyFontSize() {
+    document.documentElement.style.setProperty('--ayah-size', `${readSettings().fontSize}px`);
+}
+
+function readProfile() {
+    try {
+        const raw = JSON.parse(localStorage.getItem(PROFILE_KEY));
+        if (raw && typeof raw.name === 'string' && raw.name.trim()) return { name: raw.name.trim(), color: raw.color || 'brand' };
+    } catch (error) { /* storage may be blocked */ }
+    return null;
+}
+
+function saveProfile(profile) {
+    try { localStorage.setItem(PROFILE_KEY, JSON.stringify(profile)); } catch (error) { /* storage may be blocked */ }
+}
+
+function readBookmarks() {
+    try {
+        const raw = JSON.parse(localStorage.getItem(BOOKMARKS_KEY));
+        return Array.isArray(raw) ? raw.filter((item) => Number.isInteger(item && item.surah) && Number.isInteger(item.verse)) : [];
+    } catch (error) {
+        return [];
+    }
+}
+
+function addBookmark(surah, verse) {
+    const list = readBookmarks().filter((item) => !(item.surah === surah && item.verse === verse));
+    list.unshift({ surah, verse, at: Date.now() });
+    try { localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(list.slice(0, 50))); } catch (error) { /* storage may be blocked */ }
+}
+
+function markActivity() {
+    const today = new Date();
+    const stamp = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+    let days = [];
+    try { days = JSON.parse(localStorage.getItem(ACTIVITY_KEY)) || []; } catch (error) { days = []; }
+    if (!Array.isArray(days)) days = [];
+    if (!days.includes(stamp)) {
+        days.push(stamp);
+        try { localStorage.setItem(ACTIVITY_KEY, JSON.stringify(days.slice(-400))); } catch (error) { /* storage may be blocked */ }
+    }
+}
+
+function readStreak() {
+    let days = [];
+    try { days = JSON.parse(localStorage.getItem(ACTIVITY_KEY)) || []; } catch (error) { days = []; }
+    if (!Array.isArray(days)) return 0;
+    const set = new Set(days);
+    const cursor = new Date();
+    const key = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    if (!set.has(key(cursor))) cursor.setDate(cursor.getDate() - 1); // today not over yet; a live streak may rest on yesterday
+    let count = 0;
+    while (set.has(key(cursor))) {
+        count += 1;
+        cursor.setDate(cursor.getDate() - 1);
+    }
+    return count;
+}
+
+// Verse-of-the-day picks from a fixed list of references; the text itself always comes from the API.
+const DAILY_REFS = ['2:255', '13:28', '94:5', '94:6', '2:152', '39:53', '65:3', '3:139', '2:286', '14:7', '20:46', '16:97'];
+
+function dailyRef() {
+    const day = Math.floor(Date.now() / 86400000);
+    return DAILY_REFS[day % DAILY_REFS.length];
+}
+
+async function loadDailyVerse() {
+    const ref = dailyRef();
+    const body = await getJson(`${API}/verses/by_key/${ref}?fields=text_uthmani`);
+    const verse = body && body.verse;
+    const text = verse && typeof verse.text_uthmani === 'string' ? verse.text_uthmani.trim() : '';
+    if (!text) return null;
+    const [surah, ayah] = ref.split(':').map(Number);
+    return { text, surah, verse: ayah };
+}
+
 function themeButton() {
     return h('button', { type: 'button', class: 'theme-toggle', 'aria-label': 'تغيير المظهر', onclick: openThemeSheet },
         icon(ICONS.palette),
@@ -841,8 +1182,26 @@ function themeButton() {
 }
 
 let chromeBar = null;
+let appBar = null;
+
+function renderAppBar() {
+    const profile = readProfile();
+    const avatar = profile
+        ? h('a', { class: 'avatar-btn', href: '#/profile', 'aria-label': `حساب ${profile.name}` }, profile.name.trim().charAt(0))
+        : h('a', { class: 'avatar-btn', href: '#/profile', 'aria-label': 'تسجيل دخول' }, icon(ICONS.user));
+    const bar = h('header', { class: 'appbar' },
+        h('a', { class: 'appbar-brand', href: '#/', 'aria-label': 'القرآن الكريم — الرئيسية' }, 'القرآن', h('span', { class: 'appbar-dot' })),
+        h('div', { class: 'appbar-actions' },
+            h('button', { type: 'button', class: 'icon-btn', 'aria-label': 'تغيير المظهر', onclick: openThemeSheet }, icon(ICONS.palette)),
+            h('a', { class: 'icon-btn', href: '#/settings', 'aria-label': 'الإعدادات' }, icon(ICONS.gear)),
+            avatar));
+    if (appBar && appBar.parentNode) appBar.replaceWith(bar);
+    else document.body.prepend(bar);
+    appBar = bar;
+}
 
 function tabBar(active) {
+    const profile = readProfile();
     const tabs = [
         h('a', { class: active === 'home' ? 'tab is-active' : 'tab', href: '#/' },
             icon(ICONS.book),
@@ -856,9 +1215,9 @@ function tabBar(active) {
             icon(ICONS.bookmark),
             h('span', { text: 'متابعة' })));
     }
-    tabs.push(h('button', { type: 'button', class: 'tab', 'aria-label': 'تغيير المظهر', onclick: openThemeSheet },
-        icon(ICONS.palette),
-        h('span', { 'data-theme-label': '', text: themeLabel(themeMode) })));
+    tabs.push(h('a', { class: active === 'profile' ? 'tab is-active' : 'tab', href: '#/profile' },
+        icon(ICONS.user),
+        h('span', { text: profile ? 'حسابي' : 'تسجيل دخول' })));
     return h('nav', { class: 'tabbar', 'aria-label': 'التنقل' }, tabs);
 }
 
@@ -1272,18 +1631,33 @@ function paintHome(chapters) {
             h('div', { class: 'head-row' },
                 h('div', {},
                     h('h1', { class: 'page-title', text: 'القرآن الكريم' }),
-                    h('p', { class: 'page-meta', text: '١١٤ سورة' })),
-                themeButton()),
+                    h('p', { class: 'page-meta', text: '١١٤ سورة' }))),
             h('p', { class: 'page-intro', text: 'اقرأ السور بالرسم العثماني، واستمع للتلاوة آية بآية. النص والتلاوة من واجهة Quran.com، وتُجلب عند فتح السورة وتُحفظ على جهازك بعد ذلك.' })));
 
+    const hero = h('section', { class: 'hero' });
+    const heroAyah = h('p', { class: 'hero-ayah' });
+    const heroRef = h('p', { class: 'hero-ref' });
+    hero.append(h('p', { class: 'hero-kicker', text: 'آية اليوم' }), heroAyah, heroRef);
     if (state.last) {
-        const chapter = chapters ? chapters.find((item) => item.id === state.last.surah) : null;
-        view.append(h('section', { class: 'resume-section' },
-            h('p', { class: 'section-label', text: 'متابعة' }),
-            h('a', { class: 'resume', href: `#/surah/${state.last.surah}` },
-                h('span', { class: 'resume-title', text: chapter ? `تابع من سورة ${chapter.name_arabic}` : 'تابع القراءة' }),
-                h('span', { class: 'resume-meta', text: `الآية ${arabicNumber(state.last.verse)}` }))));
+        const lastChapter = chapters ? chapters.find((item) => item.id === state.last.surah) : null;
+        hero.append(h('a', { class: 'hero-continue', href: `#/surah/${state.last.surah}` },
+            h('span', {},
+                h('span', { class: 'hero-continue-title', text: lastChapter ? `تابع من سورة ${lastChapter.name_arabic}` : 'تابع القراءة' }),
+                h('span', { class: 'hero-continue-meta', text: `توقفت عند الآية ${arabicNumber(state.last.verse)}` })),
+            h('span', { class: 'hero-skip', text: '←' })));
     }
+    view.append(hero);
+    loadDailyVerse().then((daily) => {
+        if (!daily) throw new Error('daily');
+        heroAyah.textContent = daily.text;
+        const dailyChapter = chapters ? chapters.find((item) => item.id === daily.surah) : null;
+        heroRef.textContent = `${dailyChapter ? `سورة ${dailyChapter.name_arabic}` : ''} · الآية ${arabicNumber(daily.verse)}`;
+    }).catch(() => {
+        // No verse is ever invented: if the source does not answer, the hero shows only reading progress.
+        heroAyah.remove();
+        heroRef.remove();
+        if (!state.last) hero.remove();
+    });
 
     const search = h('input', {
         type: 'search',
@@ -1446,7 +1820,7 @@ function paintReader(id, surah, failed) {
             h('div', {},
                 h('h1', { class: 'page-title', text: `سورة ${chapter.name_arabic}` }),
                 h('p', { class: 'page-meta', text: `${versesLabel(chapter.verses_count)} · ${placeLabel(chapter.revelation_place)}` })),
-            h('div', { class: 'head-actions' }, themeButton(), back())),
+            h('div', { class: 'head-actions' }, back())),
         audioBar,
         repeatPanel,
         h('div', { class: 'translation-row' }, reciterSelect),
@@ -1464,16 +1838,17 @@ function paintReader(id, surah, failed) {
     view.append(h('p', { class: 'hint', text: 'اضغط رقم الآية لتحفظ موضعك، أو «استمع» لسماعها.' }));
 
     const position = state.last && state.last.surah === id ? state.last.verse : null;
+    const tafsirOn = readSettings().tafsir;
     const verses = h('div', { class: 'verses' });
     for (const verse of surah.verses) {
-        const tafsirPanel = h('div', { class: 'tafsir', hidden: true });
-        const tafsirButton = h('button', {
+        const tafsirPanel = tafsirOn ? h('div', { class: 'tafsir', hidden: true }) : null;
+        const tafsirButton = tafsirOn ? h('button', {
             type: 'button',
             class: 'ayah-tafsir',
             'aria-expanded': 'false',
             'aria-label': `تفسير الآية ${arabicNumber(verse.number)}`,
             onclick: () => toggleTafsir(tafsirButton, tafsirPanel, id, verse.number),
-        }, icon(ICONS.tafsir), 'تفسير');
+        }, icon(ICONS.tafsir), 'تفسير') : null;
         const row = h('div', { class: `ayah${position === verse.number ? ' is-marked' : ''}`, 'data-num': verse.number },
             h('div', { class: 'ayah-top' },
             h('p', { class: 'ayah-text' }, verse.text,
@@ -1483,6 +1858,8 @@ function paintReader(id, surah, failed) {
                     'aria-label': `احفظ موضعك عند الآية ${arabicNumber(verse.number)}`,
                     onclick: () => {
                         saveLast(id, verse.number);
+                        addBookmark(id, verse.number);
+                        markActivity();
                         state.marked = verse.number;
                         for (const other of document.querySelectorAll('.ayah')) other.classList.remove('is-marked');
                         row.classList.add('is-marked');
@@ -1501,7 +1878,7 @@ function paintReader(id, surah, failed) {
                     h('span', { class: 'play-ic', 'data-ic-pause': '', hidden: true }, icon(ICONS.pause)),
                     h('span', { 'data-play-label': '', text: 'استمع' })),
                 tafsirButton)),
-            tafsirPanel);
+            tafsirOn ? tafsirPanel : null);
         verses.append(row);
     }
     view.append(verses);
@@ -1577,7 +1954,7 @@ function paintSearch(query, chapters, result, failed) {
             h('div', {},
                 h('h1', { class: 'page-title', text: 'بحث في الآيات' }),
                 h('p', { class: 'page-meta', text: result ? `${arabicNumber(result.total_results)} نتيجة` : ' ' })),
-            h('div', { class: 'head-actions' }, themeButton(), h('a', { class: 'nav-link', href: '#/' }, 'كل السور'))),
+            h('div', { class: 'head-actions' }, h('a', { class: 'nav-link', href: '#/' }, 'كل السور'))),
         h('div', { class: 'search-box' }, field)));
 
     if (failed) {
@@ -1708,8 +2085,7 @@ function paintPrayer(place, times, failed) {
         h('div', { class: 'reader-head-row' },
             h('div', {},
                 h('h1', { class: 'page-title', text: 'مواقيت الصلاة' }),
-                h('p', { class: 'page-meta', text: 'بتوقيت جهازك · طريقة الحساب المصرية' })),
-            h('div', { class: 'head-actions' }, themeButton())));
+                h('p', { class: 'page-meta', text: 'بتوقيت جهازك · طريقة الحساب المصرية' }))));
     view.append(header);
 
     if (failed) {
@@ -1751,10 +2127,285 @@ function paintPrayer(place, times, failed) {
 
 /* ---------- routing ---------- */
 
+/* ---------- settings ---------- */
+
+function showSettings() {
+    ++token;
+    stopAudio();
+    state.open = null;
+    document.title = 'الإعدادات — القرآن الكريم';
+    paintSettings();
+}
+
+function paintSettings() {
+    const view = h('div', { class: 'view' });
+    renderTabBar('settings');
+    const settings = readSettings();
+
+    view.append(h('header', { class: 'page-head' },
+        h('h1', { class: 'page-title', text: 'الإعدادات' }),
+        h('p', { class: 'page-meta', text: 'تُحفظ كلها على جهازك' })));
+
+    // Font size
+    const fontValue = h('span', { class: 'setting-value', text: arabicNumber(settings.fontSize) });
+    const preview = h('div', { class: 'font-preview', text: 'نموذج لحجم خط الآيات' });
+    const range = h('input', {
+        type: 'range', class: 'setting-range', min: '20', max: '40', step: '1',
+        value: String(settings.fontSize), 'aria-label': 'حجم خط الآيات',
+        oninput: (event) => {
+            const size = Number(event.target.value);
+            fontValue.textContent = arabicNumber(size);
+            saveSettings({ fontSize: size });
+        },
+    });
+    view.append(h('section', { class: 'settings-group' },
+        h('h2', { class: 'settings-group-title', text: 'القراءة' }),
+        h('div', { class: 'setting-row' },
+            h('div', {}, h('div', { class: 'setting-label', text: 'حجم خط الآيات' })),
+            h('div', { class: 'setting-control' }, range, fontValue)),
+        preview));
+
+    // Tafsir toggle
+    const tafsirSwitch = h('button', {
+        type: 'button', class: 'switch', role: 'switch',
+        'aria-checked': String(settings.tafsir), 'aria-label': 'إظهار زر التفسير',
+        onclick: () => {
+            const next = saveSettings({ tafsir: !(tafsirSwitch.getAttribute('aria-checked') === 'true') });
+            tafsirSwitch.setAttribute('aria-checked', String(next.tafsir));
+        },
+    });
+    view.append(h('section', { class: 'settings-group' },
+        h('h2', { class: 'settings-group-title', text: 'التفسير' }),
+        h('div', { class: 'setting-row' },
+            h('div', {},
+                h('div', { class: 'setting-label', text: 'زر التفسير في السورة' }),
+                h('p', { class: 'setting-note', text: 'التفسير الميسّر من واجهة Quran.com' })),
+            tafsirSwitch)));
+
+    // Theme
+    view.append(h('section', { class: 'settings-group' },
+        h('h2', { class: 'settings-group-title', text: 'المظهر' }),
+        h('div', { class: 'theme-grid' },
+            THEMES.map((item) => h('button', {
+                type: 'button',
+                class: themeMode === item.id ? 'theme-cell is-active' : 'theme-cell',
+                onclick: (event) => {
+                    setTheme(item.id);
+                    for (const cell of event.target.closest('.theme-grid').children) cell.classList.remove('is-active');
+                    event.target.closest('.theme-cell').classList.add('is-active');
+                },
+            },
+                h('span', { class: 'theme-swatch', style: `background: ${item.swatch}` }),
+                h('span', { text: item.label }))))));
+
+    // Reciter and translation
+    const reciterSelect = h('select', {
+        class: 'translation-select', 'aria-label': 'القارئ',
+        onchange: (event) => {
+            state.reciter = Number(event.target.value);
+            try { localStorage.setItem(RECITER_KEY, String(state.reciter)); } catch (error) { /* storage may be blocked */ }
+        },
+    }, RECITERS.map((item) => h('option', { value: item.id, text: item.name, selected: state.reciter === item.id })));
+    const translationSelect = h('select', {
+        class: 'translation-select', 'aria-label': 'الترجمة',
+        onchange: (event) => {
+            state.translation = event.target.value;
+            try { localStorage.setItem(TRANS_KEY, state.translation); } catch (error) { /* storage may be blocked */ }
+        },
+    }, TRANSLATIONS.map((item) => h('option', { value: item.id, text: item.label, selected: state.translation === item.id })));
+    view.append(h('section', { class: 'settings-group' },
+        h('h2', { class: 'settings-group-title', text: 'التلاوة والترجمة' }),
+        h('div', { class: 'setting-row' },
+            h('div', { class: 'setting-label', text: 'القارئ' }),
+            h('div', { class: 'setting-control' }, reciterSelect)),
+        h('div', { class: 'setting-row' },
+            h('div', { class: 'setting-label', text: 'ترجمة المعاني' }),
+            h('div', { class: 'setting-control' }, translationSelect))));
+
+    // Prayer place
+    const place = readPlace();
+    const placeLabelNode = h('p', { class: 'setting-note', text: place && place.label ? place.label : 'المحلة الكبرى (الافتراضي)' });
+    view.append(h('section', { class: 'settings-group' },
+        h('h2', { class: 'settings-group-title', text: 'الصلاة' }),
+        h('div', { class: 'setting-row' },
+            h('div', {},
+                h('div', { class: 'setting-label', text: 'الموقع الافتراضي للمواقيت' }),
+                placeLabelNode),
+            h('div', { class: 'setting-control' },
+                h('button', {
+                    type: 'button', class: 'button button-secondary',
+                    onclick: (event) => {
+                        event.target.disabled = true;
+                        detectPlace().then((found) => {
+                            if (found) {
+                                try { localStorage.setItem(PLACE_KEY, JSON.stringify(found)); } catch (error) { /* storage may be blocked */ }
+                                placeLabelNode.textContent = found.label;
+                            }
+                            paintSettings();
+                        });
+                    },
+                }, 'استخدم موقعي'),
+                place ? h('button', {
+                    type: 'button', class: 'button button-secondary',
+                    onclick: () => {
+                        try { localStorage.removeItem(PLACE_KEY); } catch (error) { /* storage may be blocked */ }
+                        paintSettings();
+                    },
+                }, 'مسح') : null))));
+
+    // Reset
+    const resetButton = h('button', {
+        type: 'button', class: 'button danger-btn',
+        onclick: () => {
+            if (resetButton.dataset.armed !== '1') {
+                resetButton.dataset.armed = '1';
+                resetButton.textContent = 'اضغط مرة أخرى للتأكيد';
+                return;
+            }
+            try {
+                const keys = [];
+                for (let index = 0; index < localStorage.length; index += 1) {
+                    const key = localStorage.key(index);
+                    if (key && key.startsWith('quran.')) keys.push(key);
+                }
+                for (const key of keys) localStorage.removeItem(key);
+            } catch (error) { /* storage may be blocked */ }
+            location.hash = '#/';
+            location.reload();
+        },
+    }, 'مسح كل بيانات التطبيق');
+    view.append(h('section', { class: 'settings-group' },
+        h('h2', { class: 'settings-group-title', text: 'البيانات' }),
+        h('div', { class: 'setting-row' },
+            h('div', {},
+                h('div', { class: 'setting-label', text: 'إعادة الضبط' }),
+                h('p', { class: 'setting-note', text: 'يمسح الموضع المحفوظ والمظهر والإعدادات والملف الشخصي من هذا الجهاز' })),
+            resetButton)));
+
+    app.replaceChildren(view);
+}
+
+/* ---------- profile ---------- */
+
+const AVATAR_COLORS = ['#0f3d3e', '#6d5518', '#2f5d8a', '#7a3b2e', '#4a3b78', '#2e6b4f'];
+
+function showProfile() {
+    ++token;
+    stopAudio();
+    state.open = null;
+    document.title = 'تسجيل دخول — القرآن الكريم';
+    paintProfile();
+}
+
+function paintProfile() {
+    const view = h('div', { class: 'view' });
+    renderTabBar('profile');
+    const profile = readProfile();
+
+    view.append(h('header', { class: 'page-head' },
+        h('h1', { class: 'page-title', text: profile ? 'حسابي' : 'تسجيل دخول' }),
+        h('p', { class: 'page-meta', text: 'ملفك محفوظ على هذا الجهاز فقط' })));
+
+    if (!profile) {
+        const nameInput = h('input', { type: 'text', class: 'name-input', placeholder: 'اسمك', 'aria-label': 'اسمك', maxlength: '30' });
+        let picked = AVATAR_COLORS[0];
+        const picker = h('div', { class: 'avatar-pick' }, AVATAR_COLORS.map((color, index) => h('button', {
+            type: 'button',
+            class: index === 0 ? 'avatar-choice is-active' : 'avatar-choice',
+            style: `background: ${color}`,
+            'aria-label': `لون ${index + 1}`,
+            onclick: (event) => {
+                picked = color;
+                for (const cell of picker.children) cell.classList.remove('is-active');
+                event.target.classList.add('is-active');
+            },
+        })));
+        const error = h('p', { class: 'setting-note', style: 'color: var(--danger)', hidden: true, text: 'اكتب اسمك أولًا.' });
+        view.append(h('div', { class: 'profile-card' },
+            h('p', { class: 'profile-sub', text: 'أنشئ ملفًا محليًا: اسمك ولونك وعدد أيام مواظبتك ومواضعك المحفوظة. لا يُرسل أي شيء إلى أي خادم.' }),
+            h('div', { class: 'settings-group', style: 'text-align: start; margin-top: 14px' },
+                h('h2', { class: 'settings-group-title', text: 'الاسم' }),
+                h('div', { style: 'padding: 8px 16px 4px' }, nameInput),
+                h('h2', { class: 'settings-group-title', text: 'اللون' }),
+                picker),
+            error,
+            h('button', {
+                type: 'button', class: 'button', style: 'margin-top: 12px',
+                onclick: () => {
+                    const name = nameInput.value.trim();
+                    if (!name) { error.hidden = false; return; }
+                    saveProfile({ name, color: picked });
+                    renderAppBar();
+                    paintProfile();
+                },
+            }, 'إنشاء الملف')));
+    } else {
+        const streak = readStreak();
+        const bookmarks = readBookmarks();
+        const card = h('div', { class: 'profile-card' },
+            h('div', { class: 'avatar-xl', style: `background: ${profile.color}` }, profile.name.charAt(0)),
+            h('h2', { class: 'profile-name', text: profile.name }),
+            h('p', { class: 'profile-sub', text: 'حساب محلي على هذا الجهاز' }),
+            h('div', { class: 'chips' },
+                h('span', { class: 'chip' }, h('strong', { text: arabicNumber(streak) }), ` ${streak === 1 ? 'يوم' : 'أيام'} متتالية`),
+                h('span', { class: 'chip' }, h('strong', { text: arabicNumber(bookmarks.length) }), ' مواضع محفوظة')));
+        view.append(card);
+
+        if (state.last) {
+            view.append(h('section', { class: 'settings-group' },
+                h('h2', { class: 'settings-group-title', text: 'آخر قراءة' }),
+                h('div', { class: 'setting-row' },
+                    h('div', { class: 'setting-label', text: `سورة ${arabicNumber(state.last.surah)} · الآية ${arabicNumber(state.last.verse)}` }),
+                    h('a', { class: 'button button-secondary', href: `#/surah/${state.last.surah}`, style: 'text-decoration: none' }, 'تابع'))));
+        }
+
+        if (bookmarks.length) {
+            view.append(h('section', { class: 'settings-group' },
+                h('h2', { class: 'settings-group-title', text: 'المواضع المحفوظة' }),
+                h('div', { style: 'padding: 10px 16px 16px' },
+                    h('ul', { class: 'bookmark-list' }, bookmarks.slice(0, 10).map((mark) => h('li', {},
+                        h('a', { class: 'surah', href: `#/surah/${mark.surah}` },
+                            h('span', { class: 'surah-num', text: arabicNumber(mark.surah) }),
+                            h('span', { class: 'surah-name', text: `سورة ${arabicNumber(mark.surah)}` }),
+                            h('span', { class: 'surah-meta', text: `الآية ${arabicNumber(mark.verse)}` }))))))));
+        }
+
+        const deleteButton = h('button', {
+            type: 'button', class: 'button danger-btn',
+            onclick: () => {
+                if (deleteButton.dataset.armed !== '1') {
+                    deleteButton.dataset.armed = '1';
+                    deleteButton.textContent = 'اضغط مرة أخرى للتأكيد';
+                    return;
+                }
+                try { localStorage.removeItem(PROFILE_KEY); } catch (error) { /* storage may be blocked */ }
+                renderAppBar();
+                paintProfile();
+            },
+        }, 'حذف الملف');
+        view.append(h('section', { class: 'settings-group' },
+            h('div', { class: 'setting-row' },
+                h('div', {},
+                    h('div', { class: 'setting-label', text: 'إزالة الملف من هذا الجهاز' }),
+                    h('p', { class: 'setting-note', text: 'تبقى إعداداتك ومواضع قراءتك' })),
+                deleteButton)));
+    }
+
+    app.replaceChildren(view);
+}
+
 function route() {
     const hash = location.hash.replace(/^#\/?/, '');
     if (hash === 'prayer') {
         showPrayer();
+        return;
+    }
+    if (hash === 'settings') {
+        showSettings();
+        return;
+    }
+    if (hash === 'profile') {
+        showProfile();
         return;
     }
     const searchMatch = /^search\/(.+)$/.exec(hash);
@@ -1777,6 +2428,9 @@ function route() {
     showHome();
 }
 
+applyFontSize();
+renderAppBar();
+markActivity();
 window.addEventListener('hashchange', route);
 route();
 
