@@ -515,7 +515,22 @@ a { color: inherit; }
 
 const API = 'https://api.quran.com/api/v4';
 const AUDIO_ORIGIN = 'https://verses.quran.com/';
-const RECITER = 7; // Mishari Rashid al-Afasy
+// Reciter ids come from the Quran.com API /resources/recitations list; only the display names are ours.
+const RECITER_KEY = 'quran.reciter.v1';
+const RECITERS = [
+    { id: 7, name: 'مشاري راشد العفاسي' },
+    { id: 3, name: 'عبد الرحمن السديس' },
+    { id: 10, name: 'سعود الشريم' },
+    { id: 2, name: 'عبد الباسط عبد الصمد — مرتل' },
+    { id: 1, name: 'عبد الباسط عبد الصمد — مجود' },
+    { id: 6, name: 'محمود خليل الحصري' },
+    { id: 12, name: 'محمود خليل الحصري — المعلم' },
+    { id: 9, name: 'محمد صديق المنشاوي — مرتل' },
+    { id: 8, name: 'محمد صديق المنشاوي — مجود' },
+    { id: 4, name: 'أبو بكر الشاطري' },
+    { id: 5, name: 'هاني الرفاعي' },
+    { id: 11, name: 'محمد الطبلاوي' },
+];
 const TAFSIR_ID = 16; // Tafsir Muyassar (Arabic), from the Quran.com tafsir endpoints
 const TRANS_KEY = 'quran.translation.v1';
 const TRANSLATIONS = [
@@ -567,6 +582,7 @@ const state = {
     marked: null,
     last: readLast(),
     translation: readTranslation(),
+    reciter: readReciter(),
 };
 
 let token = 0;
@@ -690,6 +706,20 @@ async function loadTafsir(chapterId, ayah) {
     return { text, name: trimVerse(source.resource_name) || 'تفسير الميسر' };
 }
 
+function readReciter() {
+    try {
+        const value = Number(localStorage.getItem(RECITER_KEY));
+        return RECITERS.some((item) => item.id === value) ? value : 7;
+    } catch (error) {
+        return 7;
+    }
+}
+
+function reciterName() {
+    const found = RECITERS.find((item) => item.id === state.reciter);
+    return found ? found.name : RECITERS[0].name;
+}
+
 function readTranslation() {
     try {
         const value = localStorage.getItem(TRANS_KEY);
@@ -783,11 +813,12 @@ async function loadChapters() {
 }
 
 async function loadSurah(id) {
-    if (state.surahs.has(id)) return state.surahs.get(id);
+    const cached = state.surahs.get(id);
+    if (cached && cached.reciter === state.reciter) return cached;
     const [chapters, text, audio] = await Promise.all([
         loadChapters(),
         getJson(`${API}/quran/verses/uthmani?chapter_number=${id}`),
-        getJson(`${API}/recitations/${RECITER}/by_chapter/${id}?per_page=300`),
+        getJson(`${API}/recitations/${state.reciter}/by_chapter/${id}?per_page=300`),
     ]);
     const chapter = chapters.find((item) => item.id === id);
     if (!chapter) throw new Error('chapter');
@@ -804,7 +835,7 @@ async function loadSurah(id) {
         verses.push({ key, number, text: body, audio: audioByKey.get(key) || null });
     }
     if (!verses.length) throw new Error('text');
-    const surah = { chapter, verses };
+    const surah = { chapter, verses, reciter: state.reciter };
     state.surahs.set(id, surah);
     return surah;
 }
@@ -893,7 +924,7 @@ function paintAudio() {
                 ? 'جارٍ تجهيز التلاوة…'
                 : state.playing !== null
                     ? `تُتلى الآن الآية ${arabicNumber(state.playing)}`
-                    : 'بصوت مشاري راشد العفاسي';
+                    : `بصوت ${reciterName()}`;
         }
         const error = bar.querySelector('[data-audio-error]');
         if (error) error.hidden = !state.audioFailed;
@@ -1088,6 +1119,16 @@ function paintReader(id, surah, failed) {
         },
     }, TRANSLATIONS.map((item) => h('option', { value: item.id, text: item.label, selected: state.translation === item.id })));
 
+    const reciterSelect = h('select', {
+        class: 'translation-select',
+        'aria-label': 'القارئ',
+        onchange: (event) => {
+            state.reciter = Number(event.target.value);
+            try { localStorage.setItem(RECITER_KEY, String(state.reciter)); } catch (error) { /* storage may be blocked */ }
+            showReader(id);
+        },
+    }, RECITERS.map((item) => h('option', { value: item.id, text: item.name, selected: state.reciter === item.id })));
+
     const header = h('header', { class: 'reader-head' },
         h('div', { class: 'reader-head-row' },
             h('div', {},
@@ -1095,6 +1136,7 @@ function paintReader(id, surah, failed) {
                 h('p', { class: 'page-meta', text: `${versesLabel(chapter.verses_count)} · ${placeLabel(chapter.revelation_place)}` })),
             h('div', { class: 'head-actions' }, themeButton(), back())),
         audioBar,
+        h('div', { class: 'translation-row' }, reciterSelect),
         h('div', { class: 'translation-row' }, translationSelect));
 
     view.append(header);
