@@ -188,6 +188,34 @@
 }
 .search-wrap .search { padding-inline-start: 42px; }
 
+/* prayer times + qibla */
+.prayer-grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); padding: 14px 0 0; }
+.prayer-cell {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 14px; display: flex; flex-direction: column; gap: 4px; align-items: flex-start;
+    box-shadow: var(--shadow); transition: background-color .3s ease, border-color .3s ease;
+}
+.prayer-cell.is-next { border-color: var(--brand); background: color-mix(in srgb, var(--brand) 8%, var(--surface)); }
+.prayer-name { font-size: 15px; font-weight: 700; }
+.prayer-time { font-size: 20px; font-weight: 700; color: var(--brand); font-variant-numeric: tabular-nums; }
+.prayer-next-note { font-size: 12.5px; color: var(--gold); font-weight: 700; }
+.qibla-card {
+    margin-top: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 16px; display: flex; align-items: center; gap: 16px;
+    transition: background-color .3s ease, border-color .3s ease;
+}
+.qibla-compass {
+    width: 84px; height: 84px; border-radius: 50%; flex: none;
+    border: 2px solid var(--line); display: grid; place-items: center;
+    color: var(--gold); background: var(--bg-2);
+}
+.qibla-compass svg { width: 44px; height: 44px; display: block; transition: transform .2s ease; }
+.qibla-info { display: flex; flex-direction: column; gap: 4px; }
+.qibla-deg { font-size: 18px; font-weight: 700; color: var(--brand); }
+.qibla-note { font-size: 12.5px; color: var(--muted); line-height: 1.6; }
+.place-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 0 0; }
+.place-note { font-size: 12.5px; color: var(--muted); }
+
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
 html { -webkit-text-size-adjust: 100%; background: var(--bg); overflow-x: hidden; }
@@ -767,6 +795,7 @@ const ICONS = {
     play: ['M8 5.5v13l10.5-6.5z'],
     pause: ['M9 5.5v13', 'M15 5.5v13'],
     tafsir: ['M6.5 3.5h8l3 3V20a.5.5 0 0 1-.5.5H7a.5.5 0 0 1-.5-.5z', 'M9.5 11.5h5', 'M9.5 15.5h5'],
+    clock: ['M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17z', 'M12 7.5V12l3 2'],
 };
 
 function icon(paths) {
@@ -799,6 +828,9 @@ function tabBar(active) {
         h('a', { class: active === 'home' ? 'tab is-active' : 'tab', href: '#/' },
             icon(ICONS.book),
             h('span', { text: 'السور' })),
+        h('a', { class: active === 'prayer' ? 'tab is-active' : 'tab', href: '#/prayer' },
+            icon(ICONS.clock),
+            h('span', { text: 'الصلاة' })),
     ];
     if (state.last) {
         tabs.push(h('a', { class: active === 'reader' ? 'tab is-active' : 'tab', href: `#/surah/${state.last.surah}` },
@@ -1477,10 +1509,148 @@ function paintSearch(query, chapters, result, failed) {
     app.replaceChildren(view);
 }
 
+/* ---------- prayer times + qibla ---------- */
+
+// Prayer times come from the Aladhan API (method 5, Egyptian General Authority of Survey),
+// computed for the device's place. The qibla bearing is plain geometry toward the Kaaba.
+const PLACE_KEY = 'quran.place.v1';
+const KAABA = { lat: 21.422487, lon: 39.826206 };
+const DEFAULT_PLACE = { lat: 30.9692, lon: 31.1681, label: 'المحلة الكبرى (موقع افتراضي)' };
+const PRAYER_NAMES = [
+    ['Fajr', 'الفجر'],
+    ['Sunrise', 'الشروق'],
+    ['Dhuhr', 'الظهر'],
+    ['Asr', 'العصر'],
+    ['Maghrib', 'المغرب'],
+    ['Isha', 'العشاء'],
+];
+
+function readPlace() {
+    try {
+        const place = JSON.parse(localStorage.getItem(PLACE_KEY));
+        if (place && Number.isFinite(place.lat) && Number.isFinite(place.lon)) return place;
+    } catch (error) { /* storage may be blocked */ }
+    return null;
+}
+
+function qiblaBearing(lat, lon) {
+    const fromLat = lat * Math.PI / 180;
+    const toLat = KAABA.lat * Math.PI / 180;
+    const deltaLon = (KAABA.lon - lon) * Math.PI / 180;
+    const y = Math.sin(deltaLon);
+    const x = Math.cos(fromLat) * Math.tan(toLat) - Math.sin(fromLat) * Math.cos(deltaLon);
+    return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+}
+
+function arabicClock(time) {
+    const [hoursText, minutes] = time.split(':');
+    let hours = Number(hoursText);
+    const suffix = hours >= 12 ? 'م' : 'ص';
+    hours = hours % 12 || 12;
+    return `${arabicNumber(hours)}:${minutes.replace(/[0-9]/g, (d) => ARABIC_DIGITS[Number(d)])} ${suffix}`;
+}
+
+function nextPrayer(times) {
+    const now = new Date();
+    const nowMinutes = now.getHours() * 60 + now.getMinutes();
+    for (const item of times) {
+        const [hh, mm] = item.time.split(':').map(Number);
+        if (hh * 60 + mm > nowMinutes) return item;
+    }
+    return null;
+}
+
+function detectPlace() {
+    return new Promise((resolve) => {
+        if (!('geolocation' in navigator)) { resolve(null); return; }
+        navigator.geolocation.getCurrentPosition(
+            (position) => resolve({ lat: position.coords.latitude, lon: position.coords.longitude, label: 'موقعك الحالي' }),
+            () => resolve(null),
+            { timeout: 8000, maximumAge: 600000 });
+    });
+}
+
+async function showPrayer() {
+    const mine = ++token;
+    stopAudio();
+    state.open = null;
+    document.title = 'مواقيت الصلاة والقبلة';
+    app.replaceChildren(loadingBox('جارٍ تحميل المواقيت…'));
+
+    const place = readPlace() || DEFAULT_PLACE;
+    let times = null;
+    let failed = false;
+    try {
+        const stamp = Math.floor(Date.now() / 1000);
+        const body = await getJson(`https://api.aladhan.com/v1/timings/${stamp}?latitude=${place.lat}&longitude=${place.lon}&method=5`);
+        const raw = body && body.data && body.data.timings;
+        if (!raw) throw new Error('timings');
+        times = PRAYER_NAMES.map(([key, name]) => ({ key, name, time: String(raw[key] || '').slice(0, 5) })).filter((item) => /^\d{2}:\d{2}$/.test(item.time));
+        if (!times.length) throw new Error('timings');
+    } catch (error) {
+        failed = true;
+    }
+    if (mine !== token) return;
+    paintPrayer(place, times, failed);
+}
+
+function paintPrayer(place, times, failed) {
+    const view = h('div', { class: 'view prayer' });
+    renderTabBar('prayer');
+
+    const header = h('header', { class: 'reader-head' },
+        h('div', { class: 'reader-head-row' },
+            h('div', {},
+                h('h1', { class: 'page-title', text: 'مواقيت الصلاة' }),
+                h('p', { class: 'page-meta', text: 'بتوقيت جهازك · طريقة الحساب المصرية' })),
+            h('div', { class: 'head-actions' }, themeButton())));
+    view.append(header);
+
+    if (failed) {
+        view.append(errorBox('تعذّر تحميل المواقيت', 'لم تصل المواقيت من المصدر. تحقق من اتصالك بالإنترنت، ثم حاول مرة أخرى.', () => showPrayer()));
+        app.replaceChildren(view);
+        return;
+    }
+
+    const next = nextPrayer(times);
+    view.append(h('div', { class: 'prayer-grid' },
+        times.map((item) => h('div', { class: next && next.key === item.key ? 'prayer-cell is-next' : 'prayer-cell' },
+            h('span', { class: 'prayer-name', text: item.name }),
+            h('span', { class: 'prayer-time', text: arabicClock(item.time) }),
+            next && next.key === item.key ? h('span', { class: 'prayer-next-note', text: 'الصلاة القادمة' }) : null))));
+
+    const bearing = qiblaBearing(place.lat, place.lon);
+    const needle = h('span', {}, icon(['M12 2l4.5 9L12 20l-4.5-9z', 'M12 2v18']));
+    needle.querySelector('svg').style.transform = `rotate(${Math.round(bearing)}deg)`;
+    view.append(h('div', { class: 'qibla-card' },
+        h('div', { class: 'qibla-compass', role: 'img', 'aria-label': `اتجاه القبلة ${arabicNumber(Math.round(bearing))} درجة من الشمال` }, needle),
+        h('div', { class: 'qibla-info' },
+            h('span', { class: 'qibla-deg', text: `القبلة: ${arabicNumber(Math.round(bearing))}° من الشمال` }),
+            h('span', { class: 'qibla-note', text: 'الاتجاه محسوب من موقعك نحو الكعبة المشرفة. وجّه هاتفك نحو السهم عند الصلاة.' }))));
+
+    const placeButton = h('button', { type: 'button', class: 'button', onclick: async (event) => {
+        event.target.disabled = true;
+        const found = await detectPlace();
+        event.target.disabled = false;
+        if (!found) { event.target.textContent = 'تعذّر تحديد الموقع'; return; }
+        try { localStorage.setItem(PLACE_KEY, JSON.stringify(found)); } catch (error) { /* storage may be blocked */ }
+        showPrayer();
+    } }, 'استخدم موقعي');
+    view.append(h('div', { class: 'place-row' },
+        placeButton,
+        h('span', { class: 'place-note', text: `المواقيت محسوبة لـ: ${place.label}` })));
+
+    app.replaceChildren(view);
+}
+
 /* ---------- routing ---------- */
 
 function route() {
     const hash = location.hash.replace(/^#\/?/, '');
+    if (hash === 'prayer') {
+        showPrayer();
+        return;
+    }
     const searchMatch = /^search\/(.+)$/.exec(hash);
     if (searchMatch) {
         let query = '';
