@@ -1050,6 +1050,39 @@ html[data-face="modern"] .app { padding-bottom: calc(var(--tab-h) + 64px + env(s
 html[data-face="modern"] .wird, html[data-face="modern"] .prayer-card { border-radius: 20px; }
 html[data-face="modern"] .avatar-btn { border-radius: 14px; }
 
+
+/* ---------- share + memorization + heatmap ---------- */
+.ayah-share {
+    flex: 0 0 auto; min-height: 40px; min-width: 40px; padding: 0 8px;
+    border: 0; border-radius: 12px; background: none; color: var(--muted);
+    font-family: var(--ui); font-size: 12px; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px;
+    transition: background-color .2s ease, color .2s ease;
+}
+.ayah-share svg { width: 14px; height: 14px; display: block; }
+.ayah-share:active { background: var(--bg-2); }
+.share-toast {
+    position: fixed; inset-inline: 0; bottom: calc(var(--tab-h) + 20px); z-index: 60;
+    margin: 0 auto; width: max-content; max-width: calc(100% - 40px);
+    padding: 10px 16px; border-radius: 999px;
+    background: var(--ink); color: var(--bg); font-size: 13px;
+    box-shadow: var(--shadow-lift);
+}
+
+.verses.hifz .ayah-text { filter: blur(7px); -webkit-user-select: none; user-select: none; transition: filter .3s ease; }
+.verses.hifz .ayah.revealed .ayah-text { filter: none; }
+.verses.hifz .ayah { cursor: pointer; }
+
+.heat {
+    display: grid; grid-auto-flow: column;
+    grid-template-rows: repeat(7, 12px); grid-auto-columns: 12px;
+    gap: 3px; justify-content: center; direction: ltr;
+    padding: 4px 0 2px;
+}
+.heat-cell { width: 12px; height: 12px; border-radius: 3px; background: var(--bg-2); }
+.heat-cell.on { background: var(--brand); }
+.heat-cell.today { outline: 1.5px solid var(--gold); outline-offset: 1px; }
+
 </style>
 </head>
 <body>
@@ -1217,6 +1250,7 @@ const ICONS = {
     user: ['M12 11.5a4 4 0 1 0 0-8 4 4 0 0 0 0 8z', 'M4.5 20.5c1.2-3.5 4-5.3 7.5-5.3s6.3 1.8 7.5 5.3'],
     calendar: ['M5 5.5h14a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6.5a1 1 0 0 1 1-1z', 'M4 9.5h16', 'M8.5 3.5v3', 'M15.5 3.5v3'],
     check: ['M5 12.5l4.5 4.5L19 7.5'],
+    share: ['M12 3.5v10', 'M8.5 6.5L12 3l3.5 3.5', 'M5.5 12.5v5a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-5'],
     star: ['M12 3.5l1.8 4.6 4.9.3-3.8 3.1 1.3 4.7-4.2-2.7-4.2 2.7 1.3-4.7-3.8-3.1 4.9-.3z'],
 };
 
@@ -2176,6 +2210,14 @@ function paintReader(id, surah, failed) {
         },
     }, RECITERS.map((item) => h('option', { value: item.id, text: item.name, selected: state.reciter === item.id })));
 
+    const hifzToggle = h('button', {
+        type: 'button', class: 'button button-secondary', 'aria-pressed': 'false',
+        onclick: () => {
+            const on = verses.classList.toggle('hifz');
+            hifzToggle.classList.toggle('is-playing', on);
+            hifzToggle.setAttribute('aria-pressed', String(on));
+        },
+    }, 'وضع الحفظ');
     const header = h('header', { class: 'reader-head' },
         h('div', { class: 'reader-head-row' },
             h('div', {},
@@ -2184,7 +2226,7 @@ function paintReader(id, surah, failed) {
             h('div', { class: 'head-actions' }, back())),
         audioBar,
         repeatPanel,
-        h('div', { class: 'translation-row' }, reciterSelect),
+        h('div', { class: 'translation-row' }, reciterSelect, hifzToggle),
         h('div', { class: 'translation-row' }, translationSelect));
 
     view.append(header);
@@ -2210,7 +2252,21 @@ function paintReader(id, surah, failed) {
             'aria-label': `تفسير الآية ${arabicNumber(verse.number)}`,
             onclick: () => toggleTafsir(tafsirButton, tafsirPanel, id, verse.number),
         }, icon(ICONS.tafsir), 'تفسير') : null;
-        const row = h('div', { class: `ayah${position === verse.number ? ' is-marked' : ''}`, 'data-num': verse.number },
+        const shareButton = h('button', {
+            type: 'button',
+            class: 'ayah-share',
+            'aria-label': `مشاركة الآية ${arabicNumber(verse.number)}`,
+            onclick: () => shareVerse(chapter, verse),
+        }, icon(ICONS.share));
+        const row = h('div', {
+            class: `ayah${position === verse.number ? ' is-marked' : ''}`,
+            'data-num': verse.number,
+            onclick: (event) => {
+                if (!verses.classList.contains('hifz')) return;
+                if (event.target.closest('button') || event.target.closest('a')) return;
+                row.classList.toggle('revealed');
+            },
+        },
             h('div', { class: 'ayah-top' },
             h('p', { class: 'ayah-text' }, verse.text,
                 h('button', {
@@ -2238,6 +2294,7 @@ function paintReader(id, surah, failed) {
                     h('span', { class: 'play-ic', 'data-ic-play': '' }, icon(ICONS.play)),
                     h('span', { class: 'play-ic', 'data-ic-pause': '', hidden: true }, icon(ICONS.pause)),
                     h('span', { 'data-play-label': '', text: 'استمع' })),
+                shareButton,
                 tafsirButton)),
             tafsirOn ? tafsirPanel : null);
         verses.append(row);
@@ -2376,6 +2433,90 @@ function paintSearch(query, chapters, result, failed) {
 // Prayer times come from the Aladhan API (method 5, Egyptian General Authority of Survey),
 // computed for the device's place. The qibla bearing is plain geometry toward the Kaaba.
 const PLACE_KEY = 'quran.place.v1';
+
+
+/* ---------- share-verse cards ---------- */
+
+function toast(text) {
+    const node = h('div', { class: 'share-toast', role: 'status', text });
+    document.body.append(node);
+    setTimeout(() => node.remove(), 2600);
+}
+
+// Draws the verse exactly as the API returned it onto a decorative card; nothing is edited.
+async function shareVerse(chapter, verse) {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1080;
+    canvas.height = 1080;
+    const ctx = canvas.getContext('2d');
+    const bg = ctx.createLinearGradient(0, 0, 1080, 1080);
+    bg.addColorStop(0, '#14504f');
+    bg.addColorStop(1, '#0a2e2d');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, 1080, 1080);
+    ctx.strokeStyle = 'rgba(216,183,106,.45)';
+    ctx.lineWidth = 6;
+    for (const rot of [0, Math.PI / 4]) {
+        ctx.save();
+        ctx.translate(540, 540);
+        ctx.rotate(rot);
+        ctx.strokeRect(-300, -300, 600, 600);
+        ctx.restore();
+    }
+    ctx.strokeStyle = 'rgba(216,183,106,.8)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(540, 540, 385, 0, Math.PI * 2);
+    ctx.stroke();
+    try { await document.fonts.load('64px "Amiri Quran"'); } catch (error) { /* fall back to a system Arabic font */ }
+    ctx.fillStyle = '#f6edd8';
+    ctx.textAlign = 'center';
+    ctx.direction = 'rtl';
+    let fontSize = 64;
+    let lines = [];
+    for (const size of [64, 54, 46]) {
+        ctx.font = `${size}px "Amiri Quran", "Noto Naskh Arabic", serif`;
+        lines = [];
+        let line = '';
+        for (const word of verse.text.split(/\s+/)) {
+            const test = line ? `${line} ${word}` : word;
+            if (line && ctx.measureText(test).width > 760) { lines.push(line); line = word; }
+            else line = test;
+        }
+        if (line) lines.push(line);
+        fontSize = size;
+        if (lines.length <= 6) break;
+    }
+    const lineHeight = Math.round(fontSize * 1.75);
+    let y = 540 - ((lines.length - 1) * lineHeight) / 2;
+    for (const line of lines) {
+        ctx.fillText(line, 540, y);
+        y += lineHeight;
+    }
+    ctx.font = '36px "Amiri Quran", "Noto Naskh Arabic", serif';
+    ctx.fillStyle = 'rgba(246,237,216,.85)';
+    ctx.fillText(`سورة ${chapter.name_arabic} · الآية ${arabicNumber(verse.number)}`, 540, 950);
+    ctx.font = '30px "Amiri Quran", "Noto Naskh Arabic", serif';
+    ctx.fillStyle = 'rgba(216,183,106,.9)';
+    ctx.fillText('۞', 540, 150);
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+    if (!blob) { toast('تعذّر تجهيز البطاقة'); return; }
+    const file = new File([blob], `ayah-${chapter.id}-${verse.number}.png`, { type: 'image/png' });
+    try {
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file] });
+            return;
+        }
+    } catch (error) {
+        if (error && error.name === 'AbortError') return;
+    }
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = file.name;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+    toast('نزّلنا البطاقة كصورة');
+}
 
 /* ---------- khatma planner, juz index, face ---------- */
 
@@ -3032,6 +3173,25 @@ function paintProfile() {
                 h('span', { class: 'chip' }, h('strong', { text: arabicNumber(bookmarks.length) }), ' مواضع محفوظة'))));
 
         view.append(khatmaProfileSection(state.chapters));
+
+        // Activity heatmap: one cell per day for the last 15 weeks, today outlined.
+        let activeDays = [];
+        try { activeDays = JSON.parse(localStorage.getItem(ACTIVITY_KEY)) || []; } catch (error) { activeDays = []; }
+        const activeSet = new Set(Array.isArray(activeDays) ? activeDays : []);
+        const today = new Date();
+        const heatCells = [];
+        for (let i = 104; i >= 0; i -= 1) {
+            const day = new Date(today);
+            day.setDate(day.getDate() - i);
+            const stamp = `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, '0')}-${String(day.getDate()).padStart(2, '0')}`;
+            heatCells.push(h('span', {
+                class: `heat-cell${activeSet.has(stamp) ? ' on' : ''}${i === 0 ? ' today' : ''}`,
+                title: stamp,
+            }));
+        }
+        view.append(h('section', { class: 'settings-group' },
+            h('h2', { class: 'settings-group-title', text: 'المواظبة — آخر ١٥ أسبوعًا' }),
+            h('div', { style: 'padding: 10px 16px 16px' }, h('div', { class: 'heat' }, heatCells))));
 
         if (state.last) {
             view.append(h('section', { class: 'settings-group' },
