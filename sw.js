@@ -24,7 +24,9 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
     event.waitUntil(
         caches.keys()
-            .then((keys) => Promise.all(keys.filter((key) => !key.startsWith(VERSION)).map((key) => caches.delete(key))))
+            // Old shell caches are purged, but downloaded surahs and recitations ('-data') survive
+            // an app update: they are exactly what a reader expects to keep offline.
+            .then((keys) => Promise.all(keys.filter((key) => !key.startsWith(VERSION) && !key.endsWith('-data')).map((key) => caches.delete(key))))
             .then(() => self.clients.claim()),
     );
 });
