@@ -348,6 +348,29 @@ a { color: inherit; }
 .ayah-play:disabled { color: var(--muted); opacity: .5; }
 
 
+.translation-row { padding: 8px 0 2px; }
+.translation-select {
+    min-height: 36px;
+    padding: 0 12px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--ink);
+    font-family: var(--ui);
+    font-size: 12.5px;
+}
+.ayah-translation {
+    margin: 8px 0 0;
+    padding-top: 8px;
+    border-top: 1px dashed var(--line);
+    font-family: var(--ui);
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--muted);
+    text-align: left;
+}
+.translation-error { margin: 10px 2px 0; font-size: 13px; color: var(--danger); }
+
 .ayah-tafsir {
     min-height: 34px;
     padding: 0 10px;
@@ -477,6 +500,11 @@ const API = 'https://api.quran.com/api/v4';
 const AUDIO_ORIGIN = 'https://verses.quran.com/';
 const RECITER = 7; // Mishari Rashid al-Afasy
 const TAFSIR_ID = 16; // Tafsir Muyassar (Arabic), from the Quran.com tafsir endpoints
+const TRANS_KEY = 'quran.translation.v1';
+const TRANSLATIONS = [
+    { id: 'none', label: 'بدون ترجمة' },
+    { id: '20', label: 'English — Saheeh International', lang: 'en' },
+];
 const LAST_KEY = 'quran.last-read.v1';
 const ARABIC_DIGITS = '٠١٢٣٤٥٦٧٨٩';
 
@@ -521,6 +549,7 @@ const state = {
     audioFailed: false,
     marked: null,
     last: readLast(),
+    translation: readTranslation(),
 };
 
 let token = 0;
@@ -642,6 +671,26 @@ async function loadTafsir(chapterId, ayah) {
     const text = source && typeof source.text === 'string' ? plainText(source.text) : '';
     if (!text) throw new Error('tafsir text missing');
     return { text, name: trimVerse(source.resource_name) || 'تفسير الميسر' };
+}
+
+function readTranslation() {
+    try {
+        const value = localStorage.getItem(TRANS_KEY);
+        return TRANSLATIONS.some((item) => item.id === value) ? value : 'none';
+    } catch (error) {
+        return 'none';
+    }
+}
+
+// Translation of meanings, returned by the Quran.com API for the whole chapter at once and shown
+// verse by verse. Never written here: if the request fails, the app says so and shows nothing.
+async function loadTranslations(chapterId, resourceId) {
+    const response = await fetch(`${API}/quran/translations/${resourceId}?chapter_number=${chapterId}`);
+    if (!response.ok) throw new Error(`translation ${response.status}`);
+    const data = await response.json();
+    const list = data && Array.isArray(data.translations) ? data.translations : null;
+    if (!list || !list.length) throw new Error('translation missing');
+    return list.map((item) => plainText(item.text));
 }
 
 async function toggleTafsir(button, panel, chapterId, ayah) {
@@ -990,13 +1039,24 @@ function paintReader(id, surah, failed) {
         h('div', { class: 'audio-row' }, mainPlay, status),
         audioError);
 
+    const translationSelect = h('select', {
+        class: 'translation-select',
+        'aria-label': 'الترجمة',
+        onchange: (event) => {
+            state.translation = event.target.value;
+            try { localStorage.setItem(TRANS_KEY, state.translation); } catch (error) { /* storage may be blocked */ }
+            showReader(id);
+        },
+    }, TRANSLATIONS.map((item) => h('option', { value: item.id, text: item.label, selected: state.translation === item.id })));
+
     const header = h('header', { class: 'reader-head' },
         h('div', { class: 'reader-head-row' },
             h('div', {},
                 h('h1', { class: 'page-title', text: `سورة ${chapter.name_arabic}` }),
                 h('p', { class: 'page-meta', text: `${versesLabel(chapter.verses_count)} · ${placeLabel(chapter.revelation_place)}` })),
             h('div', { class: 'head-actions' }, themeButton(), back())),
-        audioBar);
+        audioBar,
+        h('div', { class: 'translation-row' }, translationSelect));
 
     view.append(header);
 
@@ -1048,6 +1108,23 @@ function paintReader(id, surah, failed) {
         verses.append(row);
     }
     view.append(verses);
+
+    if (state.translation !== 'none') {
+        const wanted = state.translation;
+        loadTranslations(id, wanted).then((texts) => {
+            if (state.open !== id || state.translation !== wanted) return;
+            const rows = view.querySelectorAll('.ayah');
+            rows.forEach((row, index) => {
+                const text = texts[index];
+                if (!text) return;
+                const top = row.querySelector('.ayah-top');
+                if (top) top.after(h('p', { class: 'ayah-translation', dir: 'ltr', lang: 'en', text }));
+            });
+        }).catch(() => {
+            if (state.open !== id || state.translation !== wanted) return;
+            verses.before(h('p', { class: 'translation-error', text: 'لم تصل الترجمة من المصدر. تحقق من اتصالك بالإنترنت، ثم حاول مرة أخرى.' }));
+        });
+    }
 
     view.append(h('nav', { class: 'nav nav-bottom' }, back(), h('span', { class: 'nav-pages' }, previous(), next())));
     view.append(h('footer', { class: 'page-foot' },
