@@ -1071,6 +1071,18 @@ html[data-face="modern"] .avatar-btn { border-radius: 14px; }
 
 .verses.hifz .ayah-text { filter: blur(7px); -webkit-user-select: none; user-select: none; transition: filter .3s ease; }
 .verses.hifz .ayah.revealed .ayah-text { filter: none; }
+
+/* word-by-word meanings */
+.ayah-text .w { cursor: pointer; border-radius: 6px; padding: 0 2px; transition: background .15s ease; }
+.ayah-text .w:hover, .ayah-text .w.sel { background: color-mix(in srgb, var(--gold) 22%, transparent); }
+.word-pop {
+    position: fixed; z-index: 1200; max-width: 260px; text-align: center;
+    background: var(--brand); color: #fff; border-radius: 14px; padding: 10px 16px;
+    box-shadow: 0 14px 34px rgba(10, 42, 36, .35);
+    animation: pop-in .18s ease;
+}
+.word-pop .wp-w { font-family: 'Amiri Quran', serif; font-size: 24px; line-height: 1.5; }
+.word-pop .wp-m { direction: ltr; font-size: 14px; opacity: .92; margin-top: 2px; }
 .verses.hifz .ayah { cursor: pointer; }
 
 .heat {
@@ -1754,6 +1766,67 @@ async function loadChapters() {
     return list;
 }
 
+/* word-by-word meanings: loaded on demand from the Quran.com API, shown as returned */
+async function loadWords(id, surah) {
+    const data = await getJson(`${API}/verses/by_chapter/${id}?words=true&word_fields=text_uthmani,translation&fields=text_uthmani&per_page=300`);
+    const byNum = new Map();
+    for (const verse of surah.verses) byNum.set(verse.number, verse);
+    for (const item of (data && data.verses) || []) {
+        const number = Number(String(item && item.verse_key ? item.verse_key : '').split(':')[1]);
+        const verse = byNum.get(number);
+        if (verse && Array.isArray(item.words) && item.words.length) {
+            verse.words = item.words
+                .filter((word) => word && word.char_type_name === 'word' && word.text_uthmani)
+                .map((word) => ({
+                    text: word.text_uthmani,
+                    meaning: word.translation && word.translation.text ? String(word.translation.text) : '',
+                }));
+        }
+    }
+    if (!surah.verses.some((verse) => verse.words && verse.words.length)) throw new Error('words');
+}
+
+function applyWords(row, verse, on) {
+    const p = row.querySelector('.ayah-text');
+    if (!p) return;
+    const numBtn = p.querySelector('.ayah-num');
+    p.replaceChildren();
+    if (on && Array.isArray(verse.words) && verse.words.length) {
+        for (const word of verse.words) {
+            p.append(h('span', {
+                class: 'w', text: word.text,
+                onclick: (event) => { event.stopPropagation(); showWordPop(event.currentTarget, word); },
+            }), ' ');
+        }
+    } else {
+        p.append(verse.text, ' ');
+    }
+    if (numBtn) p.append(numBtn);
+}
+
+let wordPop = null;
+function hideWordPop() {
+    if (wordPop) { wordPop.remove(); wordPop = null; }
+    for (const el of document.querySelectorAll('.ayah-text .w.sel')) el.classList.remove('sel');
+}
+function showWordPop(el, word) {
+    hideWordPop();
+    el.classList.add('sel');
+    wordPop = h('div', { class: 'word-pop', role: 'status' },
+        h('div', { class: 'wp-w', text: word.text }),
+        word.meaning ? h('div', { class: 'wp-m', text: word.meaning }) : null);
+    document.body.append(wordPop);
+    const r = el.getBoundingClientRect();
+    const pw = wordPop.offsetWidth;
+    const ph = wordPop.offsetHeight;
+    const x = Math.min(Math.max(8, r.left + r.width / 2 - pw / 2), window.innerWidth - pw - 8);
+    let y = r.top - ph - 10;
+    if (y < 8) y = r.bottom + 10;
+    wordPop.style.left = `${x}px`;
+    wordPop.style.top = `${y}px`;
+    setTimeout(() => document.addEventListener('click', hideWordPop, { once: true }), 0);
+}
+
 async function loadSurah(id) {
     const cached = state.surahs.get(id);
     if (cached && cached.reciter === state.reciter) return cached;
@@ -2218,6 +2291,34 @@ function paintReader(id, surah, failed) {
             hifzToggle.setAttribute('aria-pressed', String(on));
         },
     }, 'وضع الحفظ');
+    const wordsToggle = h('button', {
+        type: 'button', class: 'button button-secondary', 'aria-pressed': 'false',
+        onclick: async () => {
+            const on = !verses.classList.contains('words');
+            if (on && !surah.verses.some((verse) => verse.words && verse.words.length)) {
+                wordsToggle.disabled = true;
+                wordsToggle.textContent = 'جارٍ التحميل…';
+                try {
+                    await loadWords(id, surah);
+                } catch (error) {
+                    toast('تعذر تحميل معاني الكلمات، حاول مرة أخرى');
+                    wordsToggle.disabled = false;
+                    wordsToggle.textContent = 'معاني الكلمات';
+                    return;
+                }
+                wordsToggle.disabled = false;
+                wordsToggle.textContent = 'معاني الكلمات';
+            }
+            hideWordPop();
+            verses.classList.toggle('words', on);
+            wordsToggle.classList.toggle('is-playing', on);
+            wordsToggle.setAttribute('aria-pressed', String(on));
+            for (const row of verses.querySelectorAll('.ayah')) {
+                const verse = surah.verses.find((item) => item.number === Number(row.dataset.num));
+                if (verse) applyWords(row, verse, on);
+            }
+        },
+    }, 'معاني الكلمات');
     const header = h('header', { class: 'reader-head' },
         h('div', { class: 'reader-head-row' },
             h('div', {},
@@ -2226,7 +2327,7 @@ function paintReader(id, surah, failed) {
             h('div', { class: 'head-actions' }, back())),
         audioBar,
         repeatPanel,
-        h('div', { class: 'translation-row' }, reciterSelect, hifzToggle),
+        h('div', { class: 'translation-row' }, reciterSelect, hifzToggle, wordsToggle),
         h('div', { class: 'translation-row' }, translationSelect));
 
     view.append(header);
