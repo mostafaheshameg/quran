@@ -3,7 +3,7 @@
 // App shell and Quran data are cached separately: the shell updates with the app, the data keeps every
 // surah and recitation a reader has already opened so the app works with no connection.
 
-const VERSION = 'quran-v4';
+const VERSION = 'quran-v5';
 const SHELL = `${VERSION}-shell`;
 const DATA = `${VERSION}-data`;
 const SHELL_FILES = [
@@ -49,6 +49,20 @@ self.addEventListener('fetch', (event) => {
     const url = new URL(request.url);
 
     if (url.origin === self.location.origin) {
+        // The manifest and icon define the installed app, so they must never go stale: network first,
+        // cached copy only when there is no connection.
+        if (url.pathname.endsWith('manifest.webmanifest') || url.pathname.endsWith('icon.svg')) {
+            event.respondWith(
+                fetch(request)
+                    .then((response) => {
+                        const copy = response.clone();
+                        caches.open(SHELL).then((cache) => cache.put(request, copy)).catch(() => {});
+                        return response;
+                    })
+                    .catch(() => caches.match(request)),
+            );
+            return;
+        }
         if (request.mode === 'navigate') {
             // Network first, so a new version of the app arrives on the next load; the cached shell is
             // only the fallback when there is no connection.
