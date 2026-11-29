@@ -175,6 +175,7 @@
 
 /* icons inside buttons and fields */
 .play-ic { display: inline-flex; }
+.play-ic[hidden] { display: none; }
 .ayah-play, .ayah-tafsir { display: inline-flex; align-items: center; gap: 6px; }
 .ayah-play svg, .ayah-tafsir svg { width: 14px; height: 14px; display: block; }
 .button[data-main-play] { display: inline-flex; align-items: center; gap: 8px; }
@@ -788,7 +789,7 @@ function icon(paths) {
 function themeButton() {
     return h('button', { type: 'button', class: 'theme-toggle', 'aria-label': 'تغيير المظهر', onclick: openThemeSheet },
         icon(ICONS.palette),
-        h('span', { 'data-theme-label': '', text: 'تلقائي' }));
+        h('span', { 'data-theme-label': '', text: themeLabel(themeMode) }));
 }
 
 let chromeBar = null;
@@ -806,7 +807,7 @@ function tabBar(active) {
     }
     tabs.push(h('button', { type: 'button', class: 'tab', 'aria-label': 'تغيير المظهر', onclick: openThemeSheet },
         icon(ICONS.palette),
-        h('span', { 'data-theme-label': '', text: 'تلقائي' })));
+        h('span', { 'data-theme-label': '', text: themeLabel(themeMode) })));
     return h('nav', { class: 'tabbar', 'aria-label': 'التنقل' }, tabs);
 }
 
