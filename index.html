@@ -645,6 +645,32 @@ a { color: inherit; }
 }
 .avatar-btn:active { transform: scale(.92); }
 .avatar-btn svg { width: 18px; height: 18px; display: block; }
+.avatar-btn.has-img { background: transparent; padding: 0; overflow: hidden; }
+.avatar-btn .avatar-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.avatar-xl.has-img { padding: 0; overflow: hidden; }
+.avatar-xl .avatar-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.google-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    margin-top: 14px;
+    padding: 13px 16px;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+    font-weight: 700;
+    font-size: 15px;
+    cursor: pointer;
+    transition: transform .12s ease, box-shadow .2s ease;
+}
+.google-btn:hover { box-shadow: var(--shadow-lift); }
+.google-btn:active { transform: scale(.98); }
+.google-btn:disabled { opacity: .55; cursor: default; }
+.google-btn svg { width: 20px; height: 20px; flex: none; }
 
 /* Home hero */
 .hero {
@@ -970,6 +996,7 @@ function setTheme(mode) {
     themeMode = THEME_IDS.includes(mode) ? mode : 'auto';
     try { localStorage.setItem(THEME_KEY, themeMode); } catch (error) { /* storage may be blocked */ }
     applyTheme();
+    queuePush();
 }
 
 let themeSheet = null;
@@ -1095,6 +1122,7 @@ function saveSettings(patch) {
     const next = Object.assign(readSettings(), patch);
     try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(next)); } catch (error) { /* storage may be blocked */ }
     applyFontSize();
+    queuePush();
     return next;
 }
 
@@ -1112,6 +1140,7 @@ function readProfile() {
 
 function saveProfile(profile) {
     try { localStorage.setItem(PROFILE_KEY, JSON.stringify(profile)); } catch (error) { /* storage may be blocked */ }
+    queuePush();
 }
 
 function readBookmarks() {
@@ -1127,6 +1156,7 @@ function addBookmark(surah, verse) {
     const list = readBookmarks().filter((item) => !(item.surah === surah && item.verse === verse));
     list.unshift({ surah, verse, at: Date.now() });
     try { localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(list.slice(0, 50))); } catch (error) { /* storage may be blocked */ }
+    queuePush();
 }
 
 function markActivity() {
@@ -1138,6 +1168,7 @@ function markActivity() {
     if (!days.includes(stamp)) {
         days.push(stamp);
         try { localStorage.setItem(ACTIVITY_KEY, JSON.stringify(days.slice(-400))); } catch (error) { /* storage may be blocked */ }
+        queuePush();
     }
 }
 
@@ -1155,6 +1186,168 @@ function readStreak() {
         cursor.setDate(cursor.getDate() - 1);
     }
     return count;
+}
+
+/* ---------- Google sign-in: Firebase Auth + Firestore sync ----------
+   The web config below identifies the project; it is public by design and not a secret.
+   Firestore rules limit every user to their own document. When offline or signed out,
+   everything keeps working from localStorage exactly as before. */
+
+const FIREBASE_CONFIG = {
+    apiKey: 'AIzaSyDRhZUrlZ3KRVWPn2PTEeJ865aCoHlIGaE',
+    authDomain: 'quran-app-1ef5a.firebaseapp.com',
+    projectId: 'quran-app-1ef5a',
+    storageBucket: 'quran-app-1ef5a.firebasestorage.app',
+    messagingSenderId: '515446636390',
+    appId: '1:515446636390:web:037d48b468166740c552a7',
+};
+const GOOGLE_KEY = 'quran.google.v1';
+let fbAuth = null;
+let fbDb = null;
+let fbUser = null;
+let fbLoading = null;
+let fbApplying = false;
+let fbPushTimer = null;
+
+function readGoogle() {
+    try {
+        const raw = JSON.parse(localStorage.getItem(GOOGLE_KEY));
+        if (raw && typeof raw.uid === 'string' && raw.uid) return raw;
+    } catch (error) { /* storage may be blocked */ }
+    return null;
+}
+
+function loadFirebase() {
+    if (fbAuth) return Promise.resolve(true);
+    if (fbLoading) return fbLoading;
+    if (!navigator.onLine) return Promise.resolve(false);
+    const base = 'https://www.gstatic.com/firebasejs/10.12.2/';
+    fbLoading = ['firebase-app-compat.js', 'firebase-auth-compat.js', 'firebase-firestore-compat.js']
+        .reduce((chain, file) => chain.then(() => new Promise((resolve, reject) => {
+            const script = document.createElement('script');
+            script.src = base + file;
+            script.onload = resolve;
+            script.onerror = reject;
+            document.head.append(script);
+        })), Promise.resolve())
+        .then(() => {
+            firebase.initializeApp(FIREBASE_CONFIG);
+            fbAuth = firebase.auth();
+            fbDb = firebase.firestore();
+            fbAuth.onAuthStateChanged(onAuthChange);
+            return true;
+        })
+        .catch(() => { fbLoading = null; return false; });
+    return fbLoading;
+}
+
+function onAuthChange(user) {
+    fbUser = user || null;
+    if (user) {
+        try { localStorage.setItem(GOOGLE_KEY, JSON.stringify({ uid: user.uid, name: user.displayName || '', email: user.email || '', photo: user.photoURL || '' })); } catch (error) { /* storage may be blocked */ }
+        syncFromCloud(user.uid);
+    } else {
+        try { localStorage.removeItem(GOOGLE_KEY); } catch (error) { /* storage may be blocked */ }
+    }
+    renderAppBar();
+    if (location.hash.replace(/^#\/?/, '') === 'profile') paintProfile();
+}
+
+async function signInWithGoogle() {
+    const ready = await loadFirebase();
+    if (!ready) return { ok: false, reason: 'network' };
+    try {
+        await fbAuth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
+        return { ok: true };
+    } catch (error) {
+        return { ok: false, reason: (error && error.code) || 'unknown' };
+    }
+}
+
+async function signOutGoogle() {
+    if (fbAuth) {
+        try { await fbAuth.signOut(); } catch (error) { /* sign-out best effort */ }
+    }
+}
+
+const SYNC_KEYS = [SETTINGS_KEY, PROFILE_KEY, BOOKMARKS_KEY, ACTIVITY_KEY, LAST_KEY, THEME_KEY, RECITER_KEY, TRANS_KEY, PLACE_KEY];
+const RAW_SYNC_KEYS = new Set([THEME_KEY, RECITER_KEY, TRANS_KEY]); // stored as plain strings, not JSON
+
+function snapshotLocal() {
+    const data = {};
+    for (const key of SYNC_KEYS) {
+        try {
+            const raw = localStorage.getItem(key);
+            if (raw == null) continue;
+            data[key] = RAW_SYNC_KEYS.has(key) ? raw : JSON.parse(raw);
+        } catch (error) { /* skip an unparsable key rather than lose the rest */ }
+    }
+    return data;
+}
+
+function applyRemote(data) {
+    fbApplying = true;
+    try {
+        for (const key of SYNC_KEYS) {
+            if (!(key in data)) continue;
+            try { localStorage.setItem(key, RAW_SYNC_KEYS.has(key) ? String(data[key]) : JSON.stringify(data[key])); } catch (error) { /* storage may be blocked */ }
+        }
+        if (THEME_IDS.includes(data[THEME_KEY])) themeMode = data[THEME_KEY];
+        applyTheme();
+        applyFontSize();
+        const reciter = Number(data[RECITER_KEY]);
+        if (Number.isInteger(reciter) && RECITERS.some((item) => item.id === reciter)) state.reciter = reciter;
+        if (typeof data[TRANS_KEY] === 'string' && TRANSLATIONS.some((item) => item.id === data[TRANS_KEY])) state.translation = data[TRANS_KEY];
+        try {
+            const raw = localStorage.getItem(LAST_KEY);
+            const last = raw ? JSON.parse(raw) : null;
+            if (Number.isInteger(last && last.surah) && Number.isInteger(last.verse)) state.last = last;
+        } catch (error) { /* keep current position */ }
+    } finally {
+        fbApplying = false;
+    }
+}
+
+async function syncFromCloud(uid) {
+    if (!fbDb) return;
+    try {
+        const doc = await fbDb.collection('users').doc(uid).get();
+        if (doc.exists && doc.data() && Object.keys(doc.data()).length) {
+            applyRemote(doc.data());
+        } else {
+            await fbDb.collection('users').doc(uid).set(snapshotLocal(), { merge: true });
+        }
+    } catch (error) { /* offline or a rules hiccup: local data keeps working */ }
+    route();
+}
+
+function queuePush() {
+    if (fbApplying || !fbUser || !fbDb) return;
+    clearTimeout(fbPushTimer);
+    fbPushTimer = setTimeout(() => {
+        if (!fbUser || !fbDb) return;
+        fbDb.collection('users').doc(fbUser.uid).set(snapshotLocal(), { merge: true })
+            .catch(() => { /* the next change retries */ });
+    }, 800);
+}
+
+function googleLogo() {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 48 48');
+    svg.setAttribute('aria-hidden', 'true');
+    const parts = [
+        ['#FFC107', 'M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.4 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z'],
+        ['#FF3D00', 'M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.4 4 24 4 16.3 4 9.7 8.3 6.3 14.7z'],
+        ['#4CAF50', 'M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z'],
+        ['#1976D2', 'M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C41 35.4 44 30.2 44 24c0-1.3-.1-2.6-.4-3.9z'],
+    ];
+    for (const [fill, d] of parts) {
+        const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        p.setAttribute('fill', fill);
+        p.setAttribute('d', d);
+        svg.append(p);
+    }
+    return svg;
 }
 
 // Verse-of-the-day picks from a fixed list of references; the text itself always comes from the API.
@@ -1186,9 +1379,14 @@ let appBar = null;
 
 function renderAppBar() {
     const profile = readProfile();
-    const avatar = profile
-        ? h('a', { class: 'avatar-btn', href: '#/profile', 'aria-label': `حساب ${profile.name}` }, profile.name.trim().charAt(0))
-        : h('a', { class: 'avatar-btn', href: '#/profile', 'aria-label': 'تسجيل دخول' }, icon(ICONS.user));
+    const google = readGoogle();
+    const avatar = google && google.photo
+        ? h('a', { class: 'avatar-btn has-img', href: '#/profile', 'aria-label': `حساب ${google.name || 'جوجل'}` }, h('img', { class: 'avatar-img', src: google.photo, alt: '' }))
+        : google
+            ? h('a', { class: 'avatar-btn', href: '#/profile', 'aria-label': `حساب ${google.name || 'جوجل'}` }, (google.name || 'G').trim().charAt(0))
+            : profile
+                ? h('a', { class: 'avatar-btn', href: '#/profile', 'aria-label': `حساب ${profile.name}`, style: `background: ${profile.color}` }, profile.name.trim().charAt(0))
+                : h('a', { class: 'avatar-btn', href: '#/profile', 'aria-label': 'تسجيل دخول' }, icon(ICONS.user));
     const bar = h('header', { class: 'appbar' },
         h('a', { class: 'appbar-brand', href: '#/', 'aria-label': 'القرآن الكريم — الرئيسية' }, 'القرآن', h('span', { class: 'appbar-dot' })),
         h('div', { class: 'appbar-actions' },
@@ -1217,7 +1415,7 @@ function tabBar(active) {
     }
     tabs.push(h('a', { class: active === 'profile' ? 'tab is-active' : 'tab', href: '#/profile' },
         icon(ICONS.user),
-        h('span', { text: profile ? 'حسابي' : 'تسجيل دخول' })));
+        h('span', { text: (profile || readGoogle()) ? 'حسابي' : 'تسجيل دخول' })));
     return h('nav', { class: 'tabbar', 'aria-label': 'التنقل' }, tabs);
 }
 
@@ -1360,6 +1558,7 @@ function readLast() {
 function saveLast(surah, verse) {
     state.last = { surah, verse };
     try { localStorage.setItem(LAST_KEY, JSON.stringify(state.last)); } catch (error) { /* storage may be off */ }
+    queuePush();
 }
 
 /* ---------- data ---------- */
@@ -1801,6 +2000,7 @@ function paintReader(id, surah, failed) {
         onchange: (event) => {
             state.translation = event.target.value;
             try { localStorage.setItem(TRANS_KEY, state.translation); } catch (error) { /* storage may be blocked */ }
+            queuePush();
             showReader(id);
         },
     }, TRANSLATIONS.map((item) => h('option', { value: item.id, text: item.label, selected: state.translation === item.id })));
@@ -1811,6 +2011,7 @@ function paintReader(id, surah, failed) {
         onchange: (event) => {
             state.reciter = Number(event.target.value);
             try { localStorage.setItem(RECITER_KEY, String(state.reciter)); } catch (error) { /* storage may be blocked */ }
+            queuePush();
             showReader(id);
         },
     }, RECITERS.map((item) => h('option', { value: item.id, text: item.name, selected: state.reciter === item.id })));
@@ -2116,6 +2317,7 @@ function paintPrayer(place, times, failed) {
         event.target.disabled = false;
         if (!found) { event.target.textContent = 'تعذّر تحديد الموقع'; return; }
         try { localStorage.setItem(PLACE_KEY, JSON.stringify(found)); } catch (error) { /* storage may be blocked */ }
+        queuePush();
         showPrayer();
     } }, 'استخدم موقعي');
     view.append(h('div', { class: 'place-row' },
@@ -2204,6 +2406,7 @@ function paintSettings() {
         onchange: (event) => {
             state.reciter = Number(event.target.value);
             try { localStorage.setItem(RECITER_KEY, String(state.reciter)); } catch (error) { /* storage may be blocked */ }
+            queuePush();
         },
     }, RECITERS.map((item) => h('option', { value: item.id, text: item.name, selected: state.reciter === item.id })));
     const translationSelect = h('select', {
@@ -2211,6 +2414,7 @@ function paintSettings() {
         onchange: (event) => {
             state.translation = event.target.value;
             try { localStorage.setItem(TRANS_KEY, state.translation); } catch (error) { /* storage may be blocked */ }
+            queuePush();
         },
     }, TRANSLATIONS.map((item) => h('option', { value: item.id, text: item.label, selected: state.translation === item.id })));
     view.append(h('section', { class: 'settings-group' },
@@ -2239,6 +2443,7 @@ function paintSettings() {
                         detectPlace().then((found) => {
                             if (found) {
                                 try { localStorage.setItem(PLACE_KEY, JSON.stringify(found)); } catch (error) { /* storage may be blocked */ }
+                                queuePush();
                                 placeLabelNode.textContent = found.label;
                             }
                             paintSettings();
@@ -2249,6 +2454,7 @@ function paintSettings() {
                     type: 'button', class: 'button button-secondary',
                     onclick: () => {
                         try { localStorage.removeItem(PLACE_KEY); } catch (error) { /* storage may be blocked */ }
+                        queuePush();
                         paintSettings();
                     },
                 }, 'مسح') : null))));
@@ -2301,12 +2507,54 @@ function paintProfile() {
     const view = h('div', { class: 'view' });
     renderTabBar('profile');
     const profile = readProfile();
+    const google = readGoogle();
 
     view.append(h('header', { class: 'page-head' },
-        h('h1', { class: 'page-title', text: profile ? 'حسابي' : 'تسجيل دخول' }),
-        h('p', { class: 'page-meta', text: 'ملفك محفوظ على هذا الجهاز فقط' })));
+        h('h1', { class: 'page-title', text: (profile || google) ? 'حسابي' : 'تسجيل دخول' }),
+        h('p', { class: 'page-meta', text: google ? 'بياناتك متزامنة مع حساب جوجل' : 'ملفك محفوظ على هذا الجهاز فقط' })));
 
-    if (!profile) {
+    if (google) {
+        const avatar = google.photo
+            ? h('div', { class: 'avatar-xl has-img' }, h('img', { class: 'avatar-img', src: google.photo, alt: '' }))
+            : h('div', { class: 'avatar-xl' }, (google.name || 'G').trim().charAt(0));
+        const signOut = h('button', {
+            type: 'button', class: 'button button-secondary',
+            onclick: async () => {
+                signOut.disabled = true;
+                await signOutGoogle();
+                signOut.disabled = false;
+            },
+        }, 'تسجيل الخروج');
+        view.append(h('div', { class: 'profile-card' },
+            avatar,
+            h('h2', { class: 'profile-name', text: google.name || 'حساب جوجل' }),
+            google.email ? h('p', { class: 'profile-sub', text: google.email }) : null,
+            h('p', { class: 'setting-note', text: 'مواضعك وإعداداتك ومواظبتك متزامنة مع هذا الحساب على كل أجهزتك' }),
+            h('div', { style: 'margin-top: 12px' }, signOut)));
+    } else {
+        const error = h('p', { class: 'setting-note', style: 'color: var(--danger)', hidden: true });
+        const googleBtn = h('button', {
+            type: 'button', class: 'google-btn',
+            onclick: async () => {
+                googleBtn.disabled = true;
+                error.hidden = true;
+                const result = await signInWithGoogle();
+                googleBtn.disabled = false;
+                if (!result.ok) {
+                    error.hidden = false;
+                    error.textContent = result.reason === 'network'
+                        ? 'لا يوجد اتصال الآن — المزامنة تحتاج إنترنت. جرّب عندما تعود الشبكة.'
+                        : 'لم يكتمل تسجيل الدخول. جرّب مرة أخرى.';
+                }
+            },
+        }, googleLogo(), h('span', { text: 'المتابعة عبر جوجل' }));
+        view.append(h('div', { class: 'profile-card' },
+            h('p', { class: 'profile-sub', text: 'سجّل بحساب جوجل لحفظ مواضعك وإعداداتك ومواظبتك ومزامنتها على كل أجهزتك.' }),
+            googleBtn,
+            error));
+    }
+
+    if (!profile && !google) {
         const nameInput = h('input', { type: 'text', class: 'name-input', placeholder: 'اسمك', 'aria-label': 'اسمك', maxlength: '30' });
         let picked = AVATAR_COLORS[0];
         const picker = h('div', { class: 'avatar-pick' }, AVATAR_COLORS.map((color, index) => h('button', {
@@ -2322,7 +2570,7 @@ function paintProfile() {
         })));
         const error = h('p', { class: 'setting-note', style: 'color: var(--danger)', hidden: true, text: 'اكتب اسمك أولًا.' });
         view.append(h('div', { class: 'profile-card' },
-            h('p', { class: 'profile-sub', text: 'أنشئ ملفًا محليًا: اسمك ولونك وعدد أيام مواظبتك ومواضعك المحفوظة. لا يُرسل أي شيء إلى أي خادم.' }),
+            h('p', { class: 'profile-sub', text: 'أو أنشئ ملفًا محليًا على هذا الجهاز فقط: اسمك ولونك وعدد أيام مواظبتك ومواضعك المحفوظة.' }),
             h('div', { class: 'settings-group', style: 'text-align: start; margin-top: 14px' },
                 h('h2', { class: 'settings-group-title', text: 'الاسم' }),
                 h('div', { style: 'padding: 8px 16px 4px' }, nameInput),
@@ -2339,17 +2587,15 @@ function paintProfile() {
                     paintProfile();
                 },
             }, 'إنشاء الملف')));
-    } else {
+    }
+
+    if (profile || google) {
         const streak = readStreak();
         const bookmarks = readBookmarks();
-        const card = h('div', { class: 'profile-card' },
-            h('div', { class: 'avatar-xl', style: `background: ${profile.color}` }, profile.name.charAt(0)),
-            h('h2', { class: 'profile-name', text: profile.name }),
-            h('p', { class: 'profile-sub', text: 'حساب محلي على هذا الجهاز' }),
+        view.append(h('div', { class: 'profile-card' },
             h('div', { class: 'chips' },
                 h('span', { class: 'chip' }, h('strong', { text: arabicNumber(streak) }), ` ${streak === 1 ? 'يوم' : 'أيام'} متتالية`),
-                h('span', { class: 'chip' }, h('strong', { text: arabicNumber(bookmarks.length) }), ' مواضع محفوظة')));
-        view.append(card);
+                h('span', { class: 'chip' }, h('strong', { text: arabicNumber(bookmarks.length) }), ' مواضع محفوظة'))));
 
         if (state.last) {
             view.append(h('section', { class: 'settings-group' },
@@ -2369,7 +2615,9 @@ function paintProfile() {
                             h('span', { class: 'surah-name', text: `سورة ${arabicNumber(mark.surah)}` }),
                             h('span', { class: 'surah-meta', text: `الآية ${arabicNumber(mark.verse)}` }))))))));
         }
+    }
 
+    if (profile) {
         const deleteButton = h('button', {
             type: 'button', class: 'button danger-btn',
             onclick: () => {
@@ -2379,15 +2627,16 @@ function paintProfile() {
                     return;
                 }
                 try { localStorage.removeItem(PROFILE_KEY); } catch (error) { /* storage may be blocked */ }
+                queuePush();
                 renderAppBar();
                 paintProfile();
             },
-        }, 'حذف الملف');
+        }, 'حذف الملف المحلي');
         view.append(h('section', { class: 'settings-group' },
             h('div', { class: 'setting-row' },
                 h('div', {},
-                    h('div', { class: 'setting-label', text: 'إزالة الملف من هذا الجهاز' }),
-                    h('p', { class: 'setting-note', text: 'تبقى إعداداتك ومواضع قراءتك' })),
+                    h('div', { class: 'setting-label', text: `الملف المحلي: ${profile.name}` }),
+                    h('p', { class: 'setting-note', text: 'إزالته من هذا الجهاز؛ تبقى إعداداتك ومواضع قراءتك' })),
                 deleteButton)));
     }
 
@@ -2431,6 +2680,7 @@ function route() {
 applyFontSize();
 renderAppBar();
 markActivity();
+if (readGoogle()) loadFirebase();
 window.addEventListener('hashchange', route);
 route();
 
