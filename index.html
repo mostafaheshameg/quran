@@ -216,6 +216,23 @@
 .place-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 0 0; }
 .place-note { font-size: 12.5px; color: var(--muted); }
 
+/* memorisation repeat */
+.button-secondary { background: var(--bg-2); color: var(--ink); border-color: var(--line); }
+.repeat-panel {
+    margin-top: 10px; padding: 12px;
+    border: 1px dashed var(--line); border-radius: var(--radius);
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+}
+.repeat-panel[hidden] { display: none; }
+.repeat-input {
+    width: 76px; padding: 8px 10px;
+    border: 1px solid var(--line); border-radius: 10px;
+    background: var(--bg); color: var(--ink); font: inherit;
+}
+.repeat-count { width: auto; }
+.repeat-label { font-size: 13px; color: var(--muted); }
+.repeat-status { flex-basis: 100%; font-size: 13px; font-weight: 700; color: var(--gold); }
+
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
 html { -webkit-text-size-adjust: 100%; background: var(--bg); overflow-x: hidden; }
@@ -796,6 +813,7 @@ const ICONS = {
     pause: ['M9 5.5v13', 'M15 5.5v13'],
     tafsir: ['M6.5 3.5h8l3 3V20a.5.5 0 0 1-.5.5H7a.5.5 0 0 1-.5-.5z', 'M9.5 11.5h5', 'M9.5 15.5h5'],
     clock: ['M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17z', 'M12 7.5V12l3 2'],
+    repeat: ['M17 2.5l3 3-3 3', 'M20 5.5H8a4 4 0 0 0-4 4v1', 'M7 21.5l-3-3 3-3', 'M4 18.5h12a4 4 0 0 0 4-4v-1'],
 };
 
 function icon(paths) {
@@ -1053,6 +1071,22 @@ player.setAttribute('playsinline', '');
 
 player.addEventListener('ended', () => {
     const surah = state.open === null ? null : state.surahs.get(state.open);
+    if (repeat.active && surah) {
+        state.playing = null;
+        if (repeat.round < repeat.count) {
+            repeat.round += 1;
+        } else if (repeat.current !== null && repeat.current < repeat.to) {
+            repeat.current += 1;
+            repeat.round = 1;
+        } else {
+            stopRepeat();
+            paintAudio();
+            return;
+        }
+        play(repeat.current, true);
+        paintRepeat();
+        return;
+    }
     const next = surah && state.playing !== null ? surah.verses.find((verse) => verse.number === state.playing + 1) : null;
     if (next) play(next.number);
     else { state.playing = null; paintAudio(); }
@@ -1063,10 +1097,12 @@ player.addEventListener('error', () => {
     state.audioFailed = true;
     state.playing = null;
     state.preparing = null;
+    stopRepeat();
     paintAudio();
 });
 
-async function play(number) {
+async function play(number, internal) {
+    if (!internal && repeat.active) stopRepeat();
     const surah = state.open === null ? null : state.surahs.get(state.open);
     const verse = surah ? surah.verses.find((item) => item.number === number) : null;
     if (!verse) return;
@@ -1102,6 +1138,56 @@ function stopAudio() {
     player.load();
     state.playing = null;
     state.preparing = null;
+    stopRepeat();
+}
+
+/* ---------- memorisation repeat ---------- */
+
+const repeat = { active: false, from: 1, to: 1, count: 3, current: null, round: 0 };
+
+function clampInt(value, min, max) {
+    const number = Math.floor(Number(value));
+    if (!Number.isFinite(number)) return min;
+    return Math.min(max, Math.max(min, number));
+}
+
+function startRepeat(fromInput, toInput, countSelect) {
+    const surah = state.open === null ? null : state.surahs.get(state.open);
+    if (!surah) return;
+    const max = surah.chapter.verses_count;
+    const from = clampInt(fromInput.value, 1, max);
+    const to = clampInt(toInput.value, from, max);
+    repeat.active = true;
+    repeat.from = from;
+    repeat.to = to;
+    repeat.count = clampInt(countSelect.value, 1, 10);
+    repeat.current = from;
+    repeat.round = 1;
+    state.playing = null;
+    play(from, true);
+    paintRepeat();
+}
+
+function stopRepeat() {
+    if (!repeat.active) return;
+    repeat.active = false;
+    repeat.current = null;
+    repeat.round = 0;
+    paintRepeat();
+}
+
+function paintRepeat() {
+    const panel = document.getElementById('repeat-panel');
+    if (!panel) return;
+    const status = panel.querySelector('[data-repeat-status]');
+    const start = panel.querySelector('[data-repeat-start]');
+    const stop = panel.querySelector('[data-repeat-stop]');
+    for (const field of panel.querySelectorAll('input, select')) field.disabled = repeat.active;
+    if (status) status.textContent = repeat.active
+        ? `التكرار ${arabicNumber(repeat.round)} من ${arabicNumber(repeat.count)} · الآية ${arabicNumber(repeat.current)}`
+        : 'اختر نطاق الآيات وعدد المرات، ثم ابدأ.';
+    if (start) start.hidden = repeat.active;
+    if (stop) stop.hidden = !repeat.active;
 }
 
 function paintAudio() {
@@ -1312,8 +1398,26 @@ function paintReader(id, surah, failed) {
         h('span', { class: 'play-ic', 'data-ic-pause': '', hidden: true }, icon(ICONS.pause)),
         h('span', { 'data-play-label': '', text: 'استمع للسورة' }));
     const audioError = h('p', { class: 'audio-error', 'data-audio-error': '', hidden: true, role: 'alert', text: 'لم يصل تسجيل هذه الآية. تحقق من اتصالك بالإنترنت، ثم حاول مرة أخرى.' });
+    const maxVerse = chapter.verses_count;
+    const repeatPanel = h('div', { class: 'repeat-panel', id: 'repeat-panel', hidden: true });
+    const repeatToggle = h('button', {
+        type: 'button', class: 'button button-secondary',
+        onclick: () => { repeatPanel.hidden = !repeatPanel.hidden; paintRepeat(); },
+    }, icon(ICONS.repeat), 'تكرار للحفظ');
+    const fromInput = h('input', { type: 'number', class: 'repeat-input', min: '1', max: String(maxVerse), value: '1', 'aria-label': 'من آية', inputmode: 'numeric' });
+    const toInput = h('input', { type: 'number', class: 'repeat-input', min: '1', max: String(maxVerse), value: String(Math.min(10, maxVerse)), 'aria-label': 'إلى آية', inputmode: 'numeric' });
+    const countSelect = h('select', { class: 'translation-select repeat-count', 'aria-label': 'عدد المرات' },
+        [1, 2, 3, 5, 10].map((n) => h('option', { value: String(n), text: n === 1 ? 'مرة واحدة' : `${arabicNumber(n)} مرات`, selected: n === 3 })));
+    const startButton = h('button', { type: 'button', class: 'button', 'data-repeat-start': '', onclick: () => startRepeat(fromInput, toInput, countSelect) }, 'ابدأ التكرار');
+    const stopButton = h('button', { type: 'button', class: 'button button-secondary', 'data-repeat-stop': '', hidden: true, onclick: () => { stopRepeat(); stopAudio(); } }, 'إيقاف التكرار');
+    repeatPanel.replaceChildren(
+        h('span', { class: 'repeat-label', text: 'من آية' }), fromInput,
+        h('span', { class: 'repeat-label', text: 'إلى آية' }), toInput,
+        countSelect, startButton, stopButton,
+        h('span', { class: 'repeat-status', 'data-repeat-status': '', text: 'اختر نطاق الآيات وعدد المرات، ثم ابدأ.' }));
+
     const audioBar = h('div', { class: 'audio-bar', id: 'audio-bar' },
-        h('div', { class: 'audio-row' }, mainPlay, status),
+        h('div', { class: 'audio-row' }, mainPlay, repeatToggle, status),
         audioError);
 
     const translationSelect = h('select', {
@@ -1343,6 +1447,7 @@ function paintReader(id, surah, failed) {
                 h('p', { class: 'page-meta', text: `${versesLabel(chapter.verses_count)} · ${placeLabel(chapter.revelation_place)}` })),
             h('div', { class: 'head-actions' }, themeButton(), back())),
         audioBar,
+        repeatPanel,
         h('div', { class: 'translation-row' }, reciterSelect),
         h('div', { class: 'translation-row' }, translationSelect));
 
