@@ -348,6 +348,23 @@ a { color: inherit; }
 .ayah-play:disabled { color: var(--muted); opacity: .5; }
 
 
+.search-verses { margin-top: 10px; }
+.results { display: grid; gap: 8px; margin-top: 12px; }
+.result {
+    display: block;
+    padding: 14px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+    text-decoration: none;
+    transition: transform .15s ease, background-color .2s ease;
+}
+.result:active { transform: scale(.985); background: var(--bg-2); }
+.result-key { display: block; margin-bottom: 6px; font-size: 11.5px; color: var(--gold); font-weight: 700; }
+.result-text { display: block; font-family: var(--arabic); font-size: 20px; line-height: 1.95; }
+.result-text mark { background: color-mix(in srgb, var(--gold) 28%, transparent); color: inherit; border-radius: 4px; padding: 0 2px; }
+
 .translation-row { padding: 8px 0 2px; }
 .translation-select {
     min-height: 36px;
@@ -717,6 +734,16 @@ async function toggleTafsir(button, panel, chapterId, ayah) {
     }
 }
 
+// Verse search runs against the Quran.com search endpoint; results are shown as the API returns them.
+async function searchVerses(query) {
+    const response = await fetch(`${API}/search?q=${encodeURIComponent(query)}&size=30&page=1`);
+    if (!response.ok) throw new Error(`search ${response.status}`);
+    const data = await response.json();
+    const search = data && data.search ? data.search : null;
+    if (!search || !Array.isArray(search.results)) throw new Error('search results missing');
+    return search;
+}
+
 function readLast() {
     try {
         const raw = localStorage.getItem(LAST_KEY);
@@ -945,7 +972,19 @@ function paintHome(chapters) {
         'aria-label': 'ابحث باسم السورة أو رقمها',
         value: state.query,
     });
-    view.append(h('div', { class: 'search-box' }, search));
+    const verseSearch = h('input', {
+        type: 'search',
+        class: 'search search-verses',
+        placeholder: 'ابحث في آيات القرآن',
+        'aria-label': 'ابحث في آيات القرآن',
+        onkeydown: (event) => {
+            if (event.key !== 'Enter') return;
+            const value = event.target.value.trim();
+            if (value.length < 2) return;
+            location.hash = `#/search/${encodeURIComponent(value)}`;
+        },
+    });
+    view.append(h('div', { class: 'search-box' }, search, verseSearch));
 
     if (state.chaptersFailed) {
         view.append(errorBox('تعذّر تحميل قائمة السور', 'لم يصل رد من مصدر النص. تحقق من اتصالك بالإنترنت، ثم حاول مرة أخرى.', () => { state.chapters = null; showHome(); }));
@@ -1134,10 +1173,103 @@ function paintReader(id, surah, failed) {
     paintAudio();
 }
 
+async function showSearch(rawQuery) {
+    const mine = ++token;
+    stopAudio();
+    state.open = null;
+    const query = rawQuery.trim();
+    document.title = 'بحث في الآيات — القرآن الكريم';
+    renderTabBar('home');
+    app.replaceChildren(loadingBox('جارٍ البحث في الآيات…'));
+
+    let chapters = state.chapters;
+    if (!chapters) {
+        try { chapters = await loadChapters(); } catch (error) { chapters = null; }
+    }
+    let result = null;
+    let failed = false;
+    try {
+        result = await searchVerses(query);
+    } catch (error) {
+        failed = true;
+    }
+    if (mine !== token) return;
+    paintSearch(query, chapters, result, failed);
+}
+
+function paintSearch(query, chapters, result, failed) {
+    const view = h('div', { class: 'view' });
+    renderTabBar('home');
+
+    const field = h('input', {
+        type: 'search',
+        class: 'search',
+        value: query,
+        'aria-label': 'ابحث في آيات القرآن',
+        onkeydown: (event) => {
+            if (event.key !== 'Enter') return;
+            const value = event.target.value.trim();
+            if (value.length < 2) return;
+            location.hash = `#/search/${encodeURIComponent(value)}`;
+        },
+    });
+
+    view.append(h('header', { class: 'reader-head' },
+        h('div', { class: 'reader-head-row' },
+            h('div', {},
+                h('h1', { class: 'page-title', text: 'بحث في الآيات' }),
+                h('p', { class: 'page-meta', text: result ? `${arabicNumber(result.total_results)} نتيجة` : ' ' })),
+            h('div', { class: 'head-actions' }, themeButton(), h('a', { class: 'nav-link', href: '#/' }, 'كل السور'))),
+        h('div', { class: 'search-box' }, field)));
+
+    if (failed) {
+        view.append(errorBox('تعذّر البحث', 'لم يصل رد من مصدر النص. تحقق من اتصالك بالإنترنت، ثم حاول مرة أخرى.', () => showSearch(query)));
+        app.replaceChildren(view);
+        return;
+    }
+
+    const list = h('div', { class: 'results' });
+    const chapterName = (id) => {
+        const chapter = chapters ? chapters.find((item) => item.id === id) : null;
+        return chapter ? chapter.name_arabic : `سورة ${arabicNumber(id)}`;
+    };
+
+    for (const item of result.results) {
+        const parts = String(item.verse_key).split(':');
+        const surahId = Number(parts[0]);
+        const ayahId = Number(parts[1]);
+        const words = Array.isArray(item.words) && item.words.length
+            ? item.words.map((word) => (word.highlight ? h('mark', { text: word.text }) : word.text))
+            : [trimVerse(item.text)];
+        list.append(h('a', { class: 'result', href: `#/surah/${surahId}` },
+            h('span', { class: 'result-key', text: `${chapterName(surahId)} · الآية ${arabicNumber(ayahId)}` }),
+            h('span', { class: 'result-text' }, words)));
+    }
+
+    if (!result.results.length) {
+        list.append(h('p', { class: 'hint', text: 'لا توجد نتائج لهذه الكلمة.' }));
+    }
+
+    view.append(list);
+    view.append(h('footer', { class: 'page-foot' },
+        h('p', { text: 'نتائج البحث من واجهة Quran.com، وتُعرض كما تصل من المصدر.' })));
+
+    app.replaceChildren(view);
+}
+
 /* ---------- routing ---------- */
 
 function route() {
     const hash = location.hash.replace(/^#\/?/, '');
+    const searchMatch = /^search\/(.+)$/.exec(hash);
+    if (searchMatch) {
+        let query = '';
+        try { query = decodeURIComponent(searchMatch[1]); } catch (error) { query = searchMatch[1]; }
+        if (query.trim().length >= 2) {
+            showSearch(query);
+            return;
+        }
+    }
     const match = /^surah\/(\d{1,3})$/.exec(hash);
     if (match) {
         const id = Number(match[1]);
