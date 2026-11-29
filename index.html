@@ -84,7 +84,7 @@
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
-html { -webkit-text-size-adjust: 100%; background: var(--bg); }
+html { -webkit-text-size-adjust: 100%; background: var(--bg); overflow-x: hidden; }
 
 body {
     margin: 0;
@@ -420,7 +420,17 @@ a { color: inherit; }
     .surah-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .ayah-text { font-size: 27px; }
     .ayah-play { min-height: 44px; }
-    .tabbar { position: sticky; margin: 24px -24px 0; border: 1px solid var(--line); border-radius: 20px; padding: 6px; bottom: 12px; }
+    .tabbar {
+        inset-inline: auto;
+        left: 50%;
+        transform: translateX(-50%);
+        bottom: 14px;
+        width: min(520px, calc(100% - 32px));
+        border: 1px solid var(--line);
+        border-radius: 22px;
+        padding: 6px;
+        box-shadow: var(--shadow-lift);
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
