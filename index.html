@@ -293,9 +293,7 @@ a { color: inherit; }
 
 .verses { margin-top: 10px; display: grid; gap: 8px; }
 .ayah {
-    display: flex;
-    align-items: flex-start;
-    gap: 8px;
+    display: block;
     padding: 14px 12px;
     border: 1px solid transparent;
     border-radius: 16px;
@@ -304,6 +302,8 @@ a { color: inherit; }
     transition: background-color .25s ease, border-color .25s ease, transform .2s ease;
 }
 .ayah.is-marked { border-color: var(--gold); background: color-mix(in srgb, var(--gold-soft) 55%, var(--surface)); }
+.ayah-top { display: flex; align-items: flex-start; gap: 8px; }
+.ayah-side { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: 0 0 auto; }
 .ayah-text {
     flex: 1 1 auto;
     margin: 0;
@@ -346,6 +346,31 @@ a { color: inherit; }
 .ayah-play:active { background: var(--bg-2); }
 .ayah-play.is-playing { color: var(--gold); font-weight: 700; }
 .ayah-play:disabled { color: var(--muted); opacity: .5; }
+
+
+.ayah-tafsir {
+    min-height: 34px;
+    padding: 0 10px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: none;
+    color: var(--muted);
+    font-family: var(--ui);
+    font-size: 11.5px;
+    cursor: pointer;
+    transition: background-color .2s ease, color .2s ease, border-color .2s ease;
+}
+.ayah-tafsir.is-open { background: var(--gold-soft); border-color: var(--gold); color: var(--gold); }
+.tafsir {
+    margin-top: 12px;
+    padding: 14px 14px 12px;
+    border-top: 1px dashed var(--line);
+    animation: viewIn .24s ease both;
+}
+.tafsir-source { margin: 0 0 6px; font-size: 11.5px; color: var(--gold); font-weight: 700; }
+.tafsir-text { margin: 0; font-size: 15.5px; line-height: 1.95; color: var(--ink); }
+.tafsir-note { margin: 0; font-size: 13px; color: var(--muted); }
+.tafsir-error { margin: 0; font-size: 13px; color: var(--danger); }
 
 .nav {
     display: flex;
@@ -451,6 +476,7 @@ a { color: inherit; }
 const API = 'https://api.quran.com/api/v4';
 const AUDIO_ORIGIN = 'https://verses.quran.com/';
 const RECITER = 7; // Mishari Rashid al-Afasy
+const TAFSIR_ID = 16; // Tafsir Muyassar (Arabic), from the Quran.com tafsir endpoints
 const LAST_KEY = 'quran.last-read.v1';
 const ARABIC_DIGITS = '٠١٢٣٤٥٦٧٨٩';
 
@@ -597,6 +623,49 @@ function normalizeArabic(value) {
 
 function trimVerse(value) {
     return typeof value === 'string' ? value.replace(/^\uFEFF/, '').trim() : '';
+}
+
+// Tafsir text is returned by the Quran.com API. When the source wraps it in markup, only the
+// text nodes are kept, so nothing from the source is rewritten or injected as HTML.
+function plainText(value) {
+    const raw = trimVerse(value);
+    if (raw.indexOf('<') === -1) return raw;
+    const parsed = new DOMParser().parseFromString(raw, 'text/html');
+    return (parsed.body.textContent || '').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
+}
+
+async function loadTafsir(chapterId, ayah) {
+    const response = await fetch(`${API}/tafsirs/${TAFSIR_ID}/by_ayah/${chapterId}:${ayah}`);
+    if (!response.ok) throw new Error(`tafsir ${response.status}`);
+    const data = await response.json();
+    const source = data && data.tafsir ? data.tafsir : null;
+    const text = source && typeof source.text === 'string' ? plainText(source.text) : '';
+    if (!text) throw new Error('tafsir text missing');
+    return { text, name: trimVerse(source.resource_name) || 'تفسير الميسر' };
+}
+
+async function toggleTafsir(button, panel, chapterId, ayah) {
+    if (!panel.hidden) {
+        panel.hidden = true;
+        button.setAttribute('aria-expanded', 'false');
+        button.classList.remove('is-open');
+        return;
+    }
+    panel.hidden = false;
+    button.setAttribute('aria-expanded', 'true');
+    button.classList.add('is-open');
+    if (panel.dataset.loaded === '1') return;
+    panel.replaceChildren(h('p', { class: 'tafsir-note', text: 'جارٍ تحميل التفسير…' }));
+    try {
+        const result = await loadTafsir(chapterId, ayah);
+        panel.dataset.loaded = '1';
+        panel.replaceChildren(
+            h('p', { class: 'tafsir-source', text: result.name }),
+            h('p', { class: 'tafsir-text', text: result.text }),
+        );
+    } catch (error) {
+        panel.replaceChildren(h('p', { class: 'tafsir-error', text: 'لم يصل التفسير من المصدر. تحقق من اتصالك بالإنترنت، ثم حاول مرة أخرى.' }));
+    }
 }
 
 function readLast() {
@@ -866,7 +935,7 @@ function paintHome(chapters) {
     paint();
 
     view.append(h('footer', { class: 'page-foot' },
-        h('p', { text: 'النص العثماني والتلاوة من واجهة Quran.com، وتُجلب من المصدر. آخر موضع تقف عنده محفوظ على هذا الجهاز.' })));
+        h('p', { text: 'النص العثماني والتلاوة والتفسير من واجهة Quran.com، وتُجلب من المصدر. آخر موضع تقف عنده محفوظ على هذا الجهاز.' })));
 
     app.replaceChildren(view);
     if (state.query) { search.focus(); search.setSelectionRange(search.value.length, search.value.length); }
@@ -943,7 +1012,16 @@ function paintReader(id, surah, failed) {
     const position = state.last && state.last.surah === id ? state.last.verse : null;
     const verses = h('div', { class: 'verses' });
     for (const verse of surah.verses) {
+        const tafsirPanel = h('div', { class: 'tafsir', hidden: true });
+        const tafsirButton = h('button', {
+            type: 'button',
+            class: 'ayah-tafsir',
+            'aria-expanded': 'false',
+            'aria-label': `تفسير الآية ${arabicNumber(verse.number)}`,
+            onclick: () => toggleTafsir(tafsirButton, tafsirPanel, id, verse.number),
+        }, 'تفسير');
         const row = h('div', { class: `ayah${position === verse.number ? ' is-marked' : ''}`, 'data-num': verse.number },
+            h('div', { class: 'ayah-top' },
             h('p', { class: 'ayah-text' }, verse.text,
                 h('button', {
                     type: 'button',
@@ -956,21 +1034,24 @@ function paintReader(id, surah, failed) {
                         row.classList.add('is-marked');
                     },
                 }, arabicNumber(verse.number))),
-            h('button', {
-                type: 'button',
-                class: 'ayah-play',
-                'data-num': verse.number,
-                'aria-label': `استمع للآية ${arabicNumber(verse.number)}`,
-                disabled: !verse.audio,
-                onclick: () => play(verse.number),
-            }, 'استمع'));
+            h('div', { class: 'ayah-side' },
+                h('button', {
+                    type: 'button',
+                    class: 'ayah-play',
+                    'data-num': verse.number,
+                    'aria-label': `استمع للآية ${arabicNumber(verse.number)}`,
+                    disabled: !verse.audio,
+                    onclick: () => play(verse.number),
+                }, 'استمع'),
+                tafsirButton)),
+            tafsirPanel);
         verses.append(row);
     }
     view.append(verses);
 
     view.append(h('nav', { class: 'nav nav-bottom' }, back(), h('span', { class: 'nav-pages' }, previous(), next())));
     view.append(h('footer', { class: 'page-foot' },
-        h('p', { text: 'النص العثماني والتلاوة من واجهة Quran.com، وتُجلب من المصدر. آخر موضع تقف عنده محفوظ على هذا الجهاز.' })));
+        h('p', { text: 'النص العثماني والتلاوة والتفسير من واجهة Quran.com، وتُجلب من المصدر. آخر موضع تقف عنده محفوظ على هذا الجهاز.' })));
 
     app.replaceChildren(view);
     paintAudio();
