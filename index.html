@@ -1188,6 +1188,8 @@ html[data-face="modern"] .avatar-btn { border-radius: 14px; }
 
 .ayah-num { min-width: 36px; min-height: 36px; }
 .ayah-tafsir { min-height: 38px; }
+.ad-slot { margin: 22px 0 6px; padding: 8px 0 0; text-align: center; overflow: hidden; }
+.ad-label { display: block; margin-bottom: 4px; font-size: 11px; color: var(--muted); }
 </style>
 </head>
 <body>
@@ -1301,6 +1303,37 @@ function openThemeSheet() {
 
 darkQuery.addEventListener('change', () => { if (themeMode === 'auto') applyTheme(); });
 applyTheme();
+
+/* Ads: OFF by default. Nothing loads or shows until an approved AdSense
+   publisher id and slot ids are filled in below and enabled is set to true.
+   Ads are never placed inside or between ayahs, near the player or on the
+   search, prayer, settings or profile pages. */
+const ADS = {
+    enabled: false,
+    client: '',            // e.g. 'ca-pub-0000000000000000'
+    slots: { home: '', end: '' },
+};
+let adsScriptLoaded = false;
+function adSlot(name) {
+    const slot = ADS.slots[name];
+    if (!ADS.enabled || !ADS.client || !slot) return null;
+    if (!adsScriptLoaded) {
+        adsScriptLoaded = true;
+        const sc = document.createElement('script');
+        sc.async = true;
+        sc.crossOrigin = 'anonymous';
+        sc.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(ADS.client)}`;
+        document.head.append(sc);
+    }
+    const ins = h('ins', { class: 'adsbygoogle', style: 'display:block' });
+    ins.setAttribute('data-ad-client', ADS.client);
+    ins.setAttribute('data-ad-slot', slot);
+    ins.setAttribute('data-ad-format', 'auto');
+    ins.setAttribute('data-full-width-responsive', 'true');
+    const box = h('aside', { class: 'ad-slot', 'aria-label': 'إعلان' }, h('span', { class: 'ad-label', text: 'إعلان' }), ins);
+    setTimeout(() => { try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) { /* ad blocked */ } }, 0);
+    return box;
+}
 
 const state = {
     chapters: null,
@@ -2311,6 +2344,7 @@ function paintHome(chapters) {
     search.addEventListener('input', () => { state.query = search.value; if (state.query.trim()) { state.homeTab = 'surahs'; syncSeg(); } paint(); });
     paint();
 
+    { const ad = adSlot('home'); if (ad) view.append(ad); }
     view.append(h('footer', { class: 'page-foot' },
         h('p', { text: 'النص العثماني والتلاوة والتفسير من واجهة Quran.com، وتُجلب من المصدر. آخر موضع تقف عنده محفوظ على هذا الجهاز.' })));
 
@@ -2548,6 +2582,7 @@ function paintReader(id, surah, failed) {
         });
     }
 
+    { const ad = adSlot('end'); if (ad) view.append(ad); }
     view.append(h('nav', { class: 'nav nav-bottom' }, back(), h('span', { class: 'nav-pages' }, previous(), next())));
     view.append(h('footer', { class: 'page-foot' },
         h('p', { text: 'النص العثماني والتلاوة والتفسير من واجهة Quran.com، وتُجلب من المصدر. آخر موضع تقف عنده محفوظ على هذا الجهاز.' })));
@@ -2841,6 +2876,7 @@ function paintJuz(n, juz, failed) {
         verses.append(row);
     }
     view.append(verses);
+    { const ad = adSlot('end'); if (ad) view.append(ad); }
     view.append(h('nav', { class: 'nav nav-bottom' }, h('a', { class: 'nav-link', href: '#/' }, 'كل السور'), h('span', { class: 'nav-pages' }, prev(), next())));
     view.append(h('footer', { class: 'page-foot' },
         h('p', { text: 'النص العثماني والتلاوة والتفسير من واجهة Quran.com، وتُجلب من المصدر. آخر موضع تقف عنده محفوظ على هذا الجهاز.' })));
