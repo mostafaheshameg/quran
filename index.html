@@ -1535,12 +1535,7 @@ const FIREBASE_CONFIG = {
     appId: '1:515446636390:web:037d48b468166740c552a7',
 };
 const GOOGLE_KEY = 'quran.google.v1';
-let fbAuth = null;
-let fbDb = null;
-let fbUser = null;
-let fbLoading = null;
 let fbApplying = false;
-let fbPushTimer = null;
 
 function readGoogle() {
     try {
@@ -1550,35 +1545,46 @@ function readGoogle() {
     return null;
 }
 
+let authReady = null;
+
+function legacyCloudData(doc) {
+    const out = {};
+    let any = false;
+    for (const key of SYNC_KEYS) {
+        if (doc && key in doc) { out[key] = doc[key]; any = true; }
+    }
+    return any ? out : null;
+}
+
+/* Sign-in and cloud sync come from the shared script used by all of Mostafa's apps. */
 function loadFirebase() {
-    if (fbAuth) return Promise.resolve(true);
-    if (fbLoading) return fbLoading;
+    if (authReady) return authReady;
     if (!navigator.onLine) return Promise.resolve(false);
-    const base = 'https://www.gstatic.com/firebasejs/10.12.2/';
-    fbLoading = ['firebase-app-compat.js', 'firebase-auth-compat.js', 'firebase-firestore-compat.js']
-        .reduce((chain, file) => chain.then(() => new Promise((resolve, reject) => {
-            const script = document.createElement('script');
-            script.src = base + file;
-            script.onload = resolve;
-            script.onerror = reject;
-            document.head.append(script);
-        })), Promise.resolve())
-        .then(() => {
-            firebase.initializeApp(FIREBASE_CONFIG);
-            fbAuth = firebase.auth();
-            fbDb = firebase.firestore();
-            fbAuth.onAuthStateChanged(onAuthChange);
-            return true;
-        })
-        .catch(() => { fbLoading = null; return false; });
-    return fbLoading;
+    authReady = new Promise((resolve) => {
+        const script = document.createElement('script');
+        script.src = 'https://mostafaheshameg.github.io/auth.js';
+        script.onload = () => {
+            try {
+                MHAuth.init({
+                    appId: 'quran',
+                    container: document.createElement('div'),
+                    getData: snapshotLocal,
+                    applyData: (data) => { applyRemote(data); route(); },
+                    legacyData: legacyCloudData,
+                });
+                MHAuth.onChange(onAuthChange);
+                resolve(true);
+            } catch (error) { authReady = null; resolve(false); }
+        };
+        script.onerror = () => { authReady = null; resolve(false); };
+        document.head.append(script);
+    });
+    return authReady;
 }
 
 function onAuthChange(user) {
-    fbUser = user || null;
     if (user) {
         try { localStorage.setItem(GOOGLE_KEY, JSON.stringify({ uid: user.uid, name: user.displayName || '', email: user.email || '', photo: user.photoURL || '' })); } catch (error) { /* storage may be blocked */ }
-        syncFromCloud(user.uid);
     } else {
         try { localStorage.removeItem(GOOGLE_KEY); } catch (error) { /* storage may be blocked */ }
     }
@@ -1589,18 +1595,13 @@ function onAuthChange(user) {
 async function signInWithGoogle() {
     const ready = await loadFirebase();
     if (!ready) return { ok: false, reason: 'network' };
-    try {
-        await fbAuth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
-        return { ok: true };
-    } catch (error) {
-        return { ok: false, reason: (error && error.code) || 'unknown' };
-    }
+    MHAuth.open();
+    return { ok: true };
 }
 
 async function signOutGoogle() {
-    if (fbAuth) {
-        try { await fbAuth.signOut(); } catch (error) { /* sign-out best effort */ }
-    }
+    const ready = await loadFirebase();
+    if (ready) { try { await MHAuth.signOut(); } catch (error) { /* sign-out best effort */ } }
 }
 
 function snapshotLocal() {
@@ -1638,27 +1639,9 @@ function applyRemote(data) {
     }
 }
 
-async function syncFromCloud(uid) {
-    if (!fbDb) return;
-    try {
-        const doc = await fbDb.collection('users').doc(uid).get();
-        if (doc.exists && doc.data() && Object.keys(doc.data()).length) {
-            applyRemote(doc.data());
-        } else {
-            await fbDb.collection('users').doc(uid).set(snapshotLocal(), { merge: true });
-        }
-    } catch (error) { /* offline or a rules hiccup: local data keeps working */ }
-    route();
-}
-
 function queuePush() {
-    if (fbApplying || !fbUser || !fbDb) return;
-    clearTimeout(fbPushTimer);
-    fbPushTimer = setTimeout(() => {
-        if (!fbUser || !fbDb) return;
-        fbDb.collection('users').doc(fbUser.uid).set(snapshotLocal(), { merge: true })
-            .catch(() => { /* the next change retries */ });
-    }, 800);
+    if (fbApplying) return;
+    if (window.MHAuth && MHAuth.user()) MHAuth.save();
 }
 
 function googleLogo() {
@@ -3655,7 +3638,7 @@ function paintProfile() {
 
     view.append(h('header', { class: 'page-head' },
         h('h1', { class: 'page-title', text: (profile || google) ? 'حسابي' : 'تسجيل دخول' }),
-        h('p', { class: 'page-meta', text: google ? 'بياناتك متزامنة مع حساب جوجل' : 'ملفك محفوظ على هذا الجهاز فقط' })));
+        h('p', { class: 'page-meta', text: google ? 'بياناتك متزامنة مع حسابك' : 'ملفك محفوظ على هذا الجهاز فقط' })));
 
     if (google) {
         const avatar = google.photo
@@ -3671,7 +3654,7 @@ function paintProfile() {
         }, 'تسجيل الخروج');
         view.append(h('div', { class: 'profile-card' },
             avatar,
-            h('h2', { class: 'profile-name', text: google.name || 'حساب جوجل' }),
+            h('h2', { class: 'profile-name', text: google.name || 'حسابي' }),
             google.email ? h('p', { class: 'profile-sub', text: google.email }) : null,
             h('p', { class: 'setting-note', text: 'مواضعك وإعداداتك ومواظبتك متزامنة مع هذا الحساب على كل أجهزتك' }),
             h('div', { style: 'margin-top: 12px' }, signOut)));
@@ -3691,9 +3674,9 @@ function paintProfile() {
                         : 'لم يكتمل تسجيل الدخول. جرّب مرة أخرى.';
                 }
             },
-        }, googleLogo(), h('span', { text: 'المتابعة عبر جوجل' }));
+        }, googleLogo(), h('span', { text: 'تسجيل الدخول أو إنشاء حساب' }));
         view.append(h('div', { class: 'profile-card' },
-            h('p', { class: 'profile-sub', text: 'سجّل بحساب جوجل لحفظ مواضعك وإعداداتك ومواظبتك ومزامنتها على كل أجهزتك.' }),
+            h('p', { class: 'profile-sub', text: 'سجّل بحساب جوجل أو بالبريد لحفظ مواضعك وإعداداتك ومواظبتك ومزامنتها على كل أجهزتك.' }),
             googleBtn,
             error));
     }
