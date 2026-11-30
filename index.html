@@ -1981,12 +1981,13 @@ async function loadSurah(id) {
     const [chapters, text, audio] = await Promise.all([
         loadChapters(),
         getJson(`${API}/quran/verses/uthmani?chapter_number=${id}`),
-        getJson(`${API}/recitations/${state.reciter}/by_chapter/${id}?per_page=300`),
+        // Audio links are optional: with no connection the text still opens.
+        getJson(`${API}/recitations/${state.reciter}/by_chapter/${id}?per_page=300`).catch(() => null),
     ]);
     const chapter = chapters.find((item) => item.id === id);
     if (!chapter) throw new Error('chapter');
     const audioByKey = new Map();
-    for (const file of audio.audio_files || []) {
+    for (const file of (audio && audio.audio_files) || []) {
         if (file && file.verse_key && file.url) audioByKey.set(file.verse_key, AUDIO_ORIGIN + file.url);
     }
     const verses = [];
@@ -1999,7 +2000,7 @@ async function loadSurah(id) {
     }
     if (!verses.length) throw new Error('text');
     const surah = { chapter, verses, reciter: state.reciter };
-    state.surahs.set(id, surah);
+    if (audio) state.surahs.set(id, surah);
     return surah;
 }
 
@@ -3439,6 +3440,59 @@ function paintPrayer(place, times, failed) {
 
 /* ---------- routing ---------- */
 
+/* ---------- offline download ---------- */
+
+const OFFLINE_KEY = 'quran.offline.v1';
+
+// Fetches every surah (text and recitation links) through the normal API URLs, so the service worker keeps
+// each response for offline reading. Nothing is stored by hand: it is the API's own text, as returned.
+async function downloadAll(onProgress) {
+    await loadChapters();
+    let done = 0;
+    let failed = 0;
+    const queue = Array.from({ length: 114 }, (_, i) => i + 1);
+    const grab = async (url) => {
+        for (let attempt = 0; attempt < 2; attempt += 1) {
+            try { await getJson(url); return true; } catch (error) { /* retry once */ }
+        }
+        return false;
+    };
+    const worker = async () => {
+        while (queue.length) {
+            const id = queue.shift();
+            const okText = await grab(`${API}/quran/verses/uthmani?chapter_number=${id}`);
+            const okAudio = await grab(`${API}/recitations/${state.reciter}/by_chapter/${id}?per_page=300`);
+            if (!okText) failed += 1;
+            done += 1;
+            onProgress(done, failed);
+        }
+    };
+    await Promise.all([worker(), worker(), worker()]);
+    if (!failed) {
+        try { localStorage.setItem(OFFLINE_KEY, JSON.stringify({ at: Date.now() })); } catch (error) { /* storage may be blocked */ }
+    }
+    return failed;
+}
+
+function offlineCard() {
+    const saved = (() => { try { return JSON.parse(localStorage.getItem(OFFLINE_KEY)); } catch (error) { return null; } })();
+    const note = h('p', { class: 'setting-note', text: saved ? 'المصحف كاملًا محفوظ على جهازك للقراءة بدون إنترنت.' : 'احفظ نص المصحف كاملًا (١١٤ سورة) لتقرأ بدون إنترنت. حجم صغير، ويُحمَّل مرة واحدة.' });
+    const button = h('button', { type: 'button', class: 'button button-secondary', 'data-offline-download': '' }, saved ? 'حدّث التحميل' : 'تحميل المصحف للقراءة بدون إنترنت');
+    button.addEventListener('click', async () => {
+        if (!navigator.onLine) { note.textContent = 'لا يوجد اتصال الآن. جرّب مرة أخرى عند الاتصال.'; return; }
+        button.disabled = true;
+        const failed = await downloadAll((done, bad) => { button.textContent = `جارٍ التحميل ${arabicNumber(done)} / ${arabicNumber(114)}`; if (bad) note.textContent = 'بعض السور لم تُحمَّل، سنكمل ما أمكن.'; });
+        button.disabled = false;
+        if (failed) { button.textContent = 'أعد المحاولة'; note.textContent = `تعذّر تحميل ${arabicNumber(failed)} سورة. أعد المحاولة.`; }
+        else { button.textContent = 'حدّث التحميل'; note.textContent = 'تم. المصحف كاملًا محفوظ للقراءة بدون إنترنت.'; }
+    });
+    return h('section', { class: 'settings-group' },
+        h('h2', { class: 'settings-group-title', text: 'بدون إنترنت' }),
+        h('div', { class: 'setting-row', style: 'flex-direction: column; align-items: stretch' }, note, button));
+}
+
+window.addEventListener('online', () => { queuePush(); });
+
 /* ---------- settings ---------- */
 
 function showSettings() {
@@ -3493,6 +3547,9 @@ function paintSettings() {
                 h('div', { class: 'setting-label', text: 'زر التفسير في السورة' }),
                 h('p', { class: 'setting-note', text: 'التفسير الميسّر من واجهة Quran.com' })),
             tafsirSwitch)));
+
+    // Offline download
+    view.append(offlineCard());
 
     // Theme
     view.append(h('section', { class: 'settings-group' },
