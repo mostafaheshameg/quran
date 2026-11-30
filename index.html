@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>القرآن الكريم — قراءة واستماع</title>
 <meta name="description" content="قراءة سور القرآن الكريم بالرسم العثماني والاستماع للتلاوة آية بآية، مع حفظ آخر موضع وقفت عنده.">
+<meta name="author" content="Mostafa Hesham">
+<meta name="copyright" content="© 2026 Mostafa Hesham, all rights reserved">
 <meta name="theme-color" content="#0f3d3e">
 <meta name="color-scheme" content="light dark">
 <link rel="preconnect" href="https://api.quran.com" crossorigin>
@@ -283,6 +285,10 @@ a { color: inherit; }
 .page-intro { margin: 12px 0 0; font-size: 14.5px; color: var(--muted); }
 .section-label { margin: 22px 2px 10px; font-size: 12px; letter-spacing: .04em; color: var(--muted); }
 .section-title { margin: 22px 2px 8px; font-size: 19px; font-weight: 700; }
+.site-foot { max-width: 720px; margin: 0 auto; padding: 18px 16px calc(110px + env(safe-area-inset-bottom)); text-align: center; font-size: 12px; color: var(--muted); }
+.site-foot a { color: inherit; text-decoration: underline; margin-inline-start: 8px; }
+.legal p { margin: 0 0 12px; line-height: 1.9; font-size: 15px; }
+.legal h2 { margin: 22px 0 6px; font-size: 16px; }
 .page-foot { margin-top: 30px; padding: 16px 2px 0; border-top: 1px solid var(--line); }
 .page-foot p { margin: 0; font-size: 12px; color: var(--muted); }
 
@@ -1212,6 +1218,7 @@ html[data-face="modern"] .avatar-btn { border-radius: 14px; }
 <body>
 <a class="skip-link" id="skip-link" href="#app">تخطَّ إلى المحتوى</a>
 <div id="app" class="app" role="main" tabindex="-1"></div>
+<footer class="site-foot"><span dir="ltr">© 2026 Mostafa Hesham, all rights reserved</span><a href="#/terms">الشروط والخصوصية</a></footer>
 <noscript>هذا التطبيق يحتاج إلى تشغيل JavaScript.</noscript>
 <script>
 'use strict';
@@ -3964,9 +3971,37 @@ function showGuides(id) {
     window.scrollTo(0, 0);
 }
 
+/* ---------- terms and privacy ---------- */
+
+function showTerms() {
+    document.title = 'الشروط والخصوصية — القرآن الكريم';
+    const view = h('div', { class: 'view legal' },
+        h('h1', { text: 'الشروط والخصوصية' }),
+        h('p', { text: '© 2026 Mostafa Hesham، جميع الحقوق محفوظة. هذا التطبيق من تطوير مصطفى هشام.' }),
+        h('h2', { text: 'بياناتك' }),
+        h('p', { text: 'آخر موضع قراءة، والعلامات، والإعدادات، ونشاطك تُحفظ على جهازك. إذا سجّلت الدخول تُحفظ في حسابك الخاص وتتزامن بين أجهزتك فقط. لا نبيع بياناتك ولا نشاركها مع أحد.' }),
+        h('h2', { text: 'الحساب' }),
+        h('p', { text: 'تسجيل الدخول اختياري، والتطبيق يعمل بدونه. الحساب (بريد وكلمة مرور أو Google) تتم إدارته عبر خدمة Firebase من Google.' }),
+        h('h2', { text: 'خدمات خارجية' }),
+        h('p', { text: 'نص القرآن والتلاوة والتفسير يأتون من واجهة Quran.com ولا ندّعي ملكيتهم. عند طلب مواقيت الصلاة تُرسل الإحداثيات إلى خدمة مواقيت الصلاة (Aladhan) لحساب المواعيد فقط.' }),
+        h('h2', { text: 'الإعلانات' }),
+        h('p', { text: 'لا توجد إعلانات الآن. إن أُضيفت مستقبلًا سيتم تحديث هذه الصفحة قبل ذلك.' }),
+        h('h2', { text: 'حذف بياناتك' }),
+        h('p', { text: 'يمكنك مسح بيانات الموقع من المتصفح في أي وقت لحذف ما على جهازك.' }),
+        h('h2', { text: 'الشروط' }),
+        h('p', { text: 'الاستخدام الشخصي مجاني. لا يجوز نسخ تصميم التطبيق أو برمجته أو إعادة نشرهما دون إذن كتابي من المالك. محتوى القرآن خاضع لشروط مصدره. التطبيق يُقدَّم كما هو دون ضمان، وللأحكام الشرعية ارجع لأهل العلم.' }),
+        h('p', {}, h('a', { href: '#/' }, 'العودة للرئيسية')));
+    app.replaceChildren(view);
+    window.scrollTo(0, 0);
+}
+
 function route() {
     const hash = location.hash.replace(/^#\/?/, '');
     if (!hash.startsWith('juz/')) state.juz = null;
+    if (hash === 'terms') {
+        showTerms();
+        return;
+    }
     if (hash === 'prayer') {
         showPrayer();
         return;
