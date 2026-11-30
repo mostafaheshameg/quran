@@ -939,7 +939,9 @@ a { color: inherit; }
 .wird-title svg { width: 16px; height: 16px; vertical-align: -3px; color: var(--gold); }
 .wird-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .wird-title { font-size: 14.5px; font-weight: 800; }
-.wird-meta { font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+.wird-meta { font-size: 11.5px; color: var(--muted); }
+.wird-head .wird-meta { white-space: nowrap; }
+.wird-empty .wird-meta { font-size: 13px; line-height: 1.8; white-space: normal; }
 .wird-range { margin: 8px 0 0; font-family: var(--arabic); font-size: 17.5px; line-height: 1.9; }
 .wird-progress { margin-top: 10px; height: 8px; border-radius: 999px; background: var(--bg-2); overflow: hidden; }
 .wird-progress > span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--gold), var(--brand)); }
