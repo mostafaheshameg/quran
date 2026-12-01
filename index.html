@@ -404,9 +404,7 @@ a { color: inherit; }
     z-index: 5;
     margin: 0 -14px;
     padding: 10px 14px 8px;
-    background: color-mix(in srgb, var(--bg) 88%, transparent);
-    backdrop-filter: saturate(1.4) blur(14px);
-    -webkit-backdrop-filter: saturate(1.4) blur(14px);
+    background: var(--bg);
     border-bottom: 1px solid var(--line);
     transition: background-color .3s ease, border-color .3s ease;
 }
@@ -610,9 +608,7 @@ a { color: inherit; }
     max-width: 760px;
     margin: 0 auto;
     padding: 10px 14px;
-    background: color-mix(in srgb, var(--bg) 82%, transparent);
-    backdrop-filter: saturate(1.5) blur(16px);
-    -webkit-backdrop-filter: saturate(1.5) blur(16px);
+    background: var(--bg);
     border-bottom: 1px solid var(--line);
     transition: background-color .3s ease, border-color .3s ease;
 }
@@ -1156,6 +1152,8 @@ html[data-face="modern"] .avatar-btn { border-radius: 14px; }
 }
 .button.button-secondary.is-playing { color: var(--brand); border-color: var(--brand); }
 
+.button svg { width: 18px; height: 18px; flex: none; }
+
 /* compact reader controls: two tidy rows instead of four */
 .audio-row .button { padding: 0 14px; font-size: 13.5px; }
 .audio-status { display: block; margin-top: 6px; }
@@ -1166,6 +1164,7 @@ html[data-face="modern"] .avatar-btn { border-radius: 14px; }
 .reader-head { transition: box-shadow .2s ease; }
 .reader-head.is-compact .selects-row,
 .reader-head.is-compact .audio-row .button-secondary,
+.reader-head.is-compact .jump-row,
 .reader-head.is-compact .audio-status { display: none; }
 .reader-head.is-compact { box-shadow: var(--shadow); }
 
@@ -2730,11 +2729,34 @@ function markAudioSaved(reciter, surah) {
     all[`${reciter}:${surah}`] = true;
     try { localStorage.setItem(AUDIO_SAVED_KEY, JSON.stringify(all)); } catch (error) { /* storage may be off */ }
 }
+const SURAH_AUDIO_BYTES = {1: 796680, 2: 116381298, 3: 76780511, 4: 76403065, 5: 60182500, 6: 69492808, 7: 76797656, 8: 29178029, 9: 58063752, 10: 43082818, 11: 44401583, 12: 40315767, 13: 19428009, 14: 19273640, 15: 15324888, 16: 40551972, 17: 31981568, 18: 31996158, 19: 20413825, 20: 26105270, 21: 25169887, 22: 28303195, 23: 23847803, 24: 31366320, 25: 18873078, 26: 31590917, 27: 26802120, 28: 32574755, 29: 21754730, 30: 18593821, 31: 10457046, 32: 7640747, 33: 25569534, 34: 16658748, 35: 15472278, 36: 16947463, 37: 23342583, 38: 16991562, 39: 26086383, 40: 25110040, 41: 18402470, 42: 18658556, 43: 19660361, 44: 9203405, 45: 10225874, 46: 15236533, 47: 11736087, 48: 11486264, 49: 7943083, 50: 8965486, 51: 8838653, 52: 7877626, 53: 7501856, 54: 7850799, 55: 11092893, 56: 11734238, 57: 13155173, 58: 9692332, 59: 10204457, 60: 7151255, 61: 4594726, 62: 3340468, 63: 4036788, 64: 5117678, 65: 5710424, 66: 5657342, 67: 7123316, 68: 7257336, 69: 6446078, 70: 5049501, 71: 4453974, 72: 5303684, 73: 3834800, 74: 5181888, 75: 3349156, 76: 5003134, 77: 4556651, 78: 4602928, 79: 3823879, 80: 3263307, 81: 2036625, 82: 1796286, 83: 4619660, 84: 2339973, 85: 2897567, 86: 1417780, 87: 1541748, 88: 1959341, 89: 3140999, 90: 1711568, 91: 1177618, 92: 1608041, 93: 885376, 94: 550212, 95: 859919, 96: 1320230, 97: 619630, 98: 1816208, 99: 803077, 100: 968131, 101: 858210, 102: 849469, 103: 323462, 104: 767677, 105: 634259, 106: 530060, 107: 774529, 108: 249901, 109: 715888, 110: 404129, 111: 510960, 112: 215756, 113: 383902, 114: 657791};
+const RECITER_SIZE_FACTOR = {7: 1.0, 3: 1.176, 10: 0.654, 2: 1.357, 1: 1.766, 6: 0.647, 12: 1.448, 9: 0.923, 8: 2.241, 4: 0.902, 5: 1.247, 11: 1.199};
+
+// Exact bytes per surah for the default reciter (Alafasy), measured from the audio files themselves;
+// other reciters scale by a sampled factor, so their size shows as approximate.
+function surahAudioMb(id, reciter) {
+    const base = SURAH_AUDIO_BYTES[id];
+    if (!base) return null;
+    const factor = RECITER_SIZE_FACTOR[reciter] || 1;
+    return (base * factor) / 1048576;
+}
+function formatMb(mb) {
+    const rounded = mb >= 10 ? Math.round(mb) : Math.round(mb * 10) / 10;
+    return `${arabicNumber(rounded).replace('.', '٫')} م.ب`;
+}
+function audioSizeLabel(id, reciter) {
+    const mb = surahAudioMb(id, reciter);
+    if (mb == null) return '';
+    return (RECITER_SIZE_FACTOR[reciter] && RECITER_SIZE_FACTOR[reciter] !== 1 ? ` (حوالي ${formatMb(mb)})` : ` (${formatMb(mb)})`);
+}
+
 // The service worker keeps every fetched recitation in its data cache, so downloading
 // each verse's file here is what makes the surah playable with no connection.
 async function saveSurahAudio(id, surah, button) {
     const urls = surah.verses.map((verse) => verse.audio).filter(Boolean);
     if (!urls.length) { toast('لا يوجد تسجيل لهذه السورة بعد'); return; }
+    const sizeMb = surahAudioMb(id, state.reciter);
+    if (sizeMb != null && sizeMb >= 50 && !window.confirm(`سينزّل حوالي ${formatMb(sizeMb)} على جهازك. متابعة الحفظ؟`)) return;
     const total = urls.length;
     const queue = urls.slice();
     let done = 0;
@@ -2759,7 +2781,7 @@ async function saveSurahAudio(id, surah, button) {
         toast('حُفظت تلاوة السورة كاملة على جهازك، وتعمل الآن بلا إنترنت');
     } else {
         button.disabled = false;
-        button.textContent = 'حفظ التلاوة بلا إنترنت';
+        button.textContent = `حفظ التلاوة بلا إنترنت${audioSizeLabel(id, state.reciter)}`;
         toast('بعض المقاطع لم تُحفظ، تحقق من الاتصال وحاول مرة أخرى');
     }
 }
@@ -2770,7 +2792,7 @@ function audioSaveButton(id, surah) {
         class: 'button button-secondary',
         disabled: saved,
         onclick: (event) => saveSurahAudio(id, surah, event.currentTarget),
-    }, icon(ICONS.download), saved ? 'التلاوة محفوظة بلا إنترنت' : 'حفظ التلاوة بلا إنترنت');
+    }, icon(ICONS.download), saved ? 'التلاوة محفوظة بلا إنترنت' : `حفظ التلاوة بلا إنترنت${audioSizeLabel(id, state.reciter)}`);
 }
 
 /* ---------- notifications ---------- */
@@ -2819,6 +2841,16 @@ function saveNotify(patch) {
 function notifySupported() {
     return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
 }
+// Telegram, WhatsApp, Facebook and similar in-app browsers are Android WebViews without push support.
+function likelyInAppBrowser() {
+    const ua = navigator.userAgent || '';
+    return /; wv\)/.test(ua) || /FBAN|FBAV|Instagram|Telegram|WhatsApp|Line\/|Snapchat|TikTok|MicroMessenger|Twitter/i.test(ua);
+}
+function unsupportedNote() {
+    return likelyInAppBrowser()
+        ? 'يبدو أنك فتحت التطبيق من متصفح داخل تطبيق آخر، والتنبيهات لا تعمل هناك. افتح التطبيق في متصفح كروم (من قائمة ⋯ اختر «فتح في المتصفح»)، فعّل التنبيهات، وثبّت التطبيق من قائمة كروم ليصلك كل شيء في وقته.'
+        : 'هذا المتصفح لا يدعم تنبيهات الويب. افتح التطبيق في متصفح كروم على هاتفك وفعّل التنبيهات منه.';
+}
 function isIos() {
     return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 }
@@ -2864,7 +2896,10 @@ async function syncSubscription() {
     }
 }
 async function enableNotifications() {
-    if (!notifySupported()) { toast('التنبيهات غير مدعومة في هذا المتصفح'); return false; }
+    if (!notifySupported()) {
+        toast(likelyInAppBrowser() ? 'التنبيهات لا تعمل داخل المتصفح المدمج. افتح التطبيق في كروم أولًا' : 'التنبيهات غير مدعومة في هذا المتصفح. جرّب كروم');
+        return false;
+    }
     if (isIos() && !isInstalled()) {
         toast('على آيفون: ثبّت التطبيق أولًا (مشاركة ← إضافة إلى الشاشة الرئيسية)، ثم فعّل التنبيهات من داخله');
         return false;
@@ -2944,7 +2979,7 @@ function notifyCard() {
         mainButton.textContent = current.enabled ? 'إيقاف التنبيهات' : 'تفعيل التنبيهات على هذا الجهاز';
         mainButton.classList.toggle('button-secondary', current.enabled);
         if (!notifySupported()) {
-            note.textContent = 'هذا المتصفح لا يدعم تنبيهات الويب.';
+            note.textContent = unsupportedNote();
         } else if (isIos() && !isInstalled()) {
             note.textContent = 'على آيفون وآيباد تعمل التنبيهات بعد تثبيت التطبيق على الشاشة الرئيسية (مشاركة ← إضافة إلى الشاشة الرئيسية).';
         } else if (current.enabled) {
@@ -2970,6 +3005,14 @@ function notifyCard() {
         onclick: async () => {
             testButton.disabled = true;
             try {
+                if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+                    toast(likelyInAppBrowser() ? 'التنبيهات لا تعمل داخل المتصفح المدمج. افتح التطبيق في كروم أولًا' : 'التنبيهات غير مدعومة في هذا المتصفح. جرّب كروم');
+                    return;
+                }
+                if ('Notification' in window && Notification.permission === 'denied') {
+                    toast('التنبيهات محظورة لهذا التطبيق من إعدادات المتصفح. اسمح بها ثم أعد المحاولة');
+                    return;
+                }
                 const reg = await navigator.serviceWorker.ready;
                 const sub = await reg.pushManager.getSubscription();
                 if (!sub) { toast('فعّل التنبيهات أولًا'); return; }
@@ -4594,10 +4637,11 @@ async function downloadAll(onProgress) {
 
 function offlineCard() {
     const saved = (() => { try { return JSON.parse(localStorage.getItem(OFFLINE_KEY)); } catch (error) { return null; } })();
-    const note = h('p', { class: 'setting-note', text: saved ? 'المصحف كاملًا محفوظ على جهازك للقراءة بدون إنترنت.' : 'احفظ نص المصحف كاملًا (١١٤ سورة) لتقرأ بدون إنترنت. حجم صغير، ويُحمَّل مرة واحدة.' });
-    const button = h('button', { type: 'button', class: 'button button-secondary', 'data-offline-download': '' }, saved ? 'حدّث التحميل' : 'تحميل المصحف للقراءة بدون إنترنت');
+    const note = h('p', { class: 'setting-note', text: saved ? 'المصحف كاملًا محفوظ على جهازك للقراءة بدون إنترنت.' : 'احفظ نص المصحف كاملًا (١١٤ سورة) لتقرأ بدون إنترنت. حجمه حوالي ٢ ميغابايت فقط ويُحمَّل مرة واحدة.' });
+    const button = h('button', { type: 'button', class: 'button button-secondary', 'data-offline-download': '' }, saved ? 'حدّث التحميل (٢ م.ب)' : 'تحميل المصحف للقراءة بدون إنترنت (٢ م.ب)');
     button.addEventListener('click', async () => {
         if (!navigator.onLine) { note.textContent = 'لا يوجد اتصال الآن. جرّب مرة أخرى عند الاتصال.'; return; }
+        if (!window.confirm('سيُحمَّل نص المصحف كاملًا على جهازك (حوالي ٢ ميغابايت). متابعة التحميل؟')) return;
         button.disabled = true;
         const failed = await downloadAll((done, bad) => { button.textContent = `جارٍ التحميل ${arabicNumber(done)} / ${arabicNumber(114)}`; if (bad) note.textContent = 'بعض السور لم تُحمَّل، سنكمل ما أمكن.'; });
         button.disabled = false;
