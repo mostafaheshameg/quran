@@ -1290,13 +1290,46 @@ const RECITERS = [
     { id: 4, name: 'أبو بكر الشاطري' },
     { id: 5, name: 'هاني الرفاعي' },
     { id: 11, name: 'محمد الطبلاوي' },
+    // Audio translations from EveryAyah (ayah by ayah, same numbering): the translation read aloud
+    // instead of the Arabic recitation.
+    { id: 9001, name: 'ترجمة صوتية: English — Ibrahim Walk' },
+    { id: 9002, name: 'ترجمة صوتية: فارسی — هدایت‌فر' },
+    { id: 9003, name: 'ترجمة صوتية: اردو — Shamshad Ali Khan' },
 ];
+const EVERYAYAH = 'https://everyayah.com/data/';
+const AUDIO_TRANSLATIONS = {
+    9001: 'English/Sahih_Intnl_Ibrahim_Walk_192kbps',
+    9002: 'translations/Fooladvand_Hedayatfar_40Kbps',
+    9003: 'translations/urdu_shamshad_ali_khan_46kbps',
+};
+function audioTranslationUrl(reciter, surahId, ayahNumber) {
+    const folder = AUDIO_TRANSLATIONS[reciter];
+    if (!folder) return null;
+    return `${EVERYAYAH}${folder}/${String(surahId).padStart(3, '0')}${String(ayahNumber).padStart(3, '0')}.mp3`;
+}
 const TAFSIR_ID = 16; // Tafsir Muyassar (Arabic), from the Quran.com tafsir endpoints
 const TRANS_KEY = 'quran.translation.v1';
+// One well-known open translation per language, all served by the Quran.com API. The MB figure is the
+// measured download size of the whole Quran in that language, so readers know the cost up front.
 const TRANSLATIONS = [
-    { id: 'none', label: 'بدون ترجمة' },
-    { id: '20', label: 'English — Saheeh International', lang: 'en' },
+    { id: 'none', label: 'بدون ترجمة', lang: 'ar' },
+    { id: '20', label: 'English — Saheeh International (١٫١ م.ب)', lang: 'en' },
+    { id: '31', label: 'Français — Muhammad Hamidullah (١٫١ م.ب)', lang: 'fr' },
+    { id: '83', label: 'Español — Isa García (١٫١ م.ب)', lang: 'es' },
+    { id: '234', label: 'اردو — فتح محمد جالندھری (١٫٥ م.ب)', lang: 'ur', rtl: true },
+    { id: '33', label: 'Indonesia — Kemenag RI (١٫٢ م.ب)', lang: 'id' },
+    { id: '77', label: 'Türkçe — Diyanet (١٫١ م.ب)', lang: 'tr' },
+    { id: '213', label: 'বাংলা — আবু বকর যাকারিয়া (٢٫٣ م.ب)', lang: 'bn' },
+    { id: '45', label: 'Русский — Эльмир Кулиев (١٫٥ م.ب)', lang: 'ru' },
+    { id: '27', label: 'Deutsch — Bubenheim & Elyas (١٫١ م.ب)', lang: 'de' },
+    { id: '135', label: 'فارسی — انصاریان (١٫٧ م.ب)', lang: 'fa', rtl: true },
+    { id: '39', label: 'Melayu — Abdullah Basmeih (١٫٦ م.ب)', lang: 'ms' },
+    { id: '122', label: 'हिन्दी — अज़ीज़ुल हक़ उमरी (٢٫٤ م.ب)', lang: 'hi' },
 ];
+const TRANSLATION_MB = { '20': 1.1, '31': 1.1, '83': 1.1, '234': 1.5, '33': 1.2, '77': 1.1, '213': 2.3, '45': 1.5, '27': 1.1, '135': 1.7, '39': 1.6, '122': 2.4 };
+function translationInfo(id) {
+    return TRANSLATIONS.find((item) => item.id === id) || null;
+}
 const LAST_KEY = 'quran.last-read.v1';
 const ARABIC_DIGITS = '٠١٢٣٤٥٦٧٨٩';
 
@@ -2043,11 +2076,13 @@ function showWordPop(el, word) {
 async function loadSurah(id) {
     const cached = state.surahs.get(id);
     if (cached && cached.reciter === state.reciter) return cached;
+    const audioFolder = AUDIO_TRANSLATIONS[state.reciter];
     const [chapters, text, audio] = await Promise.all([
         loadChapters(),
         getJson(`${API}/quran/verses/uthmani?chapter_number=${id}`),
-        // Audio links are optional: with no connection the text still opens.
-        getJson(`${API}/recitations/${state.reciter}/by_chapter/${id}?per_page=300`).catch(() => null),
+        // Audio links are optional: with no connection the text still opens. Audio translations
+        // (everyayah) need no API: their URLs follow a fixed ayah-number pattern.
+        audioFolder ? Promise.resolve(null) : getJson(`${API}/recitations/${state.reciter}/by_chapter/${id}?per_page=300`).catch(() => null),
     ]);
     const chapter = chapters.find((item) => item.id === id);
     if (!chapter) throw new Error('chapter');
@@ -2061,11 +2096,11 @@ async function loadSurah(id) {
         const body = trimVerse(item && item.text_uthmani);
         const number = Number(key.split(':')[1]);
         if (!key || !body || !Number.isFinite(number)) continue;
-        verses.push({ key, number, text: body, audio: audioByKey.get(key) || null });
+        verses.push({ key, number, text: body, audio: audioFolder ? audioTranslationUrl(state.reciter, id, number) : (audioByKey.get(key) || null) });
     }
     if (!verses.length) throw new Error('text');
     const surah = { chapter, verses, reciter: state.reciter };
-    if (audio) state.surahs.set(id, surah);
+    if (audio || audioFolder) state.surahs.set(id, surah);
     return surah;
 }
 
@@ -2442,11 +2477,12 @@ async function loadPage(n) {
     const cacheKey = `${n}:${state.reciter}`;
     const hit = state.pages.get(cacheKey);
     if (hit) return hit;
+    const audioFolder = AUDIO_TRANSLATIONS[state.reciter];
     const [chapters, text, audio] = await Promise.all([
         loadChapters(),
         getJson(`${API}/quran/verses/uthmani?page_number=${n}&per_page=100`),
         // Audio links are optional: with no connection the text still opens.
-        getJson(`${API}/recitations/${state.reciter}/by_page/${n}?per_page=300`).catch(() => null),
+        audioFolder ? Promise.resolve(null) : getJson(`${API}/recitations/${state.reciter}/by_page/${n}?per_page=300`).catch(() => null),
     ]);
     const audioByKey = new Map();
     for (const file of (audio && audio.audio_files) || []) {
@@ -2460,7 +2496,7 @@ async function loadPage(n) {
         const surah = Number(parts[0]);
         const number = Number(parts[1]);
         if (!key || !body || !Number.isFinite(number)) continue;
-        verses.push({ key, surah, number, text: body, audio: audioByKey.get(key) || null });
+        verses.push({ key, surah, number, text: body, audio: audioFolder ? audioTranslationUrl(state.reciter, surah, number) : (audioByKey.get(key) || null) });
     }
     if (!verses.length) throw new Error('text');
     const page = { n, chapters, verses };
@@ -2741,6 +2777,7 @@ function formatMb(mb) {
     return `${arabicNumber(rounded).replace('.', '٫')} م.ب`;
 }
 function audioSizeLabel(id, reciter) {
+    if (!RECITER_SIZE_FACTOR[reciter]) return '';
     const mb = surahAudioMb(id, reciter);
     if (mb == null) return '';
     return (RECITER_SIZE_FACTOR[reciter] && RECITER_SIZE_FACTOR[reciter] !== 1 ? ` (حوالي ${formatMb(mb)})` : ` (${formatMb(mb)})`);
@@ -3661,7 +3698,8 @@ function paintReader(id, surah, failed) {
                 const text = texts[index];
                 if (!text) return;
                 const top = row.querySelector('.ayah-top');
-                if (top) top.after(h('p', { class: 'ayah-translation', dir: 'ltr', lang: 'en', text }));
+                const info = translationInfo(state.translation) || {};
+                if (top) top.after(h('p', { class: 'ayah-translation', dir: info.rtl ? 'rtl' : 'ltr', lang: info.lang || 'en', text }));
             });
         }).catch(() => {
             if (state.open !== id || state.translation !== wanted) return;
@@ -4619,7 +4657,8 @@ async function downloadAll(onProgress) {
         while (queue.length) {
             const id = queue.shift();
             const okText = await grab(`${API}/quran/verses/uthmani?chapter_number=${id}`);
-            const okAudio = await grab(`${API}/recitations/${state.reciter}/by_chapter/${id}?per_page=300`);
+            const okAudio = AUDIO_TRANSLATIONS[state.reciter] ? true : await grab(`${API}/recitations/${state.reciter}/by_chapter/${id}?per_page=300`);
+            if (state.translation !== 'none') await grab(`${API}/quran/translations/${state.translation}?chapter_number=${id}`);
             if (!okText) failed += 1;
             done += 1;
             onProgress(done, failed);
@@ -4634,11 +4673,13 @@ async function downloadAll(onProgress) {
 
 function offlineCard() {
     const saved = (() => { try { return JSON.parse(localStorage.getItem(OFFLINE_KEY)); } catch (error) { return null; } })();
-    const note = h('p', { class: 'setting-note', text: saved ? 'المصحف كاملًا محفوظ على جهازك للقراءة بدون إنترنت.' : 'احفظ نص المصحف كاملًا (١١٤ سورة) لتقرأ بدون إنترنت. حجمه حوالي ٢ ميغابايت فقط ويُحمَّل مرة واحدة.' });
-    const button = h('button', { type: 'button', class: 'button button-secondary', 'data-offline-download': '' }, saved ? 'حدّث التحميل (٢ م.ب)' : 'تحميل المصحف للقراءة بدون إنترنت (٢ م.ب)');
+    const totalMb = 2 + (state.translation === 'none' ? 0 : (TRANSLATION_MB[state.translation] || 1.5));
+    const sizeText = formatMb(totalMb);
+    const note = h('p', { class: 'setting-note', text: saved ? 'المصحف كاملًا محفوظ على جهازك للقراءة بدون إنترنت.' : `احفظ نص المصحف كاملًا (١١٤ سورة) لتقرأ بدون إنترنت${state.translation === 'none' ? '' : ' مع ترجمته الحالية'}. حجمه حوالي ${sizeText} ويُحمَّل مرة واحدة.` });
+    const button = h('button', { type: 'button', class: 'button button-secondary', 'data-offline-download': '' }, saved ? `حدّث التحميل (${sizeText})` : `تحميل المصحف للقراءة بدون إنترنت (${sizeText})`);
     button.addEventListener('click', async () => {
         if (!navigator.onLine) { note.textContent = 'لا يوجد اتصال الآن. جرّب مرة أخرى عند الاتصال.'; return; }
-        if (!window.confirm('سيُحمَّل نص المصحف كاملًا على جهازك (حوالي ٢ ميغابايت). متابعة التحميل؟')) return;
+        if (!window.confirm(`سيُحمَّل نص المصحف كاملًا على جهازك (حوالي ${sizeText}). متابعة التحميل؟`)) return;
         button.disabled = true;
         const failed = await downloadAll((done, bad) => { button.textContent = `جارٍ التحميل ${arabicNumber(done)} / ${arabicNumber(114)}`; if (bad) note.textContent = 'بعض السور لم تُحمَّل، سنكمل ما أمكن.'; });
         button.disabled = false;
@@ -4769,7 +4810,9 @@ function paintSettings() {
             h('div', { class: 'setting-label', text: 'القارئ' }),
             h('div', { class: 'setting-control' }, reciterSelect)),
         h('div', { class: 'setting-row' },
-            h('div', { class: 'setting-label', text: 'ترجمة المعاني' }),
+            h('div', {},
+                h('div', { class: 'setting-label', text: 'ترجمة المعاني' }),
+                h('p', { class: 'setting-note', text: 'الإنجليزية والفارسية والأردو متاحة صوتيًا أيضًا من قائمة القارئ.' })),
             h('div', { class: 'setting-control' }, translationSelect))));
 
     // Prayer place
