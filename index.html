@@ -237,6 +237,12 @@
 }
 .repeat-count { width: auto; }
 .jump-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+.reminder-row { display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-top: 1px solid var(--line); }
+.reminder-row .reminder-title { flex: 1; font-weight: 700; }
+.reminder-row .reminder-time { color: var(--muted); font-size: 13px; direction: ltr; }
+.reminder-del { border: 0; background: none; color: var(--danger, #b3261e); cursor: pointer; font: inherit; padding: 4px 8px; }
+.reminder-add { display: flex; gap: 8px; flex-wrap: wrap; padding: 12px 16px; border-top: 1px solid var(--line); }
+.reminder-add .name-input { flex: 1; min-width: 120px; }
 .confetti { position: fixed; inset: 0; pointer-events: none; z-index: 200; overflow: hidden; }
 .confetti span { position: absolute; top: -12px; border-radius: 2px; animation: confetti-fall 2.4s ease-in forwards; }
 @keyframes confetti-fall { to { transform: translateY(105vh) rotate(720deg); opacity: .5; } }
@@ -2784,12 +2790,27 @@ function readNotify() {
                 wird: value.wird !== false,
                 wirdTime: /^\d{2}:\d{2}$/.test(value.wirdTime) ? value.wirdTime : '21:00',
                 prayer: Boolean(value.prayer),
+                kahf: Boolean(value.kahf),
+                kahfTime: /^\d{2}:\d{2}$/.test(value.kahfTime) ? value.kahfTime : '10:00',
                 enabled: Boolean(value.enabled),
             };
         }
     } catch (error) { /* storage may be blocked */ }
-    return { ayah: true, ayahTime: '08:00', wird: true, wirdTime: '21:00', prayer: false, enabled: false };
+    return { ayah: true, ayahTime: '08:00', wird: true, wirdTime: '21:00', prayer: false, kahf: false, kahfTime: '10:00', enabled: false };
 }
+const CUSTOM_REMINDERS_KEY = 'quran.reminders.v1';
+function readCustomReminders() {
+    try {
+        const list = JSON.parse(localStorage.getItem(CUSTOM_REMINDERS_KEY));
+        if (Array.isArray(list)) return list.filter((item) => item && typeof item.id === 'string' && typeof item.title === 'string' && /^\d{2}:\d{2}$/.test(item.time || '')).slice(0, 20);
+    } catch (error) { /* storage may be blocked */ }
+    return [];
+}
+function saveCustomReminders(list) {
+    try { localStorage.setItem(CUSTOM_REMINDERS_KEY, JSON.stringify(list.slice(0, 20))); } catch (error) { /* storage may be blocked */ }
+    if (readNotify().enabled) syncSubscription();
+}
+
 function saveNotify(patch) {
     const next = { ...readNotify(), ...patch };
     try { localStorage.setItem(NOTIFY_KEY, JSON.stringify(next)); } catch (error) { /* storage may be blocked */ }
@@ -2818,6 +2839,9 @@ function notifyPrefsPayload() {
         wird: prefs.wird,
         wirdTime: prefs.wirdTime,
         prayer: Boolean(prefs.prayer && place),
+        kahf: prefs.kahf,
+        kahfTime: prefs.kahfTime,
+        reminders: readCustomReminders().map((item) => ({ id: item.id, time: item.time, title: item.title, url: 'https://mostafaheshameg.github.io/quran/' })),
         tz,
         lat: place ? place.lat : undefined,
         lon: place ? place.lon : undefined,
@@ -2968,12 +2992,112 @@ function notifyCard() {
         mkRow('آية اليوم', 'تصلك كل صباح في الوقت الذي تختاره', h('div', { class: 'setting-control' }, mkTime('ayahTime'), mkSwitch('ayah'))),
         mkRow('تذكير الورد اليومي', 'تذكير مسائي إن لم تُكمل وردك', h('div', { class: 'setting-control' }, mkTime('wirdTime'), mkSwitch('wird'))),
         mkRow('مواقيت الصلاة', prayerHint, mkSwitch('prayer')),
+        mkRow('تذكير سورة الكهف', 'يصلك يوم الجمعة في الوقت الذي تختاره', h('div', { class: 'setting-control' }, mkTime('kahfTime'), mkSwitch('kahf'))),
         note,
         h('div', { class: 'setting-row' }, mainButton),
         h('div', { class: 'setting-row' }, testButton));
     paint();
     return card;
 }
+
+function customRemindersCard() {
+    const listBox = h('div', {});
+    const titleInput = h('input', { type: 'text', class: 'name-input', placeholder: 'مثل: أذكار الصباح', maxlength: '60', 'aria-label': 'عنوان التنبيه' });
+    const timeInput = h('input', { type: 'time', class: 'repeat-input time-input', value: '07:00', 'aria-label': 'وقت التنبيه' });
+
+    const paintList = () => {
+        const items = readCustomReminders();
+        if (!items.length) {
+            listBox.replaceChildren(h('p', { class: 'setting-note', style: 'padding: 10px 16px 0', text: 'لا تنبيهات خاصة بعد. أضف أول واحد بالأسفل.' }));
+            return;
+        }
+        listBox.replaceChildren(...items.map((item) => h('div', { class: 'reminder-row' },
+            h('span', { class: 'reminder-title', text: item.title }),
+            h('span', { class: 'reminder-time', text: item.time }),
+            h('button', {
+                type: 'button', class: 'reminder-del', 'aria-label': `احذف تنبيه ${item.title}`,
+                onclick: () => { saveCustomReminders(readCustomReminders().filter((x) => x.id !== item.id)); paintList(); },
+            }, 'حذف'))));
+    };
+    const addButton = h('button', {
+        type: 'button', class: 'button button-secondary', text: 'أضف التنبيه',
+        onclick: () => {
+            const title = titleInput.value.trim();
+            if (!title) { toast('اكتب عنوان التنبيه أولًا'); return; }
+            if (!/^\d{2}:\d{2}$/.test(timeInput.value)) { toast('اختر الوقت'); return; }
+            const items = readCustomReminders();
+            if (items.length >= 20) { toast('الحد الأقصى ٢٠ تنبيهًا'); return; }
+            items.push({ id: `r${Date.now().toString(36)}`, title, time: timeInput.value });
+            saveCustomReminders(items);
+            titleInput.value = '';
+            paintList();
+            toast(readNotify().enabled ? 'أُضيف وسيصلك يوميًا في وقته' : 'أُضيف. فعّل التنبيهات من القسم السابق ليصلك.');
+        },
+    });
+
+    paintList();
+    return h('section', { class: 'settings-group' },
+        h('h2', { class: 'settings-group-title', text: 'تنبيهاتك الخاصة' }),
+        h('p', { class: 'setting-note', style: 'padding: 0 16px', text: 'أي موعد يومي تريد تذكيرك به: أذكار، قراءة، دعاء. يصلك يوميًا في وقته.' }),
+        listBox,
+        h('div', { class: 'reminder-add' }, titleInput, timeInput, addButton));
+}
+
+function installCard() {
+    const note = h('p', { class: 'setting-note' });
+    const installButton = h('button', {
+        type: 'button', class: 'button button-secondary', text: 'ثبّت التطبيق على جهازك',
+        onclick: async () => {
+            if (!state.installPrompt) return;
+            state.installPrompt.prompt();
+            try { await state.installPrompt.userChoice; } catch (error) { /* dismissed */ }
+            state.installPrompt = null;
+            paintInstall();
+        },
+    });
+    const shareButton = h('button', {
+        type: 'button', class: 'button button-secondary', text: 'شارك التطبيق',
+        onclick: async () => {
+            const url = 'https://mostafaheshameg.github.io/quran/';
+            const data = { title: 'القرآن الكريم — قراءة واستماع', text: 'تطبيق القرآن الكريم: قراءة بالرسم العثماني، تلاوة، تفسير، ومواقيت الصلاة.', url };
+            if (navigator.share) {
+                try { await navigator.share(data); return; } catch (error) { if (error && error.name === 'AbortError') return; }
+            }
+            try {
+                await navigator.clipboard.writeText(url);
+                toast('نُسخ رابط التطبيق');
+            } catch (error) {
+                toast(url);
+            }
+        },
+    });
+    const paintInstall = () => {
+        if (isInstalled()) {
+            note.textContent = 'التطبيق مثبّت على جهازك.';
+            installButton.hidden = true;
+        } else if (state.installPrompt) {
+            note.textContent = 'ثبّته ليعمل بملء الشاشة وتصلك التنبيهات بثبات.';
+            installButton.hidden = false;
+        } else if (isIos()) {
+            note.textContent = 'للتثبيت على آيفون وآيباد: زر مشاركة ← إضافة إلى الشاشة الرئيسية.';
+            installButton.hidden = true;
+        } else {
+            note.textContent = 'للتثبيت: من قائمة المتصفح اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».';
+            installButton.hidden = true;
+        }
+    };
+    paintInstall();
+    return h('section', { class: 'settings-group' },
+        h('h2', { class: 'settings-group-title', text: 'التطبيق' }),
+        h('div', { class: 'setting-row', style: 'flex-direction: column; align-items: stretch; gap: 10px' },
+            note,
+            h('div', { style: 'display: flex; gap: 8px; flex-wrap: wrap' }, installButton, shareButton)));
+}
+
+window.addEventListener('beforeinstallprompt', (event) => {
+    event.preventDefault();
+    state.installPrompt = event;
+});
 
 /* ---------- mini player ---------- */
 
@@ -4545,6 +4669,8 @@ function paintSettings() {
 
     // Notifications
     view.append(notifyCard());
+    view.append(customRemindersCard());
+    view.append(installCard());
 
     // Theme
     view.append(h('section', { class: 'settings-group' },
