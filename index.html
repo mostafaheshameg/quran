@@ -236,6 +236,9 @@
     background: var(--bg); color: var(--ink); font: inherit;
 }
 .repeat-count { width: auto; }
+.jump-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+.jump-row .repeat-input { width: 76px; }
+.jump-label { font-size: 13px; font-weight: 700; color: var(--muted); }
 .time-input { width: 128px; direction: ltr; text-align: center; }
 .repeat-label { font-size: 13px; color: var(--muted); }
 .repeat-status { flex-basis: 100%; font-size: 13px; font-weight: 700; color: var(--gold); }
@@ -2559,8 +2562,24 @@ function paintPage(n, page, failed) {
             h('div', { class: 'head-actions' }, back())),
         audioBar);
     view.append(header);
-    view.append(h('p', { class: 'hint', text: 'اضغط رقم الآية لتحفظ موضعك، أو «استمع» لسماعها. التلاوة تكمل تلقائيًا إلى آخر الصفحة.' }));
+    view.append(h('p', { class: 'hint', text: 'اسحب يمينًا للصفحة التالية ويسارًا للسابقة. اضغط رقم الآية لتحفظ موضعك، أو «استمع» لسماعها.' }));
 
+    const pageJumpInput = h('input', { type: 'number', class: 'repeat-input', min: '1', max: String(TOTAL_PAGES), inputmode: 'numeric', 'aria-label': 'رقم الصفحة' });
+    const pageJump = (() => {
+        const go = () => {
+            const target = Math.round(Number(pageJumpInput.value));
+            if (!Number.isInteger(target) || target < 1 || target > TOTAL_PAGES) { toast(`اختر صفحة بين ١ و ${arabicNumber(TOTAL_PAGES)}`); return; }
+            location.hash = `#/page/${target}`;
+        };
+        return h('div', { class: 'jump-row' },
+            h('span', { class: 'jump-label', text: 'اذهب إلى صفحة' }),
+            pageJumpInput,
+            h('button', { type: 'button', class: 'button button-secondary', onclick: go }, 'اذهب'));
+    })();
+    pageJumpInput.addEventListener('keydown', (event) => { if (event.key === 'Enter') pageJump.querySelector('button').click(); });
+    view.append(pageJump);
+
+    const tafsirOnPage = readSettings().tafsir;
     const verses = h('div', { class: 'verses' });
     let lastSurah = null;
     for (const verse of page.verses) {
@@ -2571,6 +2590,7 @@ function paintPage(n, page, failed) {
                 h('span', { class: 'juz-surah-meta', text: 'اقرأ السورة كاملة' })));
         }
         const chapterLike = { id: verse.surah, name_arabic: surahNameOf(page.chapters, verse.surah) };
+        const rowTafsir = tafsirOnPage ? h('div', { class: 'tafsir', hidden: true }) : null;
         const row = h('div', { class: 'ayah', 'data-key': verse.key },
             h('div', { class: 'ayah-top' },
                 h('p', { class: 'ayah-text' }, verse.text,
@@ -2596,6 +2616,13 @@ function paintPage(n, page, failed) {
                         h('span', { class: 'play-ic', 'data-ic-play': '' }, icon(ICONS.play)),
                         h('span', { class: 'play-ic', 'data-ic-pause': '', hidden: true }, icon(ICONS.pause)),
                         h('span', { 'data-play-label': '', text: 'استمع' })),
+                    tafsirOnPage ? h('button', {
+                        type: 'button',
+                        class: 'ayah-tafsir',
+                        'aria-expanded': 'false',
+                        'aria-label': `تفسير الآية ${arabicNumber(verse.number)}`,
+                        onclick: (event) => toggleTafsir(event.currentTarget, rowTafsir, verse.surah, verse.number),
+                    }, icon(ICONS.tafsir), 'تفسير') : null,
                     h('button', {
                         type: 'button', class: 'ayah-share',
                         'aria-label': `نسخ الآية ${arabicNumber(verse.number)}`,
@@ -2605,13 +2632,30 @@ function paintPage(n, page, failed) {
                         type: 'button', class: 'ayah-share',
                         'aria-label': `مشاركة الآية ${arabicNumber(verse.number)}`,
                         onclick: () => shareVerse(chapterLike, verse),
-                    }, icon(ICONS.share)))));
+                    }, icon(ICONS.share)))),
+            rowTafsir);
         verses.append(row);
     }
     view.append(verses);
     view.append(h('nav', { class: 'nav nav-bottom' }, back(), h('span', { class: 'nav-pages' }, previous(), next())));
     view.append(h('footer', { class: 'page-foot' },
         h('p', { text: 'النص العثماني والتلاوة من واجهة Quran.com، وتُجلب من المصدر. آخر موضع تقف عنده محفوظ على هذا الجهاز.' })));
+
+    // Swipe: in a mushaf the unread pages sit on the left, so swiping right turns to the next page.
+    let touchStart = null;
+    verses.addEventListener('touchstart', (event) => {
+        if (event.touches.length !== 1) { touchStart = null; return; }
+        touchStart = { x: event.touches[0].clientX, y: event.touches[0].clientY };
+    }, { passive: true });
+    verses.addEventListener('touchend', (event) => {
+        if (!touchStart) return;
+        const dx = event.changedTouches[0].clientX - touchStart.x;
+        const dy = event.changedTouches[0].clientY - touchStart.y;
+        touchStart = null;
+        if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+        if (dx > 0 && n < TOTAL_PAGES) location.hash = `#/page/${n + 1}`;
+        else if (dx < 0 && n > 1) location.hash = `#/page/${n - 1}`;
+    }, { passive: true });
 
     app.replaceChildren(view);
     paintPageAudio();
@@ -3269,6 +3313,23 @@ function paintReader(id, surah, failed) {
             h('div', { class: 'head-actions' }, back())),
         audioBar,
         repeatPanel);
+
+    const verseJumpInput = h('input', { type: 'number', class: 'repeat-input', min: '1', max: String(maxVerse), inputmode: 'numeric', 'aria-label': 'رقم الآية' });
+    const verseJumpGo = () => {
+        const target = Math.round(Number(verseJumpInput.value));
+        if (!Number.isInteger(target) || target < 1 || target > maxVerse) { toast(`اختر آية بين ١ و ${arabicNumber(maxVerse)}`); return; }
+        const row = verses.querySelector(`.ayah[data-num="${target}"]`);
+        if (!row) return;
+        saveLast(id, target);
+        for (const other of verses.querySelectorAll('.ayah')) other.classList.remove('is-marked');
+        row.classList.add('is-marked');
+        row.scrollIntoView({ block: 'center' });
+    };
+    verseJumpInput.addEventListener('keydown', (event) => { if (event.key === 'Enter') verseJumpGo(); });
+    header.append(h('div', { class: 'jump-row' },
+        h('span', { class: 'jump-label', text: 'اذهب إلى آية' }),
+        verseJumpInput,
+        h('button', { type: 'button', class: 'button button-secondary', onclick: verseJumpGo }, 'اذهب')));
 
     view.append(header);
 
