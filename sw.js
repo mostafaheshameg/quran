@@ -3,7 +3,7 @@
 // App shell and Quran data are cached separately: the shell updates with the app, the data keeps every
 // surah and recitation a reader has already opened so the app works with no connection.
 
-const VERSION = 'quran-v18';
+const VERSION = 'quran-v19';
 const SHELL = `${VERSION}-shell`;
 const DATA = `${VERSION}-data`;
 const SHELL_FILES = [
@@ -87,4 +87,40 @@ self.addEventListener('fetch', (event) => {
     if (url.hostname === 'api.quran.com' || url.hostname === 'verses.quran.com') {
         event.respondWith(cacheFirst(request, DATA, true));
     }
+});
+
+/* Push notifications: payload comes from the shared push Worker; tap opens the app. */
+self.addEventListener('push', (event) => {
+    let data = {};
+    try { data = event.data ? event.data.json() : {}; } catch (error) {
+        try { data = { body: event.data ? event.data.text() : '' }; } catch (error2) { data = {}; }
+    }
+    const title = typeof data.title === 'string' && data.title ? data.title : 'القرآن الكريم';
+    event.waitUntil(self.registration.showNotification(title, {
+        body: typeof data.body === 'string' ? data.body : '',
+        tag: typeof data.tag === 'string' ? data.tag : 'quran',
+        icon: './icon.svg',
+        badge: './icon.svg',
+        dir: 'rtl',
+        lang: 'ar',
+        data: { url: typeof data.url === 'string' ? data.url : './' },
+    }).then(() => self.clients.matchAll({ type: 'window', includeUncontrolled: true })
+        .then((list) => { for (const client of list) client.postMessage({ type: 'quran-push-shown', title }); })));
+});
+
+self.addEventListener('notificationclick', (event) => {
+    event.notification.close();
+    const target = (event.notification.data && event.notification.data.url) || './';
+    event.waitUntil(
+        self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+            for (const client of list) {
+                if (client.url.includes(self.location.origin)) {
+                    client.focus();
+                    if (client.navigate) client.navigate(target);
+                    return undefined;
+                }
+            }
+            return self.clients.openWindow(target);
+        }),
+    );
 });
