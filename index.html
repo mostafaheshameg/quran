@@ -475,6 +475,7 @@ a { color: inherit; }
 }
 .ayah.is-marked { border-color: var(--gold); background: color-mix(in srgb, var(--gold-soft) 55%, var(--surface)); }
 .ayah-top { display: flex; align-items: flex-start; gap: 8px; }
+.ayah-text, .basmala { direction: rtl; }
 .ayah-side { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: 0 0 auto; }
 .ayah-text {
     flex: 1 1 auto;
@@ -1307,6 +1308,284 @@ function audioTranslationUrl(reciter, surahId, ayahNumber) {
     if (!folder) return null;
     return `${EVERYAYAH}${folder}/${String(surahId).padStart(3, '0')}${String(ayahNumber).padStart(3, '0')}.mp3`;
 }
+// Interface languages. Arabic is the source; every other language falls back to it key by key.
+const UI_LANG_KEY = 'quran.ui-lang.v1';
+const UI_LANGS = {
+    ar: 'العربية', en: 'English', fr: 'Français', es: 'Español', ur: 'اردو', id: 'Indonesia',
+    tr: 'Türkçe', bn: 'বাংলা', ru: 'Русский', de: 'Deutsch', fa: 'فارسی', ms: 'Melayu', hi: 'हिन्दी',
+};
+const RTL_UI_LANGS = new Set(['ar', 'ur', 'fa']);
+const STR = {
+    ar: {
+        tab_surahs: 'السور', tab_prayer: 'الصلاة', tab_continue: 'متابعة', tab_account: 'حسابي', tab_signin: 'تسجيل دخول',
+        listen_surah: 'استمع للسورة', listen_page: 'استمع للصفحة', listen_juz: 'استمع للجزء', listen: 'استمع',
+        pause: 'إيقاف مؤقت', resume: 'استئناف', resume_rec: 'استئناف التلاوة',
+        repeat: 'تكرار', hifz: 'وضع الحفظ', words: 'معاني الكلمات',
+        save_audio: 'حفظ التلاوة بلا إنترنت', saved_audio: 'التلاوة محفوظة بلا إنترنت',
+        jump_verse: 'اذهب إلى آية', jump_page: 'اذهب إلى صفحة', go: 'اذهب', find_in_surah: 'ابحث في السورة', search: 'ابحث',
+        tafsir: 'تفسير', home_surahs: 'السور', home_juz: 'الأجزاء', home_pages: 'الصفحات', search_placeholder: 'ابحث باسم السورة أو رقمها',
+        st_recitation: 'التلاوة والترجمة', st_reciter: 'القارئ', st_translation: 'ترجمة المعاني', st_offline: 'بدون إنترنت',
+        st_notify: 'التنبيهات', st_custom: 'تنبيهاتك الخاصة', st_appearance: 'المظهر', st_app: 'التطبيق', st_ui_lang: 'لغة الواجهة',
+        theme_dark: 'داكن', theme_light: 'فاتح', theme_auto: 'تلقائي', theme_paper: 'ورقي', theme_emerald: 'زمردي', theme_midnight: 'ليلي أزرق',
+        btn_download: 'تحميل المصحف للقراءة بدون إنترنت', btn_update_dl: 'حدّث التحميل',
+        btn_notify_on: 'تفعيل التنبيهات على هذا الجهاز', btn_notify_off: 'إيقاف التنبيهات', btn_test: 'أرسل لي تنبيهًا تجريبيًا',
+        btn_install: 'ثبّت التطبيق على جهازك', btn_share: 'شارك التطبيق', btn_add: 'أضف التنبيه',
+        toast_saved: 'حُفظ موضعك عند هذه الآية',
+        notify_ayah: 'آية اليوم', notify_wird: 'تذكير الورد اليومي', notify_prayer: 'مواقيت الصلاة', notify_kahf: 'تذكير سورة الكهف',
+        st_settings: 'الإعدادات',        st_settings_note: 'تُحفظ كلها على جهازك',        st_reading: 'القراءة',        st_font: 'حجم خط الآيات',        st_tafsir_sec: 'التفسير',        st_tafsir_btn: 'زر التفسير في السورة',
+        search_results: 'نتائج البحث',
+    },
+    en: {
+        tab_surahs: 'Surahs', tab_prayer: 'Prayer', tab_continue: 'Continue', tab_account: 'My account', tab_signin: 'Sign in',
+        listen_surah: 'Listen to the surah', listen_page: 'Listen to the page', listen_juz: 'Listen to the juz', listen: 'Listen',
+        pause: 'Pause', resume: 'Resume', resume_rec: 'Resume recitation',
+        repeat: 'Repeat', hifz: 'Memorization mode', words: 'Word meanings',
+        save_audio: 'Save recitation offline', saved_audio: 'Recitation saved offline',
+        jump_verse: 'Go to verse', jump_page: 'Go to page', go: 'Go', find_in_surah: 'Search in surah', search: 'Search',
+        tafsir: 'Tafsir', home_surahs: 'Surahs', home_juz: 'Juz', home_pages: 'Pages', search_placeholder: 'Search for a surah…',
+        st_recitation: 'Recitation & translation', st_reciter: 'Reciter', st_translation: 'Translation', st_offline: 'Offline',
+        st_notify: 'Notifications', st_custom: 'Your reminders', st_appearance: 'Appearance', st_app: 'App', st_ui_lang: 'Interface language',
+        theme_dark: 'Dark', theme_light: 'Light', theme_auto: 'Auto', theme_paper: 'Paper', theme_emerald: 'Emerald', theme_midnight: 'Midnight blue',
+        btn_download: 'Download the Quran for offline reading', btn_update_dl: 'Update download',
+        btn_notify_on: 'Enable notifications on this device', btn_notify_off: 'Turn off notifications', btn_test: 'Send me a test notification',
+        btn_install: 'Install the app on your device', btn_share: 'Share the app', btn_add: 'Add reminder',
+        toast_saved: 'Your place was saved at this verse',
+        notify_ayah: 'Verse of the day', notify_wird: 'Daily wird reminder', notify_prayer: 'Prayer times', notify_kahf: 'Surah Al-Kahf reminder',
+        st_settings: 'Settings',        st_settings_note: 'All saved on your device',        st_reading: 'Reading',        st_font: 'Verse font size',        st_tafsir_sec: 'Tafsir',        st_tafsir_btn: 'Tafsir button in the surah',
+        search_results: 'Search results',
+    },
+    fr: {
+        tab_surahs: 'Sourates', tab_prayer: 'Prière', tab_continue: 'Reprendre', tab_account: 'Mon compte', tab_signin: 'Connexion',
+        listen_surah: 'Écouter la sourate', listen_page: 'Écouter la page', listen_juz: 'Écouter le juz', listen: 'Écouter',
+        pause: 'Pause', resume: 'Reprendre', resume_rec: 'Reprendre la récitation',
+        repeat: 'Répéter', hifz: 'Mode mémorisation', words: 'Sens des mots',
+        save_audio: 'Télécharger la récitation hors ligne', saved_audio: 'Récitation enregistrée hors ligne',
+        jump_verse: 'Aller au verset', jump_page: 'Aller à la page', go: 'Aller', find_in_surah: 'Chercher dans la sourate', search: 'Chercher',
+        tafsir: 'Tafsir', home_surahs: 'Sourates', home_juz: 'Juz', home_pages: 'Pages', search_placeholder: 'Chercher une sourate…',
+        st_recitation: 'Récitation et traduction', st_reciter: 'Récitateur', st_translation: 'Traduction', st_offline: 'Hors ligne',
+        st_notify: 'Notifications', st_custom: 'Vos rappels', st_appearance: 'Apparence', st_app: 'Application', st_ui_lang: "Langue de l'interface",
+        theme_dark: 'Sombre', theme_light: 'Clair', theme_auto: 'Auto', theme_paper: 'Papier', theme_emerald: 'Émeraude', theme_midnight: 'Bleu nuit',
+        btn_download: 'Télécharger le Coran pour lecture hors ligne', btn_update_dl: 'Mettre à jour',
+        btn_notify_on: 'Activer les notifications sur cet appareil', btn_notify_off: 'Désactiver les notifications', btn_test: 'Envoyez-moi un test',
+        btn_install: "Installer l'application", btn_share: "Partager l'application", btn_add: 'Ajouter le rappel',
+        toast_saved: 'Votre position a été enregistrée à ce verset',
+        notify_ayah: 'Verset du jour', notify_wird: 'Rappel du wird quotidien', notify_prayer: 'Heures de prière', notify_kahf: 'Rappel de sourate Al-Kahf',
+        st_settings: 'Paramètres',        st_settings_note: 'Tout est enregistré sur votre appareil',        st_reading: 'Lecture',        st_font: 'Taille de la police des versets',        st_tafsir_sec: 'Tafsir',        st_tafsir_btn: 'Bouton tafsir dans la sourate',
+        search_results: 'Résultats de recherche',
+    },
+    es: {
+        tab_surahs: 'Suras', tab_prayer: 'Oración', tab_continue: 'Continuar', tab_account: 'Mi cuenta', tab_signin: 'Iniciar sesión',
+        listen_surah: 'Escuchar la sura', listen_page: 'Escuchar la página', listen_juz: 'Escuchar el juz', listen: 'Escuchar',
+        pause: 'Pausar', resume: 'Reanudar', resume_rec: 'Reanudar recitación',
+        repeat: 'Repetir', hifz: 'Modo memorización', words: 'Significado de palabras',
+        save_audio: 'Guardar recitación sin conexión', saved_audio: 'Recitación guardada sin conexión',
+        jump_verse: 'Ir al versículo', jump_page: 'Ir a la página', go: 'Ir', find_in_surah: 'Buscar en la sura', search: 'Buscar',
+        tafsir: 'Tafsir', home_surahs: 'Suras', home_juz: 'Yuz', home_pages: 'Páginas', search_placeholder: 'Buscar una sura…',
+        st_recitation: 'Recitación y traducción', st_reciter: 'Recitador', st_translation: 'Traducción', st_offline: 'Sin conexión',
+        st_notify: 'Notificaciones', st_custom: 'Tus recordatorios', st_appearance: 'Apariencia', st_app: 'Aplicación', st_ui_lang: 'Idioma de la interfaz',
+        theme_dark: 'Oscuro', theme_light: 'Claro', theme_auto: 'Automático', theme_paper: 'Papel', theme_emerald: 'Esmeralda', theme_midnight: 'Azul noche',
+        btn_download: 'Descargar el Corán para leer sin conexión', btn_update_dl: 'Actualizar descarga',
+        btn_notify_on: 'Activar notificaciones en este dispositivo', btn_notify_off: 'Desactivar notificaciones', btn_test: 'Enviarme una prueba',
+        btn_install: 'Instalar la aplicación', btn_share: 'Compartir la aplicación', btn_add: 'Añadir recordatorio',
+        toast_saved: 'Se guardó tu posición en este versículo',
+        notify_ayah: 'Versículo del día', notify_wird: 'Recordatorio del wird diario', notify_prayer: 'Horarios de oración', notify_kahf: 'Recordatorio de sura Al-Kahf',
+        st_settings: 'Ajustes',        st_settings_note: 'Todo se guarda en tu dispositivo',        st_reading: 'Lectura',        st_font: 'Tamaño de letra de los versículos',        st_tafsir_sec: 'Tafsir',        st_tafsir_btn: 'Botón de tafsir en la sura',
+        search_results: 'Resultados de búsqueda',
+    },
+    ur: {
+        tab_surahs: 'سورتیں', tab_prayer: 'نماز', tab_continue: 'جاری رکھیں', tab_account: 'میرا اکاؤنٹ', tab_signin: 'لاگ اِن',
+        listen_surah: 'سورت سنیں', listen_page: 'صفحہ سنیں', listen_juz: 'پارہ سنیں', listen: 'سنیں',
+        pause: 'وقفہ', resume: 'جاری رکھیں', resume_rec: 'تلاوت جاری رکھیں',
+        repeat: 'دہرائیں', hifz: 'حفظ موڈ', words: 'کلمات کے معانی',
+        save_audio: 'تلاوت آف لائن محفوظ کریں', saved_audio: 'تلاوت آف لائن محفوظ ہے',
+        jump_verse: 'آیت پر جائیں', jump_page: 'صفحہ پر جائیں', go: 'جائیں', find_in_surah: 'سورت میں تلاش', search: 'تلاش',
+        tafsir: 'تفسیر', home_surahs: 'سورتیں', home_juz: 'پارے', home_pages: 'صفحات', search_placeholder: 'سورت تلاش کریں…',
+        st_recitation: 'تلاوت و ترجمہ', st_reciter: 'قاری', st_translation: 'ترجمہ', st_offline: 'آف لائن',
+        st_notify: 'اطلاعات', st_custom: 'آپ کی یاد دہانیاں', st_appearance: 'ظاہری شکل', st_app: 'ایپ', st_ui_lang: 'انٹرفیس کی زبان',
+        theme_dark: 'ڈارک', theme_light: 'لائٹ', theme_auto: 'خودکار', theme_paper: 'کاغذی', theme_emerald: 'زمردی', theme_midnight: 'نیلی رات',
+        btn_download: 'آف لائن مطالعہ کے لیے قرآن ڈاؤن لوڈ کریں', btn_update_dl: 'ڈاؤن لوڈ اپڈیٹ کریں',
+        btn_notify_on: 'اس ڈیوائس پر اطلاعات فعال کریں', btn_notify_off: 'اطلاعات بند کریں', btn_test: 'آزمائشی اطلاع بھیجیں',
+        btn_install: 'ایپ انسٹال کریں', btn_share: 'ایپ شیئر کریں', btn_add: 'یاد دہانی شامل کریں',
+        toast_saved: 'آپ کا مقام اس آیت پر محفوظ ہو گیا',
+        notify_ayah: 'آیتِ روز', notify_wird: 'روزانہ ورد کی یاد دہانی', notify_prayer: 'نماز کے اوقات', notify_kahf: 'سورۃ الکہف کی یاد دہانی',
+        st_settings: 'ترتیبات',        st_settings_note: 'سب کچھ آپ کے ڈیوائس پر محفوظ ہوتا ہے',        st_reading: 'مطالعہ',        st_font: 'آیات کے فونٹ کا سائز',        st_tafsir_sec: 'تفسیر',        st_tafsir_btn: 'سورہ میں تفسیر کا بٹن',
+        search_results: 'تلاش کے نتائج',
+    },
+    id: {
+        tab_surahs: 'Surah', tab_prayer: 'Sholat', tab_continue: 'Lanjutkan', tab_account: 'Akun saya', tab_signin: 'Masuk',
+        listen_surah: 'Dengarkan surah', listen_page: 'Dengarkan halaman', listen_juz: 'Dengarkan juz', listen: 'Dengarkan',
+        pause: 'Jeda', resume: 'Lanjutkan', resume_rec: 'Lanjutkan tilawah',
+        repeat: 'Ulangi', hifz: 'Mode hafalan', words: 'Arti kata',
+        save_audio: 'Simpan bacaan offline', saved_audio: 'Bacaan tersimpan offline',
+        jump_verse: 'Ke ayat', jump_page: 'Ke halaman', go: 'Buka', find_in_surah: 'Cari dalam surah', search: 'Cari',
+        tafsir: 'Tafsir', home_surahs: 'Surah', home_juz: 'Juz', home_pages: 'Halaman', search_placeholder: 'Cari surah…',
+        st_recitation: 'Bacaan & terjemahan', st_reciter: 'Qari', st_translation: 'Terjemahan', st_offline: 'Offline',
+        st_notify: 'Notifikasi', st_custom: 'Pengingat Anda', st_appearance: 'Tampilan', st_app: 'Aplikasi', st_ui_lang: 'Bahasa antarmuka',
+        theme_dark: 'Gelap', theme_light: 'Terang', theme_auto: 'Otomatis', theme_paper: 'Kertas', theme_emerald: 'Zamrud', theme_midnight: 'Biru malam',
+        btn_download: "Unduh Al-Qur'an untuk dibaca offline", btn_update_dl: 'Perbarui unduhan',
+        btn_notify_on: 'Aktifkan notifikasi di perangkat ini', btn_notify_off: 'Matikan notifikasi', btn_test: 'Kirim notifikasi uji',
+        btn_install: 'Pasang aplikasi', btn_share: 'Bagikan aplikasi', btn_add: 'Tambah pengingat',
+        toast_saved: 'Posisi Anda tersimpan di ayat ini',
+        notify_ayah: 'Ayat hari ini', notify_wird: 'Pengingat wirid harian', notify_prayer: 'Waktu sholat', notify_kahf: 'Pengingat surah Al-Kahf',
+        st_settings: 'Pengaturan',        st_settings_note: 'Semua tersimpan di perangkat Anda',        st_reading: 'Membaca',        st_font: 'Ukuran huruf ayat',        st_tafsir_sec: 'Tafsir',        st_tafsir_btn: 'Tombol tafsir dalam surah',
+        search_results: 'Hasil pencarian',
+    },
+    tr: {
+        tab_surahs: 'Sureler', tab_prayer: 'Namaz', tab_continue: 'Sürdür', tab_account: 'Hesabım', tab_signin: 'Giriş yap',
+        listen_surah: 'Sureyi dinle', listen_page: 'Sayfayı dinle', listen_juz: 'Cüzü dinle', listen: 'Dinle',
+        pause: 'Duraklat', resume: 'Sürdür', resume_rec: 'Tilaveti sürdür',
+        repeat: 'Tekrarla', hifz: 'Hıfz modu', words: 'Kelime anlamları',
+        save_audio: 'Tilaveti çevrimdışı kaydet', saved_audio: 'Tilavet çevrimdışı kayıtlı',
+        jump_verse: 'Ayete git', jump_page: 'Sayfaya git', go: 'Git', find_in_surah: 'Surede ara', search: 'Ara',
+        tafsir: 'Tefsir', home_surahs: 'Sureler', home_juz: 'Cüz', home_pages: 'Sayfalar', search_placeholder: 'Sure ara…',
+        st_recitation: 'Tilavet ve meal', st_reciter: 'Okuyucu', st_translation: 'Meal', st_offline: 'Çevrimdışı',
+        st_notify: 'Bildirimler', st_custom: 'Hatırlatmalarınız', st_appearance: 'Görünüm', st_app: 'Uygulama', st_ui_lang: 'Arayüz dili',
+        theme_dark: 'Koyu', theme_light: 'Açık', theme_auto: 'Otomatik', theme_paper: 'Kâğıt', theme_emerald: 'Zümrüt', theme_midnight: 'Gece mavisi',
+        btn_download: "Çevrimdışı okumak için Kur'an'ı indir", btn_update_dl: 'İndirmeyi güncelle',
+        btn_notify_on: 'Bu cihazda bildirimleri aç', btn_notify_off: 'Bildirimleri kapat', btn_test: 'Deneme bildirimi gönder',
+        btn_install: 'Uygulamayı yükle', btn_share: 'Uygulamayı paylaş', btn_add: 'Hatırlatma ekle',
+        toast_saved: 'Yeriniz bu ayete kaydedildi',
+        notify_ayah: 'Günün ayeti', notify_wird: 'Günlük vird hatırlatması', notify_prayer: 'Namaz vakitleri', notify_kahf: 'Kehf suresi hatırlatması',
+        st_settings: 'Ayarlar',        st_settings_note: 'Hepsi cihazınızda saklanır',        st_reading: 'Okuma',        st_font: 'Ayet yazı boyutu',        st_tafsir_sec: 'Tefsir',        st_tafsir_btn: 'Surede tefsir düğmesi',
+        search_results: 'Arama sonuçları',
+    },
+    bn: {
+        tab_surahs: 'সূরা', tab_prayer: 'সালাত', tab_continue: 'চালিয়ে যান', tab_account: 'আমার অ্যাকাউন্ট', tab_signin: 'সাইন ইন',
+        listen_surah: 'সূরা শুনুন', listen_page: 'পৃষ্ঠা শুনুন', listen_juz: 'পারা শুনুন', listen: 'শুনুন',
+        pause: 'বিরতি', resume: 'আবার শুরু', resume_rec: 'তিলাওয়াত চালিয়ে যান',
+        repeat: 'পুনরাবৃত্তি', hifz: 'হিফজ মোড', words: 'শব্দের অর্থ',
+        save_audio: 'তিলাওয়াত অফলাইনে সংরক্ষণ', saved_audio: 'তিলাওয়াত অফলাইনে সংরক্ষিত',
+        jump_verse: 'আয়াতে যান', jump_page: 'পৃষ্ঠায় যান', go: 'যান', find_in_surah: 'সূরায় খুঁজুন', search: 'খুঁজুন',
+        tafsir: 'তাফসীর', home_surahs: 'সূরা', home_juz: 'পারা', home_pages: 'পৃষ্ঠা', search_placeholder: 'সূরা খুঁজুন…',
+        st_recitation: 'তিলাওয়াত ও অনুবাদ', st_reciter: 'কারী', st_translation: 'অনুবাদ', st_offline: 'অফলাইন',
+        st_notify: 'নোটিফিকেশন', st_custom: 'আপনার রিমাইন্ডার', st_appearance: 'চেহারা', st_app: 'অ্যাপ', st_ui_lang: 'ইন্টারফেসের ভাষা',
+        theme_dark: 'ডার্ক', theme_light: 'লাইট', theme_auto: 'অটো', theme_paper: 'কাগজ', theme_emerald: 'পান্না', theme_midnight: 'গাঢ় নীল',
+        btn_download: 'অফলাইনে পড়তে কুরআন ডাউনলোড', btn_update_dl: 'ডাউনলোড হালনাগাদ',
+        btn_notify_on: 'এই ডিভাইসে নোটিফিকেশন চালু', btn_notify_off: 'নোটিফিকেশন বন্ধ', btn_test: 'পরীক্ষামূলক নোটিফিকেশন পাঠান',
+        btn_install: 'অ্যাপ ইনস্টল করুন', btn_share: 'অ্যাপ শেয়ার করুন', btn_add: 'রিমাইন্ডার যোগ করুন',
+        toast_saved: 'এই আয়াতে আপনার স্থান সংরক্ষিত হয়েছে',
+        notify_ayah: 'আজকের আয়াত', notify_wird: 'দৈনিক ওয়িরদ রিমাইন্ডার', notify_prayer: 'সালাতের সময়', notify_kahf: 'সূরা আল-কাহফ রিমাইন্ডার',
+        st_settings: 'সেটিংস',        st_settings_note: 'সব আপনার ডিভাইসে সংরক্ষিত',        st_reading: 'পড়া',        st_font: 'আয়াতের ফন্ট সাইজ',        st_tafsir_sec: 'তাফসীর',        st_tafsir_btn: 'সূরায় তাফসীর বোতাম',
+        search_results: 'অনুসন্ধানের ফলাফল',
+    },
+    ru: {
+        tab_surahs: 'Суры', tab_prayer: 'Намаз', tab_continue: 'Продолжить', tab_account: 'Мой аккаунт', tab_signin: 'Войти',
+        listen_surah: 'Слушать суру', listen_page: 'Слушать страницу', listen_juz: 'Слушать джуз', listen: 'Слушать',
+        pause: 'Пауза', resume: 'Продолжить', resume_rec: 'Продолжить чтение',
+        repeat: 'Повтор', hifz: 'Режим заучивания', words: 'Значения слов',
+        save_audio: 'Сохранить чтение офлайн', saved_audio: 'Чтение сохранено офлайн',
+        jump_verse: 'Перейти к аяту', jump_page: 'Перейти к странице', go: 'Перейти', find_in_surah: 'Искать в суре', search: 'Искать',
+        tafsir: 'Тафсир', home_surahs: 'Суры', home_juz: 'Джуз', home_pages: 'Страницы', search_placeholder: 'Найти суру…',
+        st_recitation: 'Чтение и перевод', st_reciter: 'Чтец', st_translation: 'Перевод', st_offline: 'Офлайн',
+        st_notify: 'Уведомления', st_custom: 'Ваши напоминания', st_appearance: 'Оформление', st_app: 'Приложение', st_ui_lang: 'Язык интерфейса',
+        theme_dark: 'Тёмная', theme_light: 'Светлая', theme_auto: 'Авто', theme_paper: 'Бумага', theme_emerald: 'Изумруд', theme_midnight: 'Ночной синий',
+        btn_download: 'Скачать Коран для чтения офлайн', btn_update_dl: 'Обновить загрузку',
+        btn_notify_on: 'Включить уведомления на этом устройстве', btn_notify_off: 'Выключить уведомления', btn_test: 'Прислать тестовое уведомление',
+        btn_install: 'Установить приложение', btn_share: 'Поделиться приложением', btn_add: 'Добавить напоминание',
+        toast_saved: 'Место сохранено на этом аяте',
+        notify_ayah: 'Аят дня', notify_wird: 'Напоминание о дневном вирде', notify_prayer: 'Время намаза', notify_kahf: 'Напоминание о суре Аль-Кахф',
+        st_settings: 'Настройки',        st_settings_note: 'Всё сохраняется на вашем устройстве',        st_reading: 'Чтение',        st_font: 'Размер шрифта аятов',        st_tafsir_sec: 'Тафсир',        st_tafsir_btn: 'Кнопка тафсира в суре',
+        search_results: 'Результаты поиска',
+    },
+    de: {
+        tab_surahs: 'Suren', tab_prayer: 'Gebet', tab_continue: 'Fortsetzen', tab_account: 'Mein Konto', tab_signin: 'Anmelden',
+        listen_surah: 'Sure anhören', listen_page: 'Seite anhören', listen_juz: 'Dschuz anhören', listen: 'Anhören',
+        pause: 'Pause', resume: 'Fortsetzen', resume_rec: 'Rezitation fortsetzen',
+        repeat: 'Wiederholen', hifz: 'Auswendiglern-Modus', words: 'Wortbedeutungen',
+        save_audio: 'Rezitation offline speichern', saved_audio: 'Rezitation offline gespeichert',
+        jump_verse: 'Zum Vers', jump_page: 'Zur Seite', go: 'Los', find_in_surah: 'In Sure suchen', search: 'Suchen',
+        tafsir: 'Tafsir', home_surahs: 'Suren', home_juz: 'Dschuz', home_pages: 'Seiten', search_placeholder: 'Sure suchen…',
+        st_recitation: 'Rezitation & Übersetzung', st_reciter: 'Rezitator', st_translation: 'Übersetzung', st_offline: 'Offline',
+        st_notify: 'Benachrichtigungen', st_custom: 'Ihre Erinnerungen', st_appearance: 'Darstellung', st_app: 'App', st_ui_lang: 'Sprache der Oberfläche',
+        theme_dark: 'Dunkel', theme_light: 'Hell', theme_auto: 'Auto', theme_paper: 'Papier', theme_emerald: 'Smaragd', theme_midnight: 'Nachtblau',
+        btn_download: 'Koran zum Offline-Lesen herunterladen', btn_update_dl: 'Download aktualisieren',
+        btn_notify_on: 'Benachrichtigungen auf diesem Gerät aktivieren', btn_notify_off: 'Benachrichtigungen ausschalten', btn_test: 'Test-Benachrichtigung senden',
+        btn_install: 'App installieren', btn_share: 'App teilen', btn_add: 'Erinnerung hinzufügen',
+        toast_saved: 'Position bei diesem Vers gespeichert',
+        notify_ayah: 'Vers des Tages', notify_wird: 'Tägliche Wird-Erinnerung', notify_prayer: 'Gebetszeiten', notify_kahf: 'Sure-Al-Kahf-Erinnerung',
+        st_settings: 'Einstellungen',        st_settings_note: 'Alles wird auf deinem Gerät gespeichert',        st_reading: 'Lesen',        st_font: 'Schriftgröße der Verse',        st_tafsir_sec: 'Tafsir',        st_tafsir_btn: 'Tafsir-Button in der Sure',
+        search_results: 'Suchergebnisse',
+    },
+    fa: {
+        tab_surahs: 'سوره‌ها', tab_prayer: 'نماز', tab_continue: 'ادامه', tab_account: 'حساب من', tab_signin: 'ورود',
+        listen_surah: 'شنیدن سوره', listen_page: 'شنیدن صفحه', listen_juz: 'شنیدن جزء', listen: 'شنیدن',
+        pause: 'مکث', resume: 'ادامه', resume_rec: 'ادامه تلاوت',
+        repeat: 'تکرار', hifz: 'حالت حفظ', words: 'معانی واژه‌ها',
+        save_audio: 'ذخیره تلاوت آفلاین', saved_audio: 'تلاوت آفلاین ذخیره شد',
+        jump_verse: 'رفتن به آیه', jump_page: 'رفتن به صفحه', go: 'برو', find_in_surah: 'جستجو در سوره', search: 'جستجو',
+        tafsir: 'تفسیر', home_surahs: 'سوره‌ها', home_juz: 'جزء', home_pages: 'صفحات', search_placeholder: 'جستجوی سوره…',
+        st_recitation: 'تلاوت و ترجمه', st_reciter: 'قاری', st_translation: 'ترجمه', st_offline: 'آفلاین',
+        st_notify: 'اعلان‌ها', st_custom: 'یادآورهای شما', st_appearance: 'ظاهر', st_app: 'برنامه', st_ui_lang: 'زبان رابط کاربری',
+        theme_dark: 'تیره', theme_light: 'روشن', theme_auto: 'خودکار', theme_paper: 'کاغذی', theme_emerald: 'زمردی', theme_midnight: 'آبی شب',
+        btn_download: 'دانلود قرآن برای مطالعه آفلاین', btn_update_dl: 'به‌روزرسانی دانلود',
+        btn_notify_on: 'فعال‌سازی اعلان‌ها در این دستگاه', btn_notify_off: 'خاموش کردن اعلان‌ها', btn_test: 'ارسال اعلان آزمایشی',
+        btn_install: 'نصب برنامه', btn_share: 'اشتراک‌گذاری برنامه', btn_add: 'افزودن یادآور',
+        toast_saved: 'جای شما در این آیه ذخیره شد',
+        notify_ayah: 'آیه روز', notify_wird: 'یادآور ورد روزانه', notify_prayer: 'اوقات نماز', notify_kahf: 'یادآور سوره کهف',
+        st_settings: 'تنظیمات',        st_settings_note: 'همه روی دستگاه شما ذخیره می‌شود',        st_reading: 'خواندن',        st_font: 'اندازه قلم آیات',        st_tafsir_sec: 'تفسیر',        st_tafsir_btn: 'دکمه تفسیر در سوره',
+        search_results: 'نتایج جستجو',
+    },
+    ms: {
+        tab_surahs: 'Surah', tab_prayer: 'Solat', tab_continue: 'Sambung', tab_account: 'Akaun saya', tab_signin: 'Log masuk',
+        listen_surah: 'Dengar surah', listen_page: 'Dengar halaman', listen_juz: 'Dengar juzuk', listen: 'Dengar',
+        pause: 'Jeda', resume: 'Sambung', resume_rec: 'Sambung bacaan',
+        repeat: 'Ulang', hifz: 'Mod hafalan', words: 'Maksud perkataan',
+        save_audio: 'Simpan bacaan luar talian', saved_audio: 'Bacaan disimpan luar talian',
+        jump_verse: 'Pergi ke ayat', jump_page: 'Pergi ke halaman', go: 'Pergi', find_in_surah: 'Cari dalam surah', search: 'Cari',
+        tafsir: 'Tafsir', home_surahs: 'Surah', home_juz: 'Juzuk', home_pages: 'Halaman', search_placeholder: 'Cari surah…',
+        st_recitation: 'Bacaan & terjemahan', st_reciter: 'Qari', st_translation: 'Terjemahan', st_offline: 'Luar talian',
+        st_notify: 'Pemberitahuan', st_custom: 'Peringatan anda', st_appearance: 'Rupa', st_app: 'Aplikasi', st_ui_lang: 'Bahasa antara muka',
+        theme_dark: 'Gelap', theme_light: 'Cerah', theme_auto: 'Auto', theme_paper: 'Kertas', theme_emerald: 'Zamrud', theme_midnight: 'Biru malam',
+        btn_download: 'Muat turun Al-Quran untuk bacaan luar talian', btn_update_dl: 'Kemas kini muat turun',
+        btn_notify_on: 'Aktifkan pemberitahuan pada peranti ini', btn_notify_off: 'Matikan pemberitahuan', btn_test: 'Hantar pemberitahuan ujian',
+        btn_install: 'Pasang aplikasi', btn_share: 'Kongsi aplikasi', btn_add: 'Tambah peringatan',
+        toast_saved: 'Kedudukan anda disimpan pada ayat ini',
+        notify_ayah: 'Ayat hari ini', notify_wird: 'Peringatan wird harian', notify_prayer: 'Waktu solat', notify_kahf: 'Peringatan surah Al-Kahf',
+        st_settings: 'Tetapan',        st_settings_note: 'Semua disimpan pada peranti anda',        st_reading: 'Bacaan',        st_font: 'Saiz fon ayat',        st_tafsir_sec: 'Tafsir',        st_tafsir_btn: 'Butang tafsir dalam surah',
+        search_results: 'Hasil carian',
+    },
+    hi: {
+        tab_surahs: 'सूरतें', tab_prayer: 'नमाज़', tab_continue: 'जारी रखें', tab_account: 'मेरा खाता', tab_signin: 'साइन इन',
+        listen_surah: 'सूरत सुनें', listen_page: 'पृष्ठ सुनें', listen_juz: 'पारा सुनें', listen: 'सुनें',
+        pause: 'रोकें', resume: 'जारी रखें', resume_rec: 'तिलावत जारी रखें',
+        repeat: 'दोहराएँ', hifz: 'हिफ़्ज़ मोड', words: 'शब्दों के अर्थ',
+        save_audio: 'तिलावत ऑफ़लाइन सहेजें', saved_audio: 'तिलावत ऑफ़लाइन सहेजी गई',
+        jump_verse: 'आयत पर जाएँ', jump_page: 'पृष्ठ पर जाएँ', go: 'जाएँ', find_in_surah: 'सूरत में खोजें', search: 'खोजें',
+        tafsir: 'तफ़सीर', home_surahs: 'सूरतें', home_juz: 'पारा', home_pages: 'पृष्ठ', search_placeholder: 'सूरत खोजें…',
+        st_recitation: 'तिलावत और अनुवाद', st_reciter: 'क़ारी', st_translation: 'अनुवाद', st_offline: 'ऑफ़लाइन',
+        st_notify: 'सूचनाएँ', st_custom: 'आपके रिमाइंडर', st_appearance: 'रूप', st_app: 'ऐप', st_ui_lang: 'इंटरफ़ेस की भाषा',
+        theme_dark: 'डार्क', theme_light: 'लाइट', theme_auto: 'ऑटो', theme_paper: 'काग़ज़', theme_emerald: 'ज़मर्रुद', theme_midnight: 'मिडनाइट ब्लू',
+        btn_download: 'ऑफ़लाइन पढ़ने के लिए क़ुरआन डाउनलोड करें', btn_update_dl: 'डाउनलोड अपडेट करें',
+        btn_notify_on: 'इस डिवाइस पर सूचनाएँ चालू करें', btn_notify_off: 'सूचनाएँ बंद करें', btn_test: 'परीक्षण सूचना भेजें',
+        btn_install: 'ऐप इंस्टॉल करें', btn_share: 'ऐप साझा करें', btn_add: 'रिमाइंडर जोड़ें',
+        toast_saved: 'आपकी जगह इस आयत पर सहेज ली गई',
+        notify_ayah: 'आज की आयत', notify_wird: 'दैनिक वर्द रिमाइंडर', notify_prayer: 'नमाज़ के समय', notify_kahf: 'सूरह अल-कह्फ़ रिमाइंडर',
+        st_settings: 'सेटिंग्स',        st_settings_note: 'सब कुछ आपके डिवाइस पर सहेजा जाता है',        st_reading: 'पठन',        st_font: 'आयत फ़ॉन्ट आकार',        st_tafsir_sec: 'तफ़सीर',        st_tafsir_btn: 'सूरह में तफ़सीर बटन',
+        search_results: 'खोज परिणाम',
+    },
+};
+function readUiLang() {
+    try {
+        const value = localStorage.getItem(UI_LANG_KEY);
+        if (value && UI_LANGS[value]) return value;
+    } catch (error) { /* storage may be blocked */ }
+    return 'ar';
+}
+function t(key) {
+    const table = STR[state.uiLang] || STR.ar;
+    return table[key] || STR.ar[key] || key;
+}
+function applyUiLang() {
+    document.documentElement.lang = state.uiLang;
+    document.documentElement.dir = RTL_UI_LANGS.has(state.uiLang) ? 'rtl' : 'ltr';
+}
+function setUiLang(value) {
+    if (!UI_LANGS[value]) return;
+    state.uiLang = value;
+    try { localStorage.setItem(UI_LANG_KEY, value); } catch (error) { /* storage may be blocked */ }
+    applyUiLang();
+}
+
 const TAFSIR_ID = 16; // Tafsir Muyassar (Arabic), from the Quran.com tafsir endpoints
 const TRANS_KEY = 'quran.translation.v1';
 // One well-known open translation per language, all served by the Quran.com API. The MB figure is the
@@ -1339,12 +1618,12 @@ const app = document.getElementById('app');
 
 const THEME_KEY = 'quran.theme.v1';
 const THEMES = [
-    { id: 'auto', label: 'تلقائي', hint: 'حسب الجهاز', swatch: 'linear-gradient(135deg, #f7f3ea 50%, #13211d 50%)' },
-    { id: 'light', label: 'فاتح', swatch: '#f7f3ea' },
-    { id: 'dark', label: 'داكن', swatch: '#13211d' },
-    { id: 'paper', label: 'ورقي', swatch: '#f3ead6' },
-    { id: 'emerald', label: 'زمردي', swatch: '#0a3a32' },
-    { id: 'midnight', label: 'ليلي أزرق', swatch: '#152238' },
+    { id: 'auto', tkey: 'theme_auto', hint: 'حسب الجهاز', swatch: 'linear-gradient(135deg, #f7f3ea 50%, #13211d 50%)' },
+    { id: 'light', tkey: 'theme_light', swatch: '#f7f3ea' },
+    { id: 'dark', tkey: 'theme_dark', swatch: '#13211d' },
+    { id: 'paper', tkey: 'theme_paper', swatch: '#f3ead6' },
+    { id: 'emerald', tkey: 'theme_emerald', swatch: '#0a3a32' },
+    { id: 'midnight', tkey: 'theme_midnight', swatch: '#152238' },
 ];
 const THEME_IDS = THEMES.map((item) => item.id);
 const THEME_META = { light: '#0f3d3e', dark: '#0b1512', paper: '#6d5518', emerald: '#04231e', midnight: '#0c1424' };
@@ -1358,7 +1637,7 @@ const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
 
 function themeLabel(id) {
     const found = THEMES.find((item) => item.id === id);
-    return found ? found.label : 'تلقائي';
+    return found ? t(found.tkey) : t('theme_auto');
 }
 
 function applyTheme() {
@@ -1390,14 +1669,14 @@ function openThemeSheet() {
     closeThemeSheet();
     const backdrop = h('div', { class: 'theme-sheet-backdrop', onclick: (event) => { if (event.target === backdrop) closeThemeSheet(); } });
     backdrop.append(h('div', { class: 'theme-sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'اختيار المظهر' },
-        h('h2', { text: 'المظهر' }),
+        h('h2', { text: t('st_appearance') }),
         THEMES.map((item) => h('button', {
             type: 'button',
             class: themeMode === item.id ? 'theme-option is-active' : 'theme-option',
             onclick: () => { setTheme(item.id); closeThemeSheet(); },
         },
             h('span', { class: 'theme-swatch', style: `background: ${item.swatch}` }),
-            h('span', { class: 'theme-name', text: item.label }),
+            h('span', { class: 'theme-name', text: t(item.tkey) }),
             item.hint ? h('span', { class: 'theme-hint', text: item.hint }) : null,
             themeMode === item.id ? h('span', { class: 'theme-check', text: '✓' }) : null))));
     document.body.append(backdrop);
@@ -1458,11 +1737,13 @@ const state = {
     marked: null,
     last: readLast(),
     translation: readTranslation(),
+    uiLang: readUiLang(),
     reciter: readReciter(),
     juz: null,
     juzPlaying: null,
     juzPreparing: null,
 };
+applyUiLang();
 
 let token = 0;
 
@@ -1812,19 +2093,19 @@ function tabBar(active) {
     const tabs = [
         h('a', { class: active === 'home' ? 'tab is-active' : 'tab', href: '#/', 'aria-current': active === 'home' ? 'page' : null },
             icon(ICONS.book),
-            h('span', { text: 'السور' })),
+            h('span', { text: t('tab_surahs') })),
         h('a', { class: active === 'prayer' ? 'tab is-active' : 'tab', href: '#/prayer', 'aria-current': active === 'prayer' ? 'page' : null },
             icon(ICONS.clock),
-            h('span', { text: 'الصلاة' })),
+            h('span', { text: t('tab_prayer') })),
     ];
     if (state.last) {
         tabs.push(h('a', { class: active === 'reader' ? 'tab is-active' : 'tab', href: `#/surah/${state.last.surah}`, 'aria-current': active === 'reader' ? 'page' : null },
             icon(ICONS.bookmark),
-            h('span', { text: 'متابعة' })));
+            h('span', { text: t('tab_continue') })));
     }
     tabs.push(h('a', { class: active === 'profile' ? 'tab is-active' : 'tab', href: '#/profile', 'aria-current': active === 'profile' ? 'page' : null },
         icon(ICONS.user),
-        h('span', { text: (profile || readGoogle()) ? 'حسابي' : 'تسجيل دخول' })));
+        h('span', { text: (profile || readGoogle()) ? t('tab_account') : t('tab_signin') })));
     return h('nav', { class: 'tabbar', 'aria-label': 'التنقل' }, tabs);
 }
 
@@ -2285,7 +2566,7 @@ function paintAudio() {
         const main = bar.querySelector('[data-main-play]');
         if (main) {
             const label = main.querySelector('[data-play-label]');
-            if (label) label.textContent = state.playing === null ? 'استمع للسورة' : state.paused ? 'استئناف التلاوة' : 'إيقاف مؤقت';
+            if (label) label.textContent = state.playing === null ? t('listen_surah') : state.paused ? t('resume_rec') : t('pause');
             const icPlay = main.querySelector('[data-ic-play]');
             const icPause = main.querySelector('[data-ic-pause]');
             if (icPlay && icPause) { const active = state.playing !== null && !state.paused; icPlay.hidden = active; icPause.hidden = !active; }
@@ -2307,7 +2588,7 @@ function paintAudio() {
         if (button.dataset.pageKey || button.dataset.key) continue;
         const number = Number(button.dataset.num);
         const label = button.querySelector('[data-play-label]');
-        if (label) label.textContent = state.preparing === number ? '…' : state.playing === number ? (state.paused ? 'استئناف' : 'إيقاف مؤقت') : 'استمع';
+        if (label) label.textContent = state.preparing === number ? '…' : state.playing === number ? (state.paused ? t('resume') : t('pause')) : t('listen');
         const icPlay = button.querySelector('[data-ic-play]');
         const icPause = button.querySelector('[data-ic-pause]');
         const active = state.playing === number && !state.paused;
@@ -2572,7 +2853,7 @@ function paintPageAudio() {
         const main = bar.querySelector('[data-page-play]');
         if (main) {
             const label = main.querySelector('[data-play-label]');
-            if (label) label.textContent = state.pagePlaying ? (state.paused ? 'استئناف التلاوة' : 'إيقاف مؤقت') : 'استمع للصفحة';
+            if (label) label.textContent = state.pagePlaying ? (state.paused ? t('resume_rec') : t('pause')) : t('listen_page');
             const icPlay = main.querySelector('[data-ic-play]');
             const icPause = main.querySelector('[data-ic-pause]');
             if (icPlay && icPause) { const active = Boolean(state.pagePlaying) && !state.paused; icPlay.hidden = active; icPause.hidden = !active; }
@@ -2596,7 +2877,7 @@ function paintPageAudio() {
     for (const button of document.querySelectorAll('.ayah-play[data-page-key]')) {
         const key = button.dataset.pageKey;
         const label = button.querySelector('[data-play-label]');
-        if (label) label.textContent = state.pagePreparing === key ? '…' : state.pagePlaying === key ? (state.paused ? 'استئناف' : 'إيقاف مؤقت') : 'استمع';
+        if (label) label.textContent = state.pagePreparing === key ? '…' : state.pagePlaying === key ? (state.paused ? t('resume') : t('pause')) : t('listen');
         const icPlay = button.querySelector('[data-ic-play]');
         const icPause = button.querySelector('[data-ic-pause]');
         const active = state.pagePlaying === key && !state.paused;
@@ -2633,7 +2914,7 @@ function paintPage(n, page, failed) {
             },
                 h('span', { class: 'play-ic', 'data-ic-play': '' }, icon(ICONS.play)),
                 h('span', { class: 'play-ic', 'data-ic-pause': '', hidden: true }, icon(ICONS.pause)),
-                h('span', { 'data-play-label': '', text: 'استمع للصفحة' })),
+                h('span', { 'data-play-label': '', text: t('listen_page') })),
             speedSelect(),
             h('span', { class: 'audio-status', 'data-status': '', role: 'status', text: `بصوت ${reciterName()}` })),
         h('p', { class: 'audio-error', 'data-audio-error': '', hidden: true, role: 'alert', text: 'لم يصل تسجيل هذه الآية. تحقق من اتصالك بالإنترنت، ثم حاول مرة أخرى.' }));
@@ -2655,9 +2936,9 @@ function paintPage(n, page, failed) {
             location.hash = `#/page/${target}`;
         };
         return h('div', { class: 'jump-row' },
-            h('span', { class: 'jump-label', text: 'اذهب إلى صفحة' }),
+            h('span', { class: 'jump-label', text: t('jump_page') }),
             pageJumpInput,
-            h('button', { type: 'button', class: 'button button-secondary', onclick: go }, 'اذهب'));
+            h('button', { type: 'button', class: 'button button-secondary', onclick: go }, t('go')));
     })();
     pageJumpInput.addEventListener('keydown', (event) => { if (event.key === 'Enter') pageJump.querySelector('button').click(); });
     view.append(pageJump);
@@ -2686,7 +2967,7 @@ function paintPage(n, page, failed) {
                             markActivity();
                             for (const other of verses.querySelectorAll('.ayah')) other.classList.remove('is-marked');
                             row.classList.add('is-marked');
-                            toast('حُفظ موضعك عند هذه الآية');
+                            toast(t('toast_saved'));
                         },
                     }, arabicNumber(verse.number))),
                 h('div', { class: 'ayah-side' },
@@ -2698,14 +2979,14 @@ function paintPage(n, page, failed) {
                     },
                         h('span', { class: 'play-ic', 'data-ic-play': '' }, icon(ICONS.play)),
                         h('span', { class: 'play-ic', 'data-ic-pause': '', hidden: true }, icon(ICONS.pause)),
-                        h('span', { 'data-play-label': '', text: 'استمع' })),
+                        h('span', { 'data-play-label': '', text: t('listen') })),
                     tafsirOnPage ? h('button', {
                         type: 'button',
                         class: 'ayah-tafsir',
                         'aria-expanded': 'false',
                         'aria-label': `تفسير الآية ${arabicNumber(verse.number)}`,
                         onclick: (event) => toggleTafsir(event.currentTarget, rowTafsir, verse.surah, verse.number),
-                    }, icon(ICONS.tafsir), 'تفسير') : null,
+                    }, icon(ICONS.tafsir), t('tafsir')) : null,
                     h('button', {
                         type: 'button', class: 'ayah-share',
                         'aria-label': `نسخ الآية ${arabicNumber(verse.number)}`,
@@ -2810,11 +3091,11 @@ async function saveSurahAudio(id, surah, button) {
     await Promise.all([worker(), worker(), worker(), worker()]);
     if (!failed) {
         markAudioSaved(state.reciter, id);
-        button.textContent = 'التلاوة محفوظة بلا إنترنت';
+        button.textContent = t('saved_audio');
         toast('حُفظت تلاوة السورة كاملة على جهازك، وتعمل الآن بلا إنترنت');
     } else {
         button.disabled = false;
-        button.textContent = `حفظ التلاوة بلا إنترنت${audioSizeLabel(id, state.reciter)}`;
+        button.textContent = t('save_audio') + audioSizeLabel(id, state.reciter);
         toast('بعض المقاطع لم تُحفظ، تحقق من الاتصال وحاول مرة أخرى');
     }
 }
@@ -2825,7 +3106,7 @@ function audioSaveButton(id, surah) {
         class: 'button button-secondary',
         disabled: saved,
         onclick: (event) => saveSurahAudio(id, surah, event.currentTarget),
-    }, icon(ICONS.download), saved ? 'التلاوة محفوظة بلا إنترنت' : `حفظ التلاوة بلا إنترنت${audioSizeLabel(id, state.reciter)}`);
+    }, icon(ICONS.download), saved ? t('saved_audio') : t('save_audio') + audioSizeLabel(id, state.reciter));
 }
 
 /* ---------- notifications ---------- */
@@ -3009,7 +3290,7 @@ function notifyCard() {
 
     const paint = () => {
         const current = readNotify();
-        mainButton.textContent = current.enabled ? 'إيقاف التنبيهات' : 'تفعيل التنبيهات على هذا الجهاز';
+        mainButton.textContent = current.enabled ? t('btn_notify_off') : t('btn_notify_on');
         mainButton.classList.toggle('button-secondary', current.enabled);
         if (!notifySupported()) {
             note.textContent = unsupportedNote();
@@ -3034,7 +3315,7 @@ function notifyCard() {
     };
 
     const testButton = h('button', {
-        type: 'button', class: 'button button-secondary', text: 'أرسل لي تنبيهًا تجريبيًا',
+        type: 'button', class: 'button button-secondary', text: t('btn_test'),
         onclick: async () => {
             testButton.disabled = true;
             try {
@@ -3064,11 +3345,11 @@ function notifyCard() {
     });
 
     const card = h('section', { class: 'settings-group' },
-        h('h2', { class: 'settings-group-title', text: 'التنبيهات' }),
-        mkRow('آية اليوم', 'تصلك كل صباح في الوقت الذي تختاره', h('div', { class: 'setting-control' }, mkTime('ayahTime'), mkSwitch('ayah'))),
-        mkRow('تذكير الورد اليومي', 'تذكير مسائي إن لم تُكمل وردك', h('div', { class: 'setting-control' }, mkTime('wirdTime'), mkSwitch('wird'))),
-        mkRow('مواقيت الصلاة', prayerHint, mkSwitch('prayer')),
-        mkRow('تذكير سورة الكهف', 'يصلك يوم الجمعة في الوقت الذي تختاره', h('div', { class: 'setting-control' }, mkTime('kahfTime'), mkSwitch('kahf'))),
+        h('h2', { class: 'settings-group-title', text: t('st_notify') }),
+        mkRow(t('notify_ayah'), 'تصلك كل صباح في الوقت الذي تختاره', h('div', { class: 'setting-control' }, mkTime('ayahTime'), mkSwitch('ayah'))),
+        mkRow(t('notify_wird'), 'تذكير مسائي إن لم تُكمل وردك', h('div', { class: 'setting-control' }, mkTime('wirdTime'), mkSwitch('wird'))),
+        mkRow(t('notify_prayer'), prayerHint, mkSwitch('prayer')),
+        mkRow(t('notify_kahf'), 'يصلك يوم الجمعة في الوقت الذي تختاره', h('div', { class: 'setting-control' }, mkTime('kahfTime'), mkSwitch('kahf'))),
         note,
         h('div', { class: 'setting-row' }, mainButton),
         h('div', { class: 'setting-row' }, testButton));
@@ -3096,7 +3377,7 @@ function customRemindersCard() {
             }, 'حذف'))));
     };
     const addButton = h('button', {
-        type: 'button', class: 'button button-secondary', text: 'أضف التنبيه',
+        type: 'button', class: 'button button-secondary', text: t('btn_add'),
         onclick: () => {
             const title = titleInput.value.trim();
             if (!title) { toast('اكتب عنوان التنبيه أولًا'); return; }
@@ -3113,7 +3394,7 @@ function customRemindersCard() {
 
     paintList();
     return h('section', { class: 'settings-group' },
-        h('h2', { class: 'settings-group-title', text: 'تنبيهاتك الخاصة' }),
+        h('h2', { class: 'settings-group-title', text: t('st_custom') }),
         h('p', { class: 'setting-note', style: 'padding: 0 16px', text: 'أي موعد يومي تريد تذكيرك به: أذكار، قراءة، دعاء. يصلك يوميًا في وقته.' }),
         listBox,
         h('div', { class: 'reminder-add' }, titleInput, timeInput, addButton));
@@ -3122,7 +3403,7 @@ function customRemindersCard() {
 function installCard() {
     const note = h('p', { class: 'setting-note' });
     const installButton = h('button', {
-        type: 'button', class: 'button button-secondary', text: 'ثبّت التطبيق على جهازك',
+        type: 'button', class: 'button button-secondary', text: t('btn_install'),
         onclick: async () => {
             if (!state.installPrompt) return;
             state.installPrompt.prompt();
@@ -3132,7 +3413,7 @@ function installCard() {
         },
     });
     const shareButton = h('button', {
-        type: 'button', class: 'button button-secondary', text: 'شارك التطبيق',
+        type: 'button', class: 'button button-secondary', text: t('btn_share'),
         onclick: async () => {
             const url = 'https://mostafaheshameg.github.io/quran/';
             const data = { title: 'القرآن الكريم — قراءة واستماع', text: 'تطبيق القرآن الكريم: قراءة بالرسم العثماني، تلاوة، تفسير، ومواقيت الصلاة.', url };
@@ -3164,7 +3445,7 @@ function installCard() {
     };
     paintInstall();
     return h('section', { class: 'settings-group' },
-        h('h2', { class: 'settings-group-title', text: 'التطبيق' }),
+        h('h2', { class: 'settings-group-title', text: t('st_app') }),
         h('div', { class: 'setting-row', style: 'flex-direction: column; align-items: stretch; gap: 10px' },
             note,
             h('div', { style: 'display: flex; gap: 8px; flex-wrap: wrap' }, installButton, shareButton)));
@@ -3206,7 +3487,7 @@ function paintMini() {
     if (!kind || document.getElementById('audio-bar')) { bar.hidden = true; return; }
     bar.hidden = false;
     bar.replaceChildren(
-        h('button', { type: 'button', class: 'mini-btn mini-main', 'aria-label': state.paused ? 'استئناف التلاوة' : 'إيقاف مؤقت', onclick: () => toggleMini(kind) }, icon(state.paused ? ICONS.play : ICONS.pause)),
+        h('button', { type: 'button', class: 'mini-btn mini-main', 'aria-label': state.paused ? t('resume_rec') : t('pause'), onclick: () => toggleMini(kind) }, icon(state.paused ? ICONS.play : ICONS.pause)),
         h('span', { class: 'mini-label', text: label }),
         h('button', { type: 'button', class: 'mini-btn', 'aria-label': 'إيقاف التلاوة', onclick: () => { stopAudio(); paintMini(); } }, icon(ICONS.stop)),
     );
@@ -3292,8 +3573,8 @@ function paintHome(chapters) {
     const search = h('input', {
         type: 'search',
         class: 'search',
-        placeholder: 'ابحث باسم السورة أو رقمها',
-        'aria-label': 'ابحث باسم السورة أو رقمها',
+        placeholder: t('search_placeholder'),
+        'aria-label': t('search_placeholder'),
         value: state.query,
     });
     const verseSearch = h('input', {
@@ -3319,12 +3600,12 @@ function paintHome(chapters) {
         return;
     }
 
-    const heading = h('h2', { class: 'section-title', text: 'السور' });
+    const heading = h('h2', { class: 'section-title', text: t('home_surahs') });
     const countLine = h('p', { class: 'page-meta' });
     const list = h('ul', { class: 'surah-list' });
-    const tabSurahs = h('button', { type: 'button', role: 'tab', class: 'is-active', text: 'السور' });
-    const tabJuz = h('button', { type: 'button', role: 'tab', text: 'الأجزاء' });
-    const tabPages = h('button', { type: 'button', role: 'tab', text: 'الصفحات' });
+    const tabSurahs = h('button', { type: 'button', role: 'tab', class: 'is-active', text: t('home_surahs') });
+    const tabJuz = h('button', { type: 'button', role: 'tab', text: t('home_juz') });
+    const tabPages = h('button', { type: 'button', role: 'tab', text: t('home_pages') });
     const seg = h('div', { class: 'seg', role: 'tablist' }, tabSurahs, tabJuz, tabPages);
     const jumps = h('div', { class: 'quick-jumps', hidden: true });
     const pinsRow = h('div', { class: 'pins-row', hidden: true });
@@ -3341,7 +3622,7 @@ function paintHome(chapters) {
     tabJuz.addEventListener('click', () => { state.homeTab = 'juz'; syncSeg(); paint(); });
     tabPages.addEventListener('click', () => { state.homeTab = 'pages'; syncSeg(); paint(); });
     const paintPages = () => {
-        heading.textContent = 'الصفحات';
+        heading.textContent = t('home_pages');
         countLine.textContent = '٦٠٤ صفحات بترتيب المصحف؛ اختر صفحة للقراءة والاستماع.';
         list.classList.add('page-grid');
         const cells = [];
@@ -3352,7 +3633,7 @@ function paintHome(chapters) {
     };
     const paintJuz = () => {
         list.classList.remove('page-grid');
-        heading.textContent = 'الأجزاء';
+        heading.textContent = t('home_juz');
         countLine.textContent = 'ثلاثون جزءًا، كل بطاقة تفتح الجزء كاملًا للقراءة والاستماع.';
         list.replaceChildren(...JUZ_STARTS.map((juz, index) => h('li', { class: 'surah-item' },
             h('a', { class: 'surah', href: `#/juz/${index + 1}` },
@@ -3388,7 +3669,7 @@ function paintHome(chapters) {
             return false;
         });
         list.classList.remove('page-grid');
-        heading.textContent = typed ? 'نتائج البحث' : 'السور';
+        heading.textContent = typed ? t('search_results') : t('home_surahs');
         countLine.textContent = typed
             ? (shown.length ? `${arabicNumber(shown.length)} من السور تطابق بحثك.` : 'لا توجد سورة بهذا الاسم أو الرقم.')
             : '';
@@ -3468,14 +3749,14 @@ function paintReader(id, surah, failed) {
     const mainPlay = h('button', { type: 'button', class: 'button', 'data-main-play': '', onclick: () => play(state.playing === null ? 1 : state.playing) },
         h('span', { class: 'play-ic', 'data-ic-play': '' }, icon(ICONS.play)),
         h('span', { class: 'play-ic', 'data-ic-pause': '', hidden: true }, icon(ICONS.pause)),
-        h('span', { 'data-play-label': '', text: 'استمع للسورة' }));
+        h('span', { 'data-play-label': '', text: t('listen_surah') }));
     const audioError = h('p', { class: 'audio-error', 'data-audio-error': '', hidden: true, role: 'alert', text: 'لم يصل تسجيل هذه الآية. تحقق من اتصالك بالإنترنت، ثم حاول مرة أخرى.' });
     const maxVerse = chapter.verses_count;
     const repeatPanel = h('div', { class: 'repeat-panel', id: 'repeat-panel', hidden: true });
     const repeatToggle = h('button', {
         type: 'button', class: 'button button-secondary', 'aria-label': 'تكرار للحفظ',
         onclick: () => { repeatPanel.hidden = !repeatPanel.hidden; paintRepeat(); },
-    }, icon(ICONS.repeat), 'تكرار');
+    }, icon(ICONS.repeat), t('repeat'));
     const fromInput = h('input', { type: 'number', class: 'repeat-input', min: '1', max: String(maxVerse), value: '1', 'aria-label': 'من آية', inputmode: 'numeric' });
     const toInput = h('input', { type: 'number', class: 'repeat-input', min: '1', max: String(maxVerse), value: String(Math.min(10, maxVerse)), 'aria-label': 'إلى آية', inputmode: 'numeric' });
     const countSelect = h('select', { class: 'translation-select repeat-count', 'aria-label': 'عدد المرات' },
@@ -3519,7 +3800,7 @@ function paintReader(id, surah, failed) {
             hifzToggle.classList.toggle('is-playing', on);
             hifzToggle.setAttribute('aria-pressed', String(on));
         },
-    }, 'وضع الحفظ');
+    }, t('hifz'));
     const wordsToggle = h('button', {
         type: 'button', class: 'button button-secondary', 'aria-pressed': 'false',
         onclick: async () => {
@@ -3532,11 +3813,11 @@ function paintReader(id, surah, failed) {
                 } catch (error) {
                     toast('تعذر تحميل معاني الكلمات، حاول مرة أخرى');
                     wordsToggle.disabled = false;
-                    wordsToggle.textContent = 'معاني الكلمات';
+                    wordsToggle.textContent = t('words');
                     return;
                 }
                 wordsToggle.disabled = false;
-                wordsToggle.textContent = 'معاني الكلمات';
+                wordsToggle.textContent = t('words');
             }
             hideWordPop();
             verses.classList.toggle('words', on);
@@ -3547,7 +3828,7 @@ function paintReader(id, surah, failed) {
                 if (verse) applyWords(row, verse, on);
             }
         },
-    }, 'معاني الكلمات');
+    }, t('words'));
     // The sticky header holds only the title and the listen button, always the same height; every
     // other control scrolls away with the page, so scrolling never changes the header or fights it.
     const header = h('header', { class: 'reader-head' },
@@ -3579,9 +3860,9 @@ function paintReader(id, surah, failed) {
     };
     verseJumpInput.addEventListener('keydown', (event) => { if (event.key === 'Enter') verseJumpGo(); });
     controls.append(h('div', { class: 'jump-row' },
-        h('span', { class: 'jump-label', text: 'اذهب إلى آية' }),
+        h('span', { class: 'jump-label', text: t('jump_verse') }),
         verseJumpInput,
-        h('button', { type: 'button', class: 'button button-secondary', onclick: verseJumpGo }, 'اذهب')));
+        h('button', { type: 'button', class: 'button button-secondary', onclick: verseJumpGo }, t('go'))));
 
     const findInput = h('input', { type: 'text', class: 'repeat-input', style: 'width: 130px', 'aria-label': 'ابحث في نص السورة', placeholder: 'كلمة من الآية' });
     let findCursor = { query: '', next: 0 };
@@ -3605,9 +3886,9 @@ function paintReader(id, surah, failed) {
     };
     findInput.addEventListener('keydown', (event) => { if (event.key === 'Enter') doFind(); });
     controls.append(h('div', { class: 'jump-row' },
-        h('span', { class: 'jump-label', text: 'ابحث في السورة' }),
+        h('span', { class: 'jump-label', text: t('find_in_surah') }),
         findInput,
-        h('button', { type: 'button', class: 'button button-secondary', onclick: doFind }, 'ابحث')));
+        h('button', { type: 'button', class: 'button button-secondary', onclick: doFind }, t('search'))));
 
     view.append(header);
     view.append(controls);
@@ -3632,7 +3913,7 @@ function paintReader(id, surah, failed) {
             'aria-expanded': 'false',
             'aria-label': `تفسير الآية ${arabicNumber(verse.number)}`,
             onclick: () => toggleTafsir(tafsirButton, tafsirPanel, id, verse.number),
-        }, icon(ICONS.tafsir), 'تفسير') : null;
+        }, icon(ICONS.tafsir), t('tafsir')) : null;
         const shareButton = h('button', {
             type: 'button',
             class: 'ayah-share',
@@ -3680,7 +3961,7 @@ function paintReader(id, surah, failed) {
                 },
                     h('span', { class: 'play-ic', 'data-ic-play': '' }, icon(ICONS.play)),
                     h('span', { class: 'play-ic', 'data-ic-pause': '', hidden: true }, icon(ICONS.pause)),
-                    h('span', { 'data-play-label': '', text: 'استمع' })),
+                    h('span', { 'data-play-label': '', text: t('listen') })),
                 copyButton,
                 shareButton,
                 tafsirButton)),
@@ -3912,7 +4193,7 @@ function paintJuzAudio() {
         const main = bar.querySelector('[data-juz-play]');
         if (main) {
             const label = main.querySelector('[data-play-label]');
-            if (label) label.textContent = state.juzPlaying ? (state.paused ? 'استئناف التلاوة' : 'إيقاف مؤقت') : 'استمع للجزء';
+            if (label) label.textContent = state.juzPlaying ? (state.paused ? t('resume_rec') : t('pause')) : t('listen_juz');
             const icPlay = main.querySelector('[data-ic-play]');
             const icPause = main.querySelector('[data-ic-pause]');
             if (icPlay && icPause) { const active = Boolean(state.juzPlaying) && !state.paused; icPlay.hidden = active; icPause.hidden = !active; }
@@ -3936,7 +4217,7 @@ function paintJuzAudio() {
     for (const button of document.querySelectorAll('.ayah-play[data-key]')) {
         const key = button.dataset.key;
         const label = button.querySelector('[data-play-label]');
-        if (label) label.textContent = state.juzPreparing === key ? '…' : state.juzPlaying === key ? (state.paused ? 'استئناف' : 'إيقاف مؤقت') : 'استمع';
+        if (label) label.textContent = state.juzPreparing === key ? '…' : state.juzPlaying === key ? (state.paused ? t('resume') : t('pause')) : t('listen');
         const icPlay = button.querySelector('[data-ic-play]');
         const icPause = button.querySelector('[data-ic-pause]');
         const active = state.juzPlaying === key && !state.paused;
@@ -3975,7 +4256,7 @@ function paintJuz(n, juz, failed) {
             },
                 h('span', { class: 'play-ic', 'data-ic-play': '' }, icon(ICONS.play)),
                 h('span', { class: 'play-ic', 'data-ic-pause': '', hidden: true }, icon(ICONS.pause)),
-                h('span', { 'data-play-label': '', text: 'استمع للجزء' })),
+                h('span', { 'data-play-label': '', text: t('listen_juz') })),
             speedSelect(),
             h('span', { class: 'audio-status', 'data-status': '', role: 'status', text: `بصوت ${reciterName()}` })),
         h('p', { class: 'audio-error', 'data-audio-error': '', hidden: true, role: 'alert', text: 'لم يصل تسجيل هذه الآية. تحقق من اتصالك بالإنترنت، ثم حاول مرة أخرى.' }));
@@ -3997,7 +4278,7 @@ function paintJuz(n, juz, failed) {
             type: 'button', class: 'ayah-tafsir', 'aria-expanded': 'false',
             'aria-label': `تفسير الآية ${arabicNumber(verse.number)}`,
             onclick: () => toggleTafsir(tafsirButton, tafsirPanel, verse.surah, verse.number),
-        }, icon(ICONS.tafsir), 'تفسير') : null;
+        }, icon(ICONS.tafsir), t('tafsir')) : null;
         const shareButton = h('button', {
             type: 'button', class: 'ayah-share',
             'aria-label': `مشاركة الآية ${arabicNumber(verse.number)}`,
@@ -4021,7 +4302,7 @@ function paintJuz(n, juz, failed) {
                             state.marked = verse.key;
                             for (const other of verses.querySelectorAll('.ayah')) other.classList.remove('is-marked');
                             row.classList.add('is-marked');
-                            toast('حُفظ موضعك عند هذه الآية');
+                            toast(t('toast_saved'));
                         },
                     }, arabicNumber(verse.number))),
                 h('div', { class: 'ayah-side' },
@@ -4033,7 +4314,7 @@ function paintJuz(n, juz, failed) {
                     },
                         h('span', { class: 'play-ic', 'data-ic-play': '' }, icon(ICONS.play)),
                         h('span', { class: 'play-ic', 'data-ic-pause': '', hidden: true }, icon(ICONS.pause)),
-                        h('span', { 'data-play-label': '', text: 'استمع' })),
+                        h('span', { 'data-play-label': '', text: t('listen') })),
                     copyButton,
                     shareButton,
                     tafsirButton)),
@@ -4676,7 +4957,7 @@ function offlineCard() {
     const totalMb = 2 + (state.translation === 'none' ? 0 : (TRANSLATION_MB[state.translation] || 1.5));
     const sizeText = formatMb(totalMb);
     const note = h('p', { class: 'setting-note', text: saved ? 'المصحف كاملًا محفوظ على جهازك للقراءة بدون إنترنت.' : `احفظ نص المصحف كاملًا (١١٤ سورة) لتقرأ بدون إنترنت${state.translation === 'none' ? '' : ' مع ترجمته الحالية'}. حجمه حوالي ${sizeText} ويُحمَّل مرة واحدة.` });
-    const button = h('button', { type: 'button', class: 'button button-secondary', 'data-offline-download': '' }, saved ? `حدّث التحميل (${sizeText})` : `تحميل المصحف للقراءة بدون إنترنت (${sizeText})`);
+    const button = h('button', { type: 'button', class: 'button button-secondary', 'data-offline-download': '' }, saved ? `${t('btn_update_dl')} (${sizeText})` : `${t('btn_download')} (${sizeText})`);
     button.addEventListener('click', async () => {
         if (!navigator.onLine) { note.textContent = 'لا يوجد اتصال الآن. جرّب مرة أخرى عند الاتصال.'; return; }
         if (!window.confirm(`سيُحمَّل نص المصحف كاملًا على جهازك (حوالي ${sizeText}). متابعة التحميل؟`)) return;
@@ -4684,10 +4965,10 @@ function offlineCard() {
         const failed = await downloadAll((done, bad) => { button.textContent = `جارٍ التحميل ${arabicNumber(done)} / ${arabicNumber(114)}`; if (bad) note.textContent = 'بعض السور لم تُحمَّل، سنكمل ما أمكن.'; });
         button.disabled = false;
         if (failed) { button.textContent = 'أعد المحاولة'; note.textContent = `تعذّر تحميل ${arabicNumber(failed)} سورة. أعد المحاولة.`; }
-        else { button.textContent = 'حدّث التحميل'; note.textContent = 'تم. المصحف كاملًا محفوظ للقراءة بدون إنترنت.'; }
+        else { button.textContent = t('btn_update_dl'); note.textContent = 'تم. المصحف كاملًا محفوظ للقراءة بدون إنترنت.'; }
     });
     return h('section', { class: 'settings-group' },
-        h('h2', { class: 'settings-group-title', text: 'بدون إنترنت' }),
+        h('h2', { class: 'settings-group-title', text: t('st_offline') }),
         h('div', { class: 'setting-row', style: 'flex-direction: column; align-items: stretch' }, note, button));
 }
 
@@ -4707,8 +4988,18 @@ function paintSettings() {
     const settings = readSettings();
 
     view.append(h('header', { class: 'page-head' },
-        h('h1', { class: 'page-title', text: 'الإعدادات' }),
-        h('p', { class: 'page-meta', text: 'تُحفظ كلها على جهازك' })));
+        h('h1', { class: 'page-title', text: t('st_settings') }),
+        h('p', { class: 'page-meta', text: t('st_settings_note') })));
+
+    // Interface language
+    const uiLangSelect = h('select', {
+        class: 'translation-select', 'aria-label': t('st_ui_lang'),
+        onchange: (event) => { setUiLang(event.target.value); paintSettings(); },
+    }, Object.entries(UI_LANGS).map(([code, name]) => h('option', { value: code, text: name, selected: state.uiLang === code })));
+    view.append(h('section', { class: 'settings-group' },
+        h('h2', { class: 'settings-group-title', text: t('st_ui_lang') }),
+        h('div', { class: 'setting-row' },
+            h('div', { class: 'setting-control' }, uiLangSelect))));
 
     // Font size
     const fontValue = h('span', { class: 'setting-value', text: arabicNumber(settings.fontSize) });
@@ -4723,9 +5014,9 @@ function paintSettings() {
         },
     });
     view.append(h('section', { class: 'settings-group' },
-        h('h2', { class: 'settings-group-title', text: 'القراءة' }),
+        h('h2', { class: 'settings-group-title', text: t('st_reading') }),
         h('div', { class: 'setting-row' },
-            h('div', {}, h('div', { class: 'setting-label', text: 'حجم خط الآيات' })),
+            h('div', {}, h('div', { class: 'setting-label', text: t('st_font') })),
             h('div', { class: 'setting-control' }, range, fontValue)),
         preview));
 
@@ -4739,10 +5030,10 @@ function paintSettings() {
         },
     });
     view.append(h('section', { class: 'settings-group' },
-        h('h2', { class: 'settings-group-title', text: 'التفسير' }),
+        h('h2', { class: 'settings-group-title', text: t('st_tafsir_sec') }),
         h('div', { class: 'setting-row' },
             h('div', {},
-                h('div', { class: 'setting-label', text: 'زر التفسير في السورة' }),
+                h('div', { class: 'setting-label', text: t('st_tafsir_btn') }),
                 h('p', { class: 'setting-note', text: 'التفسير الميسّر من واجهة Quran.com' })),
             tafsirSwitch)));
 
@@ -4756,7 +5047,7 @@ function paintSettings() {
 
     // Theme
     view.append(h('section', { class: 'settings-group' },
-        h('h2', { class: 'settings-group-title', text: 'المظهر' }),
+        h('h2', { class: 'settings-group-title', text: t('st_appearance') }),
         h('div', { class: 'theme-grid' },
             THEMES.map((item) => h('button', {
                 type: 'button',
@@ -4768,7 +5059,7 @@ function paintSettings() {
                 },
             },
                 h('span', { class: 'theme-swatch', style: `background: ${item.swatch}` }),
-                h('span', { text: item.label }))))));
+                h('span', { text: t(item.tkey) }))))));
 
     // Interface face
     view.append(h('section', { class: 'settings-group' },
@@ -4805,13 +5096,13 @@ function paintSettings() {
         },
     }, TRANSLATIONS.map((item) => h('option', { value: item.id, text: item.label, selected: state.translation === item.id })));
     view.append(h('section', { class: 'settings-group' },
-        h('h2', { class: 'settings-group-title', text: 'التلاوة والترجمة' }),
+        h('h2', { class: 'settings-group-title', text: t('st_recitation') }),
         h('div', { class: 'setting-row' },
-            h('div', { class: 'setting-label', text: 'القارئ' }),
+            h('div', { class: 'setting-label', text: t('st_reciter') }),
             h('div', { class: 'setting-control' }, reciterSelect)),
         h('div', { class: 'setting-row' },
             h('div', {},
-                h('div', { class: 'setting-label', text: 'ترجمة المعاني' }),
+                h('div', { class: 'setting-label', text: t('st_translation') }),
                 h('p', { class: 'setting-note', text: 'الإنجليزية والفارسية والأردو متاحة صوتيًا أيضًا من قائمة القارئ.' })),
             h('div', { class: 'setting-control' }, translationSelect))));
 
