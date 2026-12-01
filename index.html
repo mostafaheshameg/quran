@@ -236,6 +236,7 @@
     background: var(--bg); color: var(--ink); font: inherit;
 }
 .repeat-count { width: auto; }
+.time-input { width: 128px; direction: ltr; text-align: center; }
 .repeat-label { font-size: 13px; color: var(--muted); }
 .repeat-status { flex-basis: 100%; font-size: 13px; font-weight: 700; color: var(--gold); }
 
@@ -2676,6 +2677,214 @@ function audioSaveButton(id, surah) {
     }, icon(ICONS.download), saved ? 'التلاوة محفوظة بلا إنترنت' : 'حفظ التلاوة بلا إنترنت');
 }
 
+/* ---------- notifications ---------- */
+
+const NOTIFY_KEY = 'quran.notify.v1';
+const VAPID_PUBLIC = 'BGRe0K4PKer5vjTL5Kg_RG6e18Oi2KMBBbVXjRo7YOjzdc8SP4kIfK9ewZEoE0DuBi8D22yZinPWoKj_2yNgL30';
+// Set to the deployed shared push Worker URL. Until then the card explains and stays dormant.
+const PUSH_WORKER = 'https://mh-push.mostafaheshameg.workers.dev';
+
+function readNotify() {
+    try {
+        const value = JSON.parse(localStorage.getItem(NOTIFY_KEY));
+        if (value && typeof value === 'object') {
+            return {
+                ayah: value.ayah !== false,
+                ayahTime: /^\d{2}:\d{2}$/.test(value.ayahTime) ? value.ayahTime : '08:00',
+                wird: value.wird !== false,
+                wirdTime: /^\d{2}:\d{2}$/.test(value.wirdTime) ? value.wirdTime : '21:00',
+                prayer: Boolean(value.prayer),
+                enabled: Boolean(value.enabled),
+            };
+        }
+    } catch (error) { /* storage may be blocked */ }
+    return { ayah: true, ayahTime: '08:00', wird: true, wirdTime: '21:00', prayer: false, enabled: false };
+}
+function saveNotify(patch) {
+    const next = { ...readNotify(), ...patch };
+    try { localStorage.setItem(NOTIFY_KEY, JSON.stringify(next)); } catch (error) { /* storage may be blocked */ }
+    return next;
+}
+function notifySupported() {
+    return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+}
+function isIos() {
+    return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+}
+function isInstalled() {
+    return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+}
+function vapidBytes() {
+    return Uint8Array.from(atob(VAPID_PUBLIC.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+}
+function notifyPrefsPayload() {
+    const prefs = readNotify();
+    const place = readPlace();
+    let tz = 'Africa/Cairo';
+    try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || tz; } catch (error) { /* keep default */ }
+    return {
+        ayah: prefs.ayah,
+        ayahTime: prefs.ayahTime,
+        wird: prefs.wird,
+        wirdTime: prefs.wirdTime,
+        prayer: Boolean(prefs.prayer && place),
+        tz,
+        lat: place ? place.lat : undefined,
+        lon: place ? place.lon : undefined,
+    };
+}
+async function syncSubscription() {
+    if (!notifySupported()) return false;
+    try {
+        const reg = await navigator.serviceWorker.ready;
+        const sub = await reg.pushManager.getSubscription();
+        if (!sub) return false;
+        const response = await fetch(`${PUSH_WORKER}/subscribe`, {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ app: 'quran', subscription: sub, prefs: notifyPrefsPayload() }),
+        });
+        return response.ok;
+    } catch (error) {
+        return false;
+    }
+}
+async function enableNotifications() {
+    if (!notifySupported()) { toast('التنبيهات غير مدعومة في هذا المتصفح'); return false; }
+    if (isIos() && !isInstalled()) {
+        toast('على آيفون: ثبّت التطبيق أولًا (مشاركة ← إضافة إلى الشاشة الرئيسية)، ثم فعّل التنبيهات من داخله');
+        return false;
+    }
+    let permission = Notification.permission;
+    if (permission !== 'granted') permission = await Notification.requestPermission();
+    if (permission !== 'granted') { toast('لم يُمنح إذن التنبيهات'); return false; }
+    try {
+        const reg = await navigator.serviceWorker.ready;
+        let sub = await reg.pushManager.getSubscription();
+        if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: vapidBytes() });
+        const ok = await syncSubscription();
+        if (!ok) { toast('أُذنت التنبيهات، لكن تعذر تسجيل الجهاز لدى خادم التنبيهات. حاول مرة أخرى.'); return false; }
+        saveNotify({ enabled: true });
+        toast('فُعّلت التنبيهات على هذا الجهاز');
+        return true;
+    } catch (error) {
+        toast('تعذر تفعيل التنبيهات على هذا الجهاز');
+        return false;
+    }
+}
+async function disableNotifications() {
+    try {
+        const reg = await navigator.serviceWorker.ready;
+        const sub = await reg.pushManager.getSubscription();
+        if (sub) {
+            await fetch(`${PUSH_WORKER}/unsubscribe`, {
+                method: 'POST',
+                headers: { 'content-type': 'application/json' },
+                body: JSON.stringify({ app: 'quran', endpoint: sub.endpoint }),
+            }).catch(() => {});
+            await sub.unsubscribe().catch(() => {});
+        }
+    } catch (error) { /* leave local flag either way */ }
+    saveNotify({ enabled: false });
+}
+
+function notifyCard() {
+    const prefs = readNotify();
+    const note = h('p', { class: 'setting-note' });
+    const mainButton = h('button', { type: 'button', class: 'button' });
+
+    const mkRow = (label, hint, control) => h('div', { class: 'setting-row' },
+        h('div', {},
+            h('div', { class: 'setting-label', text: label }),
+            hint ? h('p', { class: 'setting-note', text: hint }) : null),
+        h('div', { class: 'setting-control' }, control));
+
+    const mkSwitch = (key) => {
+        const sw = h('button', {
+            type: 'button', class: 'switch', role: 'switch',
+            'aria-checked': String(Boolean(readNotify()[key])),
+            onclick: () => {
+                const next = saveNotify({ [key]: !(sw.getAttribute('aria-checked') === 'true') });
+                sw.setAttribute('aria-checked', String(Boolean(next[key])));
+                if (next.enabled) syncSubscription();
+            },
+        });
+        return sw;
+    };
+    const mkTime = (key) => h('input', {
+        type: 'time', class: 'repeat-input time-input', value: readNotify()[key],
+        'aria-label': 'وقت التنبيه',
+        onchange: (event) => {
+            if (!/^\d{2}:\d{2}$/.test(event.target.value)) return;
+            const next = saveNotify({ [key]: event.target.value });
+            if (next.enabled) syncSubscription();
+        },
+    });
+
+    const prayerHint = readPlace()
+        ? 'تُرسل عند كل صلاة بحسب موقعك المحفوظ'
+        : 'تحتاج تحديد موقعك من شاشة الصلاة أولًا';
+
+    const paint = () => {
+        const current = readNotify();
+        mainButton.textContent = current.enabled ? 'إيقاف التنبيهات' : 'تفعيل التنبيهات على هذا الجهاز';
+        mainButton.classList.toggle('button-secondary', current.enabled);
+        if (!notifySupported()) {
+            note.textContent = 'هذا المتصفح لا يدعم تنبيهات الويب.';
+        } else if (isIos() && !isInstalled()) {
+            note.textContent = 'على آيفون وآيباد تعمل التنبيهات بعد تثبيت التطبيق على الشاشة الرئيسية (مشاركة ← إضافة إلى الشاشة الرئيسية).';
+        } else if (current.enabled) {
+            note.textContent = 'التنبيهات مفعّلة. تصلك آية اليوم صباحًا، وتذكير الورد مساءً، ومواقيت الصلاة إن فعّلتها.';
+        } else {
+            note.textContent = 'التنبيهات اختيارية وتُرسل فقط بعد موافقتك، ويمكنك إيقافها متى شئت.';
+        }
+    };
+    mainButton.onclick = async () => {
+        mainButton.disabled = true;
+        if (readNotify().enabled) {
+            await disableNotifications();
+            toast('أُوقفت التنبيهات');
+        } else {
+            await enableNotifications();
+        }
+        mainButton.disabled = false;
+        paint();
+    };
+
+    const testButton = h('button', {
+        type: 'button', class: 'button button-secondary', text: 'أرسل لي تنبيهًا تجريبيًا',
+        onclick: async () => {
+            testButton.disabled = true;
+            try {
+                const reg = await navigator.serviceWorker.ready;
+                const sub = await reg.pushManager.getSubscription();
+                if (!sub) { toast('فعّل التنبيهات أولًا'); return; }
+                const response = await fetch(`${PUSH_WORKER}/test-push`, {
+                    method: 'POST',
+                    headers: { 'content-type': 'application/json' },
+                    body: JSON.stringify({ app: 'quran', endpoint: sub.endpoint }),
+                });
+                toast(response.ok ? 'أُرسل التنبيه التجريبي، يفترض أن يصلك خلال ثوانٍ' : 'تعذر إرسال التنبيه التجريبي، حاول بعد قليل');
+            } catch (error) {
+                toast('تعذر إرسال التنبيه التجريبي، حاول بعد قليل');
+            } finally {
+                testButton.disabled = false;
+            }
+        },
+    });
+
+    const card = h('section', { class: 'settings-group' },
+        h('h2', { class: 'settings-group-title', text: 'التنبيهات' }),
+        mkRow('آية اليوم', 'تصلك كل صباح في الوقت الذي تختاره', h('div', { class: 'setting-control' }, mkTime('ayahTime'), mkSwitch('ayah'))),
+        mkRow('تذكير الورد اليومي', 'تذكير مسائي إن لم تُكمل وردك', h('div', { class: 'setting-control' }, mkTime('wirdTime'), mkSwitch('wird'))),
+        mkRow('مواقيت الصلاة', prayerHint, mkSwitch('prayer')),
+        note,
+        h('div', { class: 'setting-row' }, mainButton),
+        h('div', { class: 'setting-row' }, testButton));
+    paint();
+    return card;
+}
+
 /* ---------- mini player ---------- */
 
 function toggleMini(kind) {
@@ -4161,6 +4370,9 @@ function paintSettings() {
     // Offline download
     view.append(offlineCard());
 
+    // Notifications
+    view.append(notifyCard());
+
     // Theme
     view.append(h('section', { class: 'settings-group' },
         h('h2', { class: 'settings-group-title', text: 'المظهر' }),
@@ -4662,6 +4874,7 @@ renderAppBar();
 document.body.append(h('div', { class: 'mini-player', id: 'mini-player', hidden: true }));
 markActivity();
 if (readGoogle()) loadFirebase();
+if (readNotify().enabled) syncSubscription();
 const skipLink = document.getElementById('skip-link');
 if (skipLink) {
     skipLink.addEventListener('click', (event) => {
