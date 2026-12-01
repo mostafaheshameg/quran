@@ -1213,6 +1213,44 @@ html[data-face="modern"] .avatar-btn { border-radius: 14px; }
 .guide-cta { display: inline-flex; margin-top: 8px; }
 .home-guides { display: flex; align-items: center; justify-content: space-between; margin: 12px 0 0; padding: 12px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--ink); text-decoration: none; font-size: 14.5px; }
 .home-guides span { color: var(--muted); font-size: 12.5px; }
+
+/* Reading progress bar */
+.reader-progress { position: fixed; top: 0; inset-inline: 0; height: 3px; z-index: 40; pointer-events: none; }
+.reader-progress > span { display: block; height: 100%; width: 0; background: var(--brand); transition: width .2s linear; }
+:root[data-theme="dark"] .reader-progress > span { background: var(--gold); }
+
+/* Hijri date line */
+.hijri-line { display: flex; align-items: center; gap: 6px; margin: 6px 0 0; font-size: 13px; color: var(--muted); }
+.hijri-line svg { width: 15px; height: 15px; flex: 0 0 auto; }
+
+/* Quick jumps and pinned surahs */
+.quick-jumps { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 2px 0; }
+.quick-jumps[hidden], .pins-row[hidden] { display: none; }
+.quick-jump { display: inline-flex; align-items: center; gap: 6px; padding: 9px 13px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--brand); font-size: 13.5px; font-weight: 600; text-decoration: none; }
+.quick-jump svg { width: 15px; height: 15px; }
+.pins-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 2px 0; }
+.pin-chip { display: inline-flex; align-items: center; gap: 6px; padding: 8px 13px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--brand) 35%, var(--line)); background: color-mix(in srgb, var(--brand) 8%, var(--surface)); color: var(--ink); font-size: 13.5px; text-decoration: none; }
+.pin-chip svg { width: 14px; height: 14px; color: var(--gold); fill: currentColor; }
+.surah-item { display: flex; align-items: stretch; gap: 6px; }
+.surah-item .surah { flex: 1 1 auto; min-width: 0; }
+.pin-btn { align-self: center; border: 1px solid var(--line); background: var(--surface); color: var(--muted); cursor: pointer; padding: 0; width: 42px; height: 42px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; transition: color .2s ease, border-color .2s ease; }
+.pin-btn svg { width: 18px; height: 18px; }
+.pin-btn.is-pinned { color: var(--gold); border-color: color-mix(in srgb, var(--gold) 45%, var(--line)); }
+.pin-btn.is-pinned svg { fill: currentColor; }
+
+/* Pages grid */
+.page-grid { grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 8px; }
+.page-chip { display: flex; align-items: center; justify-content: center; min-height: 44px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-size: 14px; text-decoration: none; transition: transform .15s ease; }
+.page-chip:active { transform: scale(.94); }
+
+/* Mini player */
+.mini-player { position: fixed; inset-inline: 12px; bottom: calc(var(--tab-h) + 12px + env(safe-area-inset-bottom)); z-index: 25; max-width: 480px; margin: 0 auto; display: flex; align-items: center; gap: 6px; padding: 7px 10px; border-radius: 16px; border: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 94%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 10px 28px rgba(0, 0, 0, .2); }
+.mini-player[hidden] { display: none; }
+@media (min-width: 700px) { .mini-player { bottom: calc(var(--tab-h) + 30px); } }
+.mini-label { flex: 1 1 auto; min-width: 0; font-size: 13px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mini-btn { border: 0; background: none; color: var(--brand); cursor: pointer; width: 38px; height: 38px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; }
+.mini-btn svg { width: 19px; height: 19px; }
+.mini-btn.mini-main { background: var(--brand); color: var(--bg); }
 </style>
 </head>
 <body>
@@ -1365,9 +1403,16 @@ const state = {
     surahs: new Map(),
     basmala: null,
     query: '',
+    homeTab: 'surahs',
     open: null,
     playing: null,
     preparing: null,
+    paused: false,
+    speed: readSpeed(),
+    pages: new Map(),
+    page: null,
+    pagePlaying: null,
+    pagePreparing: null,
     audioFailed: false,
     marked: null,
     last: readLast(),
@@ -1418,6 +1463,9 @@ const ICONS = {
     check: ['M5 12.5l4.5 4.5L19 7.5'],
     share: ['M12 3.5v10', 'M8.5 6.5L12 3l3.5 3.5', 'M5.5 12.5v5a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-5'],
     star: ['M12 3.5l1.8 4.6 4.9.3-3.8 3.1 1.3 4.7-4.2-2.7-4.2 2.7 1.3-4.7-3.8-3.1 4.9-.3z'],
+    copy: ['M9 9.8h8.2A1.3 1.3 0 0 1 18.5 11v8a1.3 1.3 0 0 1-1.3 1.3H9A1.3 1.3 0 0 1 7.7 19v-8A1.3 1.3 0 0 1 9 9.8z', 'M14.8 9.8V6a1.3 1.3 0 0 0-1.3-1.3H6.8A1.3 1.3 0 0 0 5.5 6v8a1.3 1.3 0 0 0 1.3 1.3h.7'],
+    stop: ['M7.5 7.5h9v9h-9z'],
+    download: ['M12 4v9.5', 'M8.5 10.5L12 14l3.5-3.5', 'M5 16.5v2A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-2'],
 };
 
 function icon(paths) {
@@ -1744,6 +1792,7 @@ function renderTabBar(active) {
     if (chromeBar && chromeBar.parentNode) chromeBar.replaceWith(bar);
     else document.body.append(bar);
     chromeBar = bar;
+    setTimeout(paintMini, 0);
 }
 
 function arabicNumber(value) {
@@ -2027,8 +2076,18 @@ function loadBasmala() {
 const player = new Audio();
 player.preload = 'auto';
 player.setAttribute('playsinline', '');
+player.playbackRate = state.speed;
 
 player.addEventListener('ended', () => {
+    state.paused = false;
+    if (state.page && state.pagePlaying) {
+        const pageIndex = state.page.verses.findIndex((verse) => verse.key === state.pagePlaying);
+        const pageNext = pageIndex >= 0 ? state.page.verses[pageIndex + 1] : null;
+        state.pagePlaying = null;
+        if (pageNext) playPage(pageNext.key);
+        else paintPageAudio();
+        return;
+    }
     if (state.juz && state.juzPlaying) {
         const index = state.juz.verses.findIndex((verse) => verse.key === state.juzPlaying);
         const next = index >= 0 ? state.juz.verses[index + 1] : null;
@@ -2074,8 +2133,19 @@ async function play(number, internal) {
     const verse = surah ? surah.verses.find((item) => item.number === number) : null;
     if (!verse) return;
     if (state.playing === number) {
+        if (state.paused) {
+            try {
+                await player.play();
+                state.paused = false;
+            } catch (error) {
+                state.audioFailed = true;
+                state.playing = null;
+            }
+            paintAudio();
+            return;
+        }
         player.pause();
-        state.playing = null;
+        state.paused = true;
         paintAudio();
         return;
     }
@@ -2084,11 +2154,13 @@ async function play(number, internal) {
         paintAudio();
         return;
     }
+    state.paused = false;
     state.preparing = number;
     state.audioFailed = false;
     paintAudio();
     try {
         player.src = verse.audio;
+        player.playbackRate = state.speed;
         await player.play();
         state.playing = number;
     } catch (error) {
@@ -2107,7 +2179,11 @@ function stopAudio() {
     state.preparing = null;
     state.juzPlaying = null;
     state.juzPreparing = null;
+    state.pagePlaying = null;
+    state.pagePreparing = null;
+    state.paused = false;
     stopRepeat();
+    paintMini();
 }
 
 /* ---------- memorisation repeat ---------- */
@@ -2165,10 +2241,10 @@ function paintAudio() {
         const main = bar.querySelector('[data-main-play]');
         if (main) {
             const label = main.querySelector('[data-play-label]');
-            if (label) label.textContent = state.playing === null ? 'استمع للسورة' : 'إيقاف الاستماع';
+            if (label) label.textContent = state.playing === null ? 'استمع للسورة' : state.paused ? 'استئناف التلاوة' : 'إيقاف مؤقت';
             const icPlay = main.querySelector('[data-ic-play]');
             const icPause = main.querySelector('[data-ic-pause]');
-            if (icPlay && icPause) { icPlay.hidden = state.playing !== null; icPause.hidden = state.playing === null; }
+            if (icPlay && icPause) { const active = state.playing !== null && !state.paused; icPlay.hidden = active; icPause.hidden = !active; }
             main.classList.toggle('is-playing', state.playing !== null);
         }
         const status = bar.querySelector('[data-status]');
@@ -2176,7 +2252,7 @@ function paintAudio() {
             status.textContent = state.preparing !== null
                 ? 'جارٍ تجهيز التلاوة…'
                 : state.playing !== null
-                    ? `تُتلى الآن الآية ${arabicNumber(state.playing)}`
+                    ? (state.paused ? `متوقف مؤقتًا عند الآية ${arabicNumber(state.playing)}` : `تُتلى الآن الآية ${arabicNumber(state.playing)}`)
                     : `بصوت ${reciterName()}`;
             status.hidden = state.preparing === null && state.playing === null;
         }
@@ -2184,14 +2260,456 @@ function paintAudio() {
         if (error) error.hidden = !state.audioFailed;
     }
     for (const button of document.querySelectorAll('.ayah-play')) {
+        if (button.dataset.pageKey || button.dataset.key) continue;
         const number = Number(button.dataset.num);
         const label = button.querySelector('[data-play-label]');
-        if (label) label.textContent = state.preparing === number ? '…' : state.playing === number ? 'إيقاف' : 'استمع';
+        if (label) label.textContent = state.preparing === number ? '…' : state.playing === number ? (state.paused ? 'استئناف' : 'إيقاف مؤقت') : 'استمع';
         const icPlay = button.querySelector('[data-ic-play]');
         const icPause = button.querySelector('[data-ic-pause]');
-        if (icPlay && icPause) { icPlay.hidden = state.playing === number; icPause.hidden = state.playing !== number; }
+        const active = state.playing === number && !state.paused;
+        if (icPlay && icPause) { icPlay.hidden = active; icPause.hidden = !active; }
         button.classList.toggle('is-playing', state.playing === number);
     }
+    paintMini();
+}
+
+/* ---------- playback speed ---------- */
+
+const SPEED_KEY = 'quran.speed.v1';
+const SPEEDS = [0.75, 1, 1.25, 1.5, 2];
+function readSpeed() {
+    try {
+        const value = Number(localStorage.getItem(SPEED_KEY));
+        return SPEEDS.includes(value) ? value : 1;
+    } catch (error) { return 1; }
+}
+function speedLabel(value) {
+    return `${arabicNumber(String(value)).replace('.', '٫')}×`;
+}
+function speedSelect() {
+    return h('select', {
+        class: 'translation-select',
+        'aria-label': 'سرعة التلاوة',
+        onchange: (event) => {
+            const value = Number(event.target.value);
+            state.speed = SPEEDS.includes(value) ? value : 1;
+            try { localStorage.setItem(SPEED_KEY, String(state.speed)); } catch (error) { /* storage may be off */ }
+            player.playbackRate = state.speed;
+            toast(`سرعة التلاوة الآن: ${speedLabel(state.speed)}`);
+        },
+    }, SPEEDS.map((value) => h('option', { value: String(value), text: speedLabel(value), selected: state.speed === value })));
+}
+
+/* ---------- pinned surahs ---------- */
+
+const PINS_KEY = 'quran.pins.v1';
+function readPins() {
+    try {
+        const value = JSON.parse(localStorage.getItem(PINS_KEY));
+        return Array.isArray(value) ? value.filter((id) => Number.isInteger(id) && id >= 1 && id <= 114) : [];
+    } catch (error) { return []; }
+}
+function togglePin(id) {
+    const pins = readPins();
+    const index = pins.indexOf(id);
+    if (index >= 0) pins.splice(index, 1);
+    else pins.unshift(id);
+    try { localStorage.setItem(PINS_KEY, JSON.stringify(pins.slice(0, 20))); } catch (error) { /* storage may be off */ }
+    queuePush();
+}
+
+/* ---------- hijri date ---------- */
+
+function hijriToday() {
+    try {
+        return new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date());
+    } catch (error) {
+        try {
+            return new Intl.DateTimeFormat('ar-SA-u-ca-islamic', { dateStyle: 'full' }).format(new Date());
+        } catch (error2) { return ''; }
+    }
+}
+
+/* ---------- copy a verse ---------- */
+
+// The copied text is exactly what the API returned, plus a reference line after it.
+async function copyVerse(chapter, verse) {
+    const text = `${verse.text}\n— سورة ${chapter.name_arabic}، الآية ${arabicNumber(verse.number)}`;
+    const fallback = () => {
+        const area = document.createElement('textarea');
+        area.value = text;
+        area.setAttribute('readonly', '');
+        area.style.cssText = 'position:fixed;inset-inline-start:-999px;opacity:0';
+        document.body.append(area);
+        area.select();
+        const ok = document.execCommand('copy');
+        area.remove();
+        if (!ok) throw new Error('copy');
+    };
+    try {
+        if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(text);
+        else fallback();
+    } catch (error) {
+        try { fallback(); } catch (error2) { toast('تعذر النسخ، حاول مرة أخرى'); return; }
+    }
+    toast('نُسخت الآية مع مرجعها');
+}
+
+/* ---------- quick jumps ---------- */
+
+function arabicDigitsToLatin(value) {
+    return String(value).replace(/[٠-٩]/g, (digit) => String(ARABIC_DIGITS.indexOf(digit)));
+}
+function jumpTargets(typed) {
+    const raw = arabicDigitsToLatin(String(typed).trim());
+    if (!raw) return [];
+    const pageMatch = /^(?:صفحة|صفحه|page)\s*(\d{1,3})$/i.exec(raw);
+    const juzMatch = /^(?:جزء|الجزء|juz)\s*(\d{1,2})$/i.exec(raw);
+    const numberMatch = /^(\d{1,3})$/.exec(raw);
+    const out = [];
+    if (pageMatch) {
+        const n = Number(pageMatch[1]);
+        if (n >= 1 && n <= TOTAL_PAGES) out.push({ href: `#/page/${n}`, label: `الصفحة ${arabicNumber(n)}` });
+    }
+    if (juzMatch) {
+        const n = Number(juzMatch[1]);
+        if (n >= 1 && n <= 30) out.push({ href: `#/juz/${n}`, label: `الجزء ${JUZ_NAMES[n - 1]}` });
+    }
+    if (numberMatch && !pageMatch && !juzMatch) {
+        const n = Number(numberMatch[1]);
+        if (n >= 1 && n <= TOTAL_PAGES) out.push({ href: `#/page/${n}`, label: `الصفحة ${arabicNumber(n)}` });
+        if (n >= 1 && n <= 30) out.push({ href: `#/juz/${n}`, label: `الجزء ${JUZ_NAMES[n - 1]}` });
+    }
+    return out;
+}
+
+/* ---------- mushaf pages ---------- */
+
+const TOTAL_PAGES = 604;
+
+async function loadPage(n) {
+    const cacheKey = `${n}:${state.reciter}`;
+    const hit = state.pages.get(cacheKey);
+    if (hit) return hit;
+    const [chapters, text, audio] = await Promise.all([
+        loadChapters(),
+        getJson(`${API}/quran/verses/uthmani?page_number=${n}&per_page=100`),
+        // Audio links are optional: with no connection the text still opens.
+        getJson(`${API}/recitations/${state.reciter}/by_page/${n}?per_page=300`).catch(() => null),
+    ]);
+    const audioByKey = new Map();
+    for (const file of (audio && audio.audio_files) || []) {
+        if (file && file.verse_key && file.url) audioByKey.set(file.verse_key, AUDIO_ORIGIN + file.url);
+    }
+    const verses = [];
+    for (const item of text.verses || []) {
+        const key = String(item && item.verse_key ? item.verse_key : '');
+        const body = trimVerse(item && item.text_uthmani);
+        const parts = key.split(':');
+        const surah = Number(parts[0]);
+        const number = Number(parts[1]);
+        if (!key || !body || !Number.isFinite(number)) continue;
+        verses.push({ key, surah, number, text: body, audio: audioByKey.get(key) || null });
+    }
+    if (!verses.length) throw new Error('text');
+    const page = { n, chapters, verses };
+    state.pages.set(cacheKey, page);
+    return page;
+}
+
+async function showPage(n) {
+    const mine = ++token;
+    stopAudio();
+    state.open = null;
+    document.title = `الصفحة ${arabicNumber(n)} — القرآن الكريم`;
+    app.replaceChildren(loadingBox('جارٍ تحميل الصفحة…'));
+    try {
+        const page = await loadPage(n);
+        if (mine !== token) return;
+        state.page = page;
+        paintPage(n, page, false);
+    } catch (error) {
+        if (mine !== token) return;
+        state.page = null;
+        paintPage(n, null, true);
+    }
+}
+
+async function playPage(key) {
+    if (!state.page) return;
+    const verse = state.page.verses.find((item) => item.key === key);
+    if (!verse) return;
+    if (state.pagePlaying === key) {
+        if (state.paused) {
+            try {
+                await player.play();
+                state.paused = false;
+            } catch (error) {
+                state.audioFailed = true;
+                state.pagePlaying = null;
+            }
+            paintPageAudio();
+            return;
+        }
+        player.pause();
+        state.paused = true;
+        paintPageAudio();
+        return;
+    }
+    if (!verse.audio) {
+        state.audioFailed = true;
+        paintPageAudio();
+        return;
+    }
+    stopRepeat();
+    state.paused = false;
+    state.pagePreparing = key;
+    state.audioFailed = false;
+    paintPageAudio();
+    try {
+        player.src = verse.audio;
+        player.playbackRate = state.speed;
+        await player.play();
+        state.pagePlaying = key;
+    } catch (error) {
+        state.audioFailed = true;
+        state.pagePlaying = null;
+    }
+    state.pagePreparing = null;
+    paintPageAudio();
+}
+
+function paintPageAudio() {
+    const bar = document.getElementById('audio-bar');
+    if (bar) {
+        const main = bar.querySelector('[data-page-play]');
+        if (main) {
+            const label = main.querySelector('[data-play-label]');
+            if (label) label.textContent = state.pagePlaying ? (state.paused ? 'استئناف التلاوة' : 'إيقاف مؤقت') : 'استمع للصفحة';
+            const icPlay = main.querySelector('[data-ic-play]');
+            const icPause = main.querySelector('[data-ic-pause]');
+            if (icPlay && icPause) { const active = Boolean(state.pagePlaying) && !state.paused; icPlay.hidden = active; icPause.hidden = !active; }
+            main.classList.toggle('is-playing', Boolean(state.pagePlaying));
+        }
+        const status = bar.querySelector('[data-status]');
+        if (status) {
+            const current = state.page && state.pagePlaying
+                ? state.page.verses.find((verse) => verse.key === state.pagePlaying)
+                : null;
+            status.textContent = state.pagePreparing
+                ? 'جارٍ تجهيز التلاوة…'
+                : current
+                    ? (state.paused ? `متوقف مؤقتًا: ${surahNameOf(state.page.chapters, current.surah)} · الآية ${arabicNumber(current.number)}` : `تُتلى الآن: ${surahNameOf(state.page.chapters, current.surah)} · الآية ${arabicNumber(current.number)}`)
+                    : `بصوت ${reciterName()}`;
+            status.hidden = !state.pagePreparing && !current;
+        }
+        const error = bar.querySelector('[data-audio-error]');
+        if (error) error.hidden = !state.audioFailed;
+    }
+    for (const button of document.querySelectorAll('.ayah-play[data-page-key]')) {
+        const key = button.dataset.pageKey;
+        const label = button.querySelector('[data-play-label]');
+        if (label) label.textContent = state.pagePreparing === key ? '…' : state.pagePlaying === key ? (state.paused ? 'استئناف' : 'إيقاف مؤقت') : 'استمع';
+        const icPlay = button.querySelector('[data-ic-play]');
+        const icPause = button.querySelector('[data-ic-pause]');
+        const active = state.pagePlaying === key && !state.paused;
+        if (icPlay && icPause) { icPlay.hidden = active; icPause.hidden = !active; }
+        button.classList.toggle('is-playing', state.pagePlaying === key);
+    }
+    paintMini();
+}
+
+function paintPage(n, page, failed) {
+    const view = h('div', { class: 'view reader' });
+    renderTabBar('reader');
+
+    const back = () => h('a', { class: 'nav-link', href: '#/' }, 'كل السور');
+    const previous = () => (n > 1 ? h('a', { class: 'nav-link', href: `#/page/${n - 1}` }, 'الصفحة السابقة') : null);
+    const next = () => (n < TOTAL_PAGES ? h('a', { class: 'nav-link', href: `#/page/${n + 1}` }, 'الصفحة التالية') : null);
+
+    if (failed) {
+        document.title = 'تعذّر تحميل الصفحة';
+        view.append(
+            h('nav', { class: 'nav' }, back(), h('span', { class: 'nav-pages' }, previous(), next())),
+            errorBox('تعذّر تحميل الصفحة', 'لم يصل نص هذه الصفحة من المصدر. تحقق من اتصالك بالإنترنت، ثم حاول مرة أخرى.', () => showPage(n)));
+        app.replaceChildren(view);
+        return;
+    }
+
+    document.title = `الصفحة ${arabicNumber(n)} — القرآن الكريم`;
+
+    const audioBar = h('div', { class: 'audio-bar', id: 'audio-bar' },
+        h('div', { class: 'audio-row' },
+            h('button', {
+                type: 'button', class: 'button', 'data-page-play': '',
+                onclick: () => playPage(state.pagePlaying ? state.pagePlaying : page.verses[0].key),
+            },
+                h('span', { class: 'play-ic', 'data-ic-play': '' }, icon(ICONS.play)),
+                h('span', { class: 'play-ic', 'data-ic-pause': '', hidden: true }, icon(ICONS.pause)),
+                h('span', { 'data-play-label': '', text: 'استمع للصفحة' })),
+            speedSelect(),
+            h('span', { class: 'audio-status', 'data-status': '', role: 'status', text: `بصوت ${reciterName()}` })),
+        h('p', { class: 'audio-error', 'data-audio-error': '', hidden: true, role: 'alert', text: 'لم يصل تسجيل هذه الآية. تحقق من اتصالك بالإنترنت، ثم حاول مرة أخرى.' }));
+    const header = h('header', { class: 'reader-head' },
+        h('div', { class: 'reader-head-row' },
+            h('div', {},
+                h('h1', { class: 'page-title', text: `الصفحة ${arabicNumber(n)}` }),
+                h('p', { class: 'page-meta', text: `صفحة ${arabicNumber(n)} من ${arabicNumber(TOTAL_PAGES)} · بترتيب المصحف` })),
+            h('div', { class: 'head-actions' }, back())),
+        audioBar);
+    view.append(header);
+    view.append(h('p', { class: 'hint', text: 'اضغط رقم الآية لتحفظ موضعك، أو «استمع» لسماعها. التلاوة تكمل تلقائيًا إلى آخر الصفحة.' }));
+
+    const verses = h('div', { class: 'verses' });
+    let lastSurah = null;
+    for (const verse of page.verses) {
+        if (verse.surah !== lastSurah) {
+            lastSurah = verse.surah;
+            verses.append(h('a', { class: 'juz-surah', href: `#/surah/${verse.surah}` },
+                h('span', { class: 'juz-surah-name', text: `سورة ${surahNameOf(page.chapters, verse.surah)}` }),
+                h('span', { class: 'juz-surah-meta', text: 'اقرأ السورة كاملة' })));
+        }
+        const chapterLike = { id: verse.surah, name_arabic: surahNameOf(page.chapters, verse.surah) };
+        const row = h('div', { class: 'ayah', 'data-key': verse.key },
+            h('div', { class: 'ayah-top' },
+                h('p', { class: 'ayah-text' }, verse.text,
+                    h('button', {
+                        type: 'button', class: 'ayah-num',
+                        'aria-label': `احفظ موضعك عند الآية ${arabicNumber(verse.number)}`,
+                        onclick: () => {
+                            saveLast(verse.surah, verse.number);
+                            addBookmark(verse.surah, verse.number);
+                            markActivity();
+                            for (const other of verses.querySelectorAll('.ayah')) other.classList.remove('is-marked');
+                            row.classList.add('is-marked');
+                            toast('حُفظ موضعك عند هذه الآية');
+                        },
+                    }, arabicNumber(verse.number))),
+                h('div', { class: 'ayah-side' },
+                    h('button', {
+                        type: 'button', class: 'ayah-play', 'data-page-key': verse.key,
+                        'aria-label': `استمع للآية ${arabicNumber(verse.number)}`,
+                        disabled: !verse.audio,
+                        onclick: () => playPage(verse.key),
+                    },
+                        h('span', { class: 'play-ic', 'data-ic-play': '' }, icon(ICONS.play)),
+                        h('span', { class: 'play-ic', 'data-ic-pause': '', hidden: true }, icon(ICONS.pause)),
+                        h('span', { 'data-play-label': '', text: 'استمع' })),
+                    h('button', {
+                        type: 'button', class: 'ayah-share',
+                        'aria-label': `نسخ الآية ${arabicNumber(verse.number)}`,
+                        onclick: () => copyVerse(chapterLike, verse),
+                    }, icon(ICONS.copy)),
+                    h('button', {
+                        type: 'button', class: 'ayah-share',
+                        'aria-label': `مشاركة الآية ${arabicNumber(verse.number)}`,
+                        onclick: () => shareVerse(chapterLike, verse),
+                    }, icon(ICONS.share)))));
+        verses.append(row);
+    }
+    view.append(verses);
+    view.append(h('nav', { class: 'nav nav-bottom' }, back(), h('span', { class: 'nav-pages' }, previous(), next())));
+    view.append(h('footer', { class: 'page-foot' },
+        h('p', { text: 'النص العثماني والتلاوة من واجهة Quran.com، وتُجلب من المصدر. آخر موضع تقف عنده محفوظ على هذا الجهاز.' })));
+
+    app.replaceChildren(view);
+    paintPageAudio();
+}
+
+/* ---------- offline recitation ---------- */
+
+const AUDIO_SAVED_KEY = 'quran.audio-saved.v1';
+function readAudioSaved() {
+    try {
+        const value = JSON.parse(localStorage.getItem(AUDIO_SAVED_KEY));
+        return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+    } catch (error) { return {}; }
+}
+function isAudioSaved(reciter, surah) {
+    return Boolean(readAudioSaved()[`${reciter}:${surah}`]);
+}
+function markAudioSaved(reciter, surah) {
+    const all = readAudioSaved();
+    all[`${reciter}:${surah}`] = true;
+    try { localStorage.setItem(AUDIO_SAVED_KEY, JSON.stringify(all)); } catch (error) { /* storage may be off */ }
+}
+// The service worker keeps every fetched recitation in its data cache, so downloading
+// each verse's file here is what makes the surah playable with no connection.
+async function saveSurahAudio(id, surah, button) {
+    const urls = surah.verses.map((verse) => verse.audio).filter(Boolean);
+    if (!urls.length) { toast('لا يوجد تسجيل لهذه السورة بعد'); return; }
+    const total = urls.length;
+    const queue = urls.slice();
+    let done = 0;
+    let failed = 0;
+    button.disabled = true;
+    const grab = async (url) => {
+        try {
+            const response = await fetch(url);
+            if (!response.ok) throw new Error('audio');
+            await response.blob();
+        } catch (error) {
+            failed += 1;
+        }
+        done += 1;
+        button.textContent = `جارٍ الحفظ ${arabicNumber(done)} / ${arabicNumber(total)}`;
+    };
+    const worker = async () => { while (queue.length) await grab(queue.shift()); };
+    await Promise.all([worker(), worker(), worker(), worker()]);
+    if (!failed) {
+        markAudioSaved(state.reciter, id);
+        button.textContent = 'التلاوة محفوظة بلا إنترنت';
+        toast('حُفظت تلاوة السورة كاملة على جهازك، وتعمل الآن بلا إنترنت');
+    } else {
+        button.disabled = false;
+        button.textContent = 'حفظ التلاوة بلا إنترنت';
+        toast('بعض المقاطع لم تُحفظ، تحقق من الاتصال وحاول مرة أخرى');
+    }
+}
+function audioSaveButton(id, surah) {
+    const saved = isAudioSaved(state.reciter, id);
+    return h('button', {
+        type: 'button',
+        class: 'button button-secondary',
+        disabled: saved,
+        onclick: (event) => saveSurahAudio(id, surah, event.currentTarget),
+    }, icon(ICONS.download), saved ? 'التلاوة محفوظة بلا إنترنت' : 'حفظ التلاوة بلا إنترنت');
+}
+
+/* ---------- mini player ---------- */
+
+function toggleMini(kind) {
+    if (kind === 'juz' && state.juzPlaying) { playJuz(state.juzPlaying); return; }
+    if (kind === 'page' && state.pagePlaying) { playPage(state.pagePlaying); return; }
+    if (kind === 'surah' && state.playing !== null) play(state.playing, true);
+}
+
+function paintMini() {
+    const bar = document.getElementById('mini-player');
+    if (!bar) return;
+    let kind = null;
+    let label = '';
+    if (state.juzPlaying || state.juzPreparing) {
+        kind = 'juz';
+        const current = state.juz ? state.juz.verses.find((verse) => verse.key === (state.juzPlaying || state.juzPreparing)) : null;
+        label = current ? `${surahNameOf(state.juz.chapters, current.surah)} · الآية ${arabicNumber(current.number)}` : 'تلاوة الجزء';
+    } else if (state.pagePlaying || state.pagePreparing) {
+        kind = 'page';
+        const current = state.page ? state.page.verses.find((verse) => verse.key === (state.pagePlaying || state.pagePreparing)) : null;
+        label = current ? `صفحة ${arabicNumber(state.page.n)} · ${surahNameOf(state.page.chapters, current.surah)} · الآية ${arabicNumber(current.number)}` : 'تلاوة الصفحة';
+    } else if (state.playing !== null || state.preparing !== null) {
+        kind = 'surah';
+        const surah = state.open !== null ? state.surahs.get(state.open) : null;
+        const number = state.playing !== null ? state.playing : state.preparing;
+        label = surah ? `سورة ${surah.chapter.name_arabic} · الآية ${arabicNumber(number)}` : 'تلاوة السورة';
+    }
+    if (!kind || document.getElementById('audio-bar')) { bar.hidden = true; return; }
+    bar.hidden = false;
+    bar.replaceChildren(
+        h('button', { type: 'button', class: 'mini-btn mini-main', 'aria-label': state.paused ? 'استئناف التلاوة' : 'إيقاف مؤقت', onclick: () => toggleMini(kind) }, icon(state.paused ? ICONS.play : ICONS.pause)),
+        h('span', { class: 'mini-label', text: label }),
+        h('button', { type: 'button', class: 'mini-btn', 'aria-label': 'إيقاف التلاوة', onclick: () => { stopAudio(); paintMini(); } }, icon(ICONS.stop)),
+    );
 }
 
 /* ---------- shared pieces ---------- */
@@ -2217,8 +2735,6 @@ function loadingBox(text) {
 
 async function showHome() {
     const mine = ++token;
-    stopAudio();
-    state.open = null;
     document.title = 'القرآن الكريم — قراءة واستماع';
     app.replaceChildren(loadingBox('جارٍ تحميل قائمة السور…'));
 
@@ -2242,7 +2758,8 @@ function paintHome(chapters) {
             h('div', { class: 'head-row' },
                 h('div', {},
                     h('h1', { class: 'page-title', text: 'القرآن الكريم' }),
-                    h('p', { class: 'page-meta', text: '١١٤ سورة' }))),
+                    h('p', { class: 'page-meta', text: '١١٤ سورة' }),
+                    h('p', { class: 'hijri-line' }, icon(ICONS.calendar), h('span', { text: hijriToday() })))),
             h('p', { class: 'page-intro', text: 'اقرأ السور بالرسم العثماني، واستمع للتلاوة آية بآية. النص والتلاوة من واجهة Quran.com، وتُجلب عند فتح السورة وتُحفظ على جهازك بعد ذلك.' })));
 
     const hero = h('section', { class: 'hero' });
@@ -2307,17 +2824,34 @@ function paintHome(chapters) {
     const list = h('ul', { class: 'surah-list' });
     const tabSurahs = h('button', { type: 'button', role: 'tab', class: 'is-active', text: 'السور' });
     const tabJuz = h('button', { type: 'button', role: 'tab', text: 'الأجزاء' });
-    const seg = h('div', { class: 'seg', role: 'tablist' }, tabSurahs, tabJuz);
-    view.append(h('section', { class: 'list-section' }, seg, heading, countLine, list));
+    const tabPages = h('button', { type: 'button', role: 'tab', text: 'الصفحات' });
+    const seg = h('div', { class: 'seg', role: 'tablist' }, tabSurahs, tabJuz, tabPages);
+    const jumps = h('div', { class: 'quick-jumps', hidden: true });
+    const pinsRow = h('div', { class: 'pins-row', hidden: true });
+    view.append(h('section', { class: 'list-section' }, seg, jumps, pinsRow, heading, countLine, list));
     const syncSeg = () => {
-        tabSurahs.classList.toggle('is-active', state.homeTab !== 'juz');
+        tabSurahs.classList.toggle('is-active', state.homeTab === 'surahs');
         tabJuz.classList.toggle('is-active', state.homeTab === 'juz');
-        tabSurahs.setAttribute('aria-selected', String(state.homeTab !== 'juz'));
+        tabPages.classList.toggle('is-active', state.homeTab === 'pages');
+        tabSurahs.setAttribute('aria-selected', String(state.homeTab === 'surahs'));
         tabJuz.setAttribute('aria-selected', String(state.homeTab === 'juz'));
+        tabPages.setAttribute('aria-selected', String(state.homeTab === 'pages'));
     };
     tabSurahs.addEventListener('click', () => { state.homeTab = 'surahs'; syncSeg(); paint(); });
     tabJuz.addEventListener('click', () => { state.homeTab = 'juz'; syncSeg(); paint(); });
+    tabPages.addEventListener('click', () => { state.homeTab = 'pages'; syncSeg(); paint(); });
+    const paintPages = () => {
+        heading.textContent = 'الصفحات';
+        countLine.textContent = '٦٠٤ صفحات بترتيب المصحف؛ اختر صفحة للقراءة والاستماع.';
+        list.classList.add('page-grid');
+        const cells = [];
+        for (let i = 1; i <= TOTAL_PAGES; i += 1) {
+            cells.push(h('li', {}, h('a', { class: 'page-chip', href: `#/page/${i}`, text: arabicNumber(i) })));
+        }
+        list.replaceChildren(...cells);
+    };
     const paintJuz = () => {
+        list.classList.remove('page-grid');
         heading.textContent = 'الأجزاء';
         countLine.textContent = 'ثلاثون جزءًا، كل بطاقة تفتح الجزء كاملًا للقراءة والاستماع.';
         list.replaceChildren(...JUZ_STARTS.map((juz, index) => h('li', { class: 'surah-item' },
@@ -2329,7 +2863,20 @@ function paintHome(chapters) {
 
     const paint = () => {
         const typed = state.query.trim();
+        const targets = jumpTargets(typed);
+        jumps.replaceChildren(...targets.map((target) => h('a', { class: 'quick-jump', href: target.href }, icon(ICONS.book), h('span', { text: target.label }))));
+        jumps.hidden = targets.length === 0;
+        const pinsNow = readPins();
+        const showPins = !typed && state.homeTab === 'surahs' && pinsNow.length > 0;
+        pinsRow.hidden = !showPins;
+        if (showPins) {
+            pinsRow.replaceChildren(...pinsNow
+                .map((pid) => chapters.find((chapter) => chapter.id === pid))
+                .filter(Boolean)
+                .map((chapter) => h('a', { class: 'pin-chip', href: `#/surah/${chapter.id}` }, icon(ICONS.star), h('span', { text: chapter.name_arabic }))));
+        }
         if (!typed && state.homeTab === 'juz') { paintJuz(); return; }
+        if (!typed && state.homeTab === 'pages') { paintPages(); return; }
         const folded = normalizeArabic(typed).toLowerCase();
         const latin = typed.toLowerCase();
         const shown = chapters.filter((chapter) => {
@@ -2340,15 +2887,26 @@ function paintHome(chapters) {
             if (normalizeArabic(chapter.translated_name ? chapter.translated_name.name : '').toLowerCase().includes(folded)) return true;
             return false;
         });
+        list.classList.remove('page-grid');
         heading.textContent = typed ? 'نتائج البحث' : 'السور';
         countLine.textContent = typed
             ? (shown.length ? `${arabicNumber(shown.length)} من السور تطابق بحثك.` : 'لا توجد سورة بهذا الاسم أو الرقم.')
             : '';
-        list.replaceChildren(...shown.map((chapter) => h('li', { class: 'surah-item' },
-            h('a', { class: 'surah', href: `#/surah/${chapter.id}` },
-                h('span', { class: 'surah-num', text: arabicNumber(chapter.id) }),
-                h('span', { class: 'surah-name', text: chapter.name_arabic }),
-                h('span', { class: 'surah-meta', text: `${versesLabel(chapter.verses_count)} · ${placeLabel(chapter.revelation_place)}` })))));
+        list.replaceChildren(...shown.map((chapter) => {
+            const pinned = pinsNow.includes(chapter.id);
+            return h('li', { class: 'surah-item' },
+                h('a', { class: 'surah', href: `#/surah/${chapter.id}` },
+                    h('span', { class: 'surah-num', text: arabicNumber(chapter.id) }),
+                    h('span', { class: 'surah-name', text: chapter.name_arabic }),
+                    h('span', { class: 'surah-meta', text: `${versesLabel(chapter.verses_count)} · ${placeLabel(chapter.revelation_place)}` })),
+                h('button', {
+                    type: 'button',
+                    class: `pin-btn${pinned ? ' is-pinned' : ''}`,
+                    'aria-pressed': String(pinned),
+                    'aria-label': pinned ? `أزل سورة ${chapter.name_arabic} من المثبتة` : `ثبّت سورة ${chapter.name_arabic} في الرئيسية`,
+                    onclick: () => { togglePin(chapter.id); paint(); },
+                }, icon(ICONS.star)));
+        }));
     };
     search.addEventListener('input', () => { state.query = search.value; if (state.query.trim()) { state.homeTab = 'surahs'; syncSeg(); } paint(); });
     paint();
@@ -2491,7 +3049,8 @@ function paintReader(id, surah, failed) {
     const audioBar = h('div', { class: 'audio-bar', id: 'audio-bar' },
         h('div', { class: 'audio-row' }, mainPlay, repeatToggle, hifzToggle, wordsToggle),
         status,
-        h('div', { class: 'selects-row' }, reciterSelect, translationSelect),
+        h('div', { class: 'selects-row' }, reciterSelect, translationSelect, speedSelect()),
+        h('div', { class: 'audio-row' }, audioSaveButton(id, surah)),
         audioError);
     const header = h('header', { class: 'reader-head' },
         h('div', { class: 'reader-head-row' },
@@ -2531,6 +3090,12 @@ function paintReader(id, surah, failed) {
             'aria-label': `مشاركة الآية ${arabicNumber(verse.number)}`,
             onclick: () => shareVerse(chapter, verse),
         }, icon(ICONS.share));
+        const copyButton = h('button', {
+            type: 'button',
+            class: 'ayah-share',
+            'aria-label': `نسخ الآية ${arabicNumber(verse.number)}`,
+            onclick: () => copyVerse(chapter, verse),
+        }, icon(ICONS.copy));
         const row = h('div', {
             class: `ayah${position === verse.number ? ' is-marked' : ''}`,
             'data-num': verse.number,
@@ -2567,6 +3132,7 @@ function paintReader(id, surah, failed) {
                     h('span', { class: 'play-ic', 'data-ic-play': '' }, icon(ICONS.play)),
                     h('span', { class: 'play-ic', 'data-ic-pause': '', hidden: true }, icon(ICONS.pause)),
                     h('span', { 'data-play-label': '', text: 'استمع' })),
+                copyButton,
                 shareButton,
                 tafsirButton)),
             tafsirOn ? tafsirPanel : null);
@@ -2598,11 +3164,32 @@ function paintReader(id, surah, failed) {
 
     app.replaceChildren(view);
     paintAudio();
+    const progress = h('div', { class: 'reader-progress', 'aria-hidden': 'true' }, h('span'));
+    document.body.append(progress);
     if (readerScrollHandler) window.removeEventListener('scroll', readerScrollHandler);
+    let lastAutoSave = 0;
     readerScrollHandler = () => {
         const head = document.querySelector('.reader-head');
         if (!head) return;
         head.classList.toggle('is-compact', window.scrollY > 140);
+        const fill = progress.firstElementChild;
+        if (fill && fill.isConnected) {
+            const max = document.documentElement.scrollHeight - window.innerHeight;
+            fill.style.width = `${Math.min(100, Math.max(0, Math.round((max > 0 ? window.scrollY / max : 1) * 100)))}%`;
+        }
+        const now = Date.now();
+        if (now - lastAutoSave > 600) {
+            lastAutoSave = now;
+            let current = null;
+            for (const row of verses.querySelectorAll('.ayah')) {
+                if (row.getBoundingClientRect().top <= 140) current = row;
+                else break;
+            }
+            if (current) {
+                const num = Number(current.dataset.num);
+                if (Number.isInteger(num) && (!state.last || state.last.surah !== id || state.last.verse !== num)) saveLast(id, num);
+            }
+        }
     };
     window.addEventListener('scroll', readerScrollHandler, { passive: true });
     readerScrollHandler();
@@ -2733,8 +3320,19 @@ async function playJuz(key) {
     const verse = state.juz.verses.find((item) => item.key === key);
     if (!verse) return;
     if (state.juzPlaying === key) {
+        if (state.paused) {
+            try {
+                await player.play();
+                state.paused = false;
+            } catch (error) {
+                state.audioFailed = true;
+                state.juzPlaying = null;
+            }
+            paintJuzAudio();
+            return;
+        }
         player.pause();
-        state.juzPlaying = null;
+        state.paused = true;
         paintJuzAudio();
         return;
     }
@@ -2744,11 +3342,13 @@ async function playJuz(key) {
         return;
     }
     stopRepeat();
+    state.paused = false;
     state.juzPreparing = key;
     state.audioFailed = false;
     paintJuzAudio();
     try {
         player.src = verse.audio;
+        player.playbackRate = state.speed;
         await player.play();
         state.juzPlaying = key;
     } catch (error) {
@@ -2765,10 +3365,10 @@ function paintJuzAudio() {
         const main = bar.querySelector('[data-juz-play]');
         if (main) {
             const label = main.querySelector('[data-play-label]');
-            if (label) label.textContent = state.juzPlaying ? 'إيقاف الاستماع' : 'استمع للجزء';
+            if (label) label.textContent = state.juzPlaying ? (state.paused ? 'استئناف التلاوة' : 'إيقاف مؤقت') : 'استمع للجزء';
             const icPlay = main.querySelector('[data-ic-play]');
             const icPause = main.querySelector('[data-ic-pause]');
-            if (icPlay && icPause) { icPlay.hidden = Boolean(state.juzPlaying); icPause.hidden = !state.juzPlaying; }
+            if (icPlay && icPause) { const active = Boolean(state.juzPlaying) && !state.paused; icPlay.hidden = active; icPause.hidden = !active; }
             main.classList.toggle('is-playing', Boolean(state.juzPlaying));
         }
         const status = bar.querySelector('[data-status]');
@@ -2779,7 +3379,7 @@ function paintJuzAudio() {
             status.textContent = state.juzPreparing
                 ? 'جارٍ تجهيز التلاوة…'
                 : current
-                    ? `تُتلى الآن: ${surahNameOf(state.juz.chapters, current.surah)} · الآية ${arabicNumber(current.number)}`
+                    ? (state.paused ? `متوقف مؤقتًا: ${surahNameOf(state.juz.chapters, current.surah)} · الآية ${arabicNumber(current.number)}` : `تُتلى الآن: ${surahNameOf(state.juz.chapters, current.surah)} · الآية ${arabicNumber(current.number)}`)
                     : `بصوت ${reciterName()}`;
             status.hidden = !state.juzPreparing && !current;
         }
@@ -2789,12 +3389,14 @@ function paintJuzAudio() {
     for (const button of document.querySelectorAll('.ayah-play[data-key]')) {
         const key = button.dataset.key;
         const label = button.querySelector('[data-play-label]');
-        if (label) label.textContent = state.juzPreparing === key ? '…' : state.juzPlaying === key ? 'إيقاف' : 'استمع';
+        if (label) label.textContent = state.juzPreparing === key ? '…' : state.juzPlaying === key ? (state.paused ? 'استئناف' : 'إيقاف مؤقت') : 'استمع';
         const icPlay = button.querySelector('[data-ic-play]');
         const icPause = button.querySelector('[data-ic-pause]');
-        if (icPlay && icPause) { icPlay.hidden = state.juzPlaying === key; icPause.hidden = state.juzPlaying !== key; }
+        const active = state.juzPlaying === key && !state.paused;
+        if (icPlay && icPause) { icPlay.hidden = active; icPause.hidden = !active; }
         button.classList.toggle('is-playing', state.juzPlaying === key);
     }
+    paintMini();
 }
 
 function paintJuz(n, juz, failed) {
@@ -2827,6 +3429,7 @@ function paintJuz(n, juz, failed) {
                 h('span', { class: 'play-ic', 'data-ic-play': '' }, icon(ICONS.play)),
                 h('span', { class: 'play-ic', 'data-ic-pause': '', hidden: true }, icon(ICONS.pause)),
                 h('span', { 'data-play-label': '', text: 'استمع للجزء' })),
+            speedSelect(),
             h('span', { class: 'audio-status', 'data-status': '', role: 'status', text: `بصوت ${reciterName()}` })),
         h('p', { class: 'audio-error', 'data-audio-error': '', hidden: true, role: 'alert', text: 'لم يصل تسجيل هذه الآية. تحقق من اتصالك بالإنترنت، ثم حاول مرة أخرى.' }));
     view.append(audioBar);
@@ -2853,6 +3456,11 @@ function paintJuz(n, juz, failed) {
             'aria-label': `مشاركة الآية ${arabicNumber(verse.number)}`,
             onclick: () => shareVerse({ id: verse.surah, name_arabic: surahNameOf(juz.chapters, verse.surah) }, verse),
         }, icon(ICONS.share));
+        const copyButton = h('button', {
+            type: 'button', class: 'ayah-share',
+            'aria-label': `نسخ الآية ${arabicNumber(verse.number)}`,
+            onclick: () => copyVerse({ id: verse.surah, name_arabic: surahNameOf(juz.chapters, verse.surah) }, verse),
+        }, icon(ICONS.copy));
         const row = h('div', { class: 'ayah', 'data-num': verse.number, 'data-key': verse.key },
             h('div', { class: 'ayah-top' },
                 h('p', { class: 'ayah-text' }, verse.text,
@@ -2879,6 +3487,7 @@ function paintJuz(n, juz, failed) {
                         h('span', { class: 'play-ic', 'data-ic-play': '' }, icon(ICONS.play)),
                         h('span', { class: 'play-ic', 'data-ic-pause': '', hidden: true }, icon(ICONS.pause)),
                         h('span', { 'data-play-label': '', text: 'استمع' })),
+                    copyButton,
                     shareButton,
                     tafsirButton)),
             tafsirOn ? tafsirPanel : null);
@@ -2900,8 +3509,6 @@ function paintJuz(n, juz, failed) {
 
 async function showSearch(rawQuery) {
     const mine = ++token;
-    stopAudio();
-    state.open = null;
     const query = rawQuery.trim();
     document.title = 'بحث في الآيات — القرآن الكريم';
     renderTabBar('home');
@@ -3314,7 +3921,7 @@ function khatmaProfileSection(chapters) {
 
 
 
-const SYNC_KEYS = [SETTINGS_KEY, PROFILE_KEY, BOOKMARKS_KEY, ACTIVITY_KEY, LAST_KEY, THEME_KEY, RECITER_KEY, TRANS_KEY, PLACE_KEY, KHATMA_KEY, FACE_KEY];
+const SYNC_KEYS = [SETTINGS_KEY, PROFILE_KEY, BOOKMARKS_KEY, ACTIVITY_KEY, LAST_KEY, THEME_KEY, RECITER_KEY, TRANS_KEY, PLACE_KEY, KHATMA_KEY, FACE_KEY, PINS_KEY];
 const RAW_SYNC_KEYS = new Set([THEME_KEY, RECITER_KEY, TRANS_KEY, FACE_KEY]); // stored as plain strings, not JSON
 const KAABA = { lat: 21.422487, lon: 39.826206 };
 const DEFAULT_PLACE = { lat: 30.9692, lon: 31.1681, label: 'المحلة الكبرى (موقع افتراضي)' };
@@ -3374,8 +3981,6 @@ function detectPlace() {
 
 async function showPrayer() {
     const mine = ++token;
-    stopAudio();
-    state.open = null;
     document.title = 'مواقيت الصلاة والقبلة';
     app.replaceChildren(loadingBox('جارٍ تحميل المواقيت…'));
 
@@ -3504,8 +4109,6 @@ window.addEventListener('online', () => { queuePush(); });
 
 function showSettings() {
     ++token;
-    stopAudio();
-    state.open = null;
     document.title = 'الإعدادات — القرآن الكريم';
     paintSettings();
 }
@@ -3688,8 +4291,6 @@ const AVATAR_COLORS = ['#0f3d3e', '#6d5518', '#2f5d8a', '#7a3b2e', '#4a3b78', '#
 
 function showProfile() {
     ++token;
-    stopAudio();
-    state.open = null;
     document.title = 'تسجيل دخول — القرآن الكريم';
     paintProfile();
 }
@@ -3917,8 +4518,6 @@ const GUIDES = [
 
 function showGuides(id) {
     ++token;
-    stopAudio();
-    state.open = null;
     const guide = id ? GUIDES.find((item) => item.id === id) : null;
     document.title = guide ? `${guide.title} — القرآن الكريم` : 'أدلة — القرآن الكريم';
     renderTabBar('home');
@@ -3997,7 +4596,8 @@ function showTerms() {
 
 function route() {
     const hash = location.hash.replace(/^#\/?/, '');
-    if (!hash.startsWith('juz/')) state.juz = null;
+    for (const stale of document.querySelectorAll('.reader-progress')) stale.remove();
+
     if (hash === 'terms') {
         showTerms();
         return;
@@ -4036,6 +4636,14 @@ function route() {
             return;
         }
     }
+    const pageMatch = /^page\/(\d{1,3})$/.exec(hash);
+    if (pageMatch) {
+        const number = Number(pageMatch[1]);
+        if (number >= 1 && number <= TOTAL_PAGES) {
+            showPage(number);
+            return;
+        }
+    }
     const match = /^surah\/(\d{1,3})(?:\/(\d{1,3}))?$/.exec(hash);
     if (match) {
         const id = Number(match[1]);
@@ -4051,6 +4659,7 @@ function route() {
 applyFontSize();
 applyFace();
 renderAppBar();
+document.body.append(h('div', { class: 'mini-player', id: 'mini-player', hidden: true }));
 markActivity();
 if (readGoogle()) loadFirebase();
 const skipLink = document.getElementById('skip-link');
