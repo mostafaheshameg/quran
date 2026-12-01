@@ -237,6 +237,9 @@
 }
 .repeat-count { width: auto; }
 .jump-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+.confetti { position: fixed; inset: 0; pointer-events: none; z-index: 200; overflow: hidden; }
+.confetti span { position: absolute; top: -12px; border-radius: 2px; animation: confetti-fall 2.4s ease-in forwards; }
+@keyframes confetti-fall { to { transform: translateY(105vh) rotate(720deg); opacity: .5; } }
 .jump-row .repeat-input { width: 76px; }
 .jump-label { font-size: 13px; font-weight: 700; color: var(--muted); }
 .time-input { width: 128px; direction: ltr; text-align: center; }
@@ -1932,6 +1935,7 @@ function saveLast(surah, verse) {
     state.last = { surah, verse };
     try { localStorage.setItem(LAST_KEY, JSON.stringify(state.last)); } catch (error) { /* storage may be off */ }
     queuePush();
+    maybeCelebrateWird();
 }
 
 /* ---------- data ---------- */
@@ -2275,6 +2279,48 @@ function paintAudio() {
         button.classList.toggle('is-playing', state.playing === number);
     }
     paintMini();
+}
+
+/* ---------- lock-screen controls (Media Session API) ---------- */
+
+function updateMediaSession() {
+    if (!('mediaSession' in navigator)) return;
+    try {
+        let title = 'القرآن الكريم';
+        const playing = state.playing !== null || Boolean(state.pagePlaying);
+        if (state.playing !== null && state.readerChapterName) {
+            title = `سورة ${state.readerChapterName} · الآية ${arabicNumber(state.playing)}`;
+        } else if (state.pagePlaying && state.page) {
+            const current = state.page.verses.find((verse) => verse.key === state.pagePlaying);
+            if (current) title = `${surahNameOf(state.page.chapters, current.surah)} · الآية ${arabicNumber(current.number)}`;
+        }
+        navigator.mediaSession.metadata = new MediaMetadata({
+            title,
+            artist: reciterName(),
+            album: 'القرآن الكريم',
+            artwork: [{ src: './icon.svg', sizes: 'any', type: 'image/svg+xml' }],
+        });
+        navigator.mediaSession.playbackState = playing ? (state.paused ? 'paused' : 'playing') : 'none';
+    } catch (error) { /* best effort */ }
+}
+if ('mediaSession' in navigator) {
+    try {
+        navigator.mediaSession.setActionHandler('play', () => {
+            if (state.page && state.pagePlaying) playPage(state.pagePlaying);
+            else if (state.playing !== null) play(state.playing);
+        });
+        navigator.mediaSession.setActionHandler('pause', () => {
+            if (state.page && state.pagePlaying) playPage(state.pagePlaying);
+            else if (state.playing !== null) play(state.playing);
+        });
+        navigator.mediaSession.setActionHandler('stop', () => stopAudio());
+        navigator.mediaSession.setActionHandler('nexttrack', () => {
+            if (state.playing !== null && state.readerVerseCount && state.playing < state.readerVerseCount) play(state.playing + 1);
+        });
+        navigator.mediaSession.setActionHandler('previoustrack', () => {
+            if (state.playing !== null && state.playing > 1) play(state.playing - 1);
+        });
+    } catch (error) { /* some handlers unsupported */ }
 }
 
 /* ---------- playback speed ---------- */
@@ -2938,6 +2984,7 @@ function toggleMini(kind) {
 }
 
 function paintMini() {
+    updateMediaSession();
     const bar = document.getElementById('mini-player');
     if (!bar) return;
     let kind = null;
@@ -3213,6 +3260,8 @@ function paintReader(id, surah, failed) {
     }
 
     const chapter = surah.chapter;
+    state.readerChapterName = chapter.name_arabic;
+    state.readerVerseCount = chapter.verses_count;
     document.title = `سورة ${chapter.name_arabic} — القرآن الكريم`;
 
     const status = h('span', { class: 'audio-status', 'data-status': '', role: 'status' });
@@ -3330,6 +3379,32 @@ function paintReader(id, surah, failed) {
         h('span', { class: 'jump-label', text: 'اذهب إلى آية' }),
         verseJumpInput,
         h('button', { type: 'button', class: 'button button-secondary', onclick: verseJumpGo }, 'اذهب')));
+
+    const findInput = h('input', { type: 'text', class: 'repeat-input', style: 'width: 130px', 'aria-label': 'ابحث في نص السورة', placeholder: 'كلمة من الآية' });
+    let findCursor = { query: '', next: 0 };
+    const doFind = () => {
+        const query = normalizeArabic(findInput.value);
+        if (!query) return;
+        const matches = surah.verses.filter((verse) => normalizeArabic(verse.text).includes(query));
+        if (!matches.length) { toast('لا نتائج في هذه السورة'); findCursor = { query: '', next: 0 }; return; }
+        if (query !== findCursor.query) findCursor = { query, next: 0 };
+        const index = findCursor.next % matches.length;
+        findCursor.next += 1;
+        const hit = matches[index];
+        const row = verses.querySelector(`.ayah[data-num="${hit.number}"]`);
+        if (row) {
+            saveLast(id, hit.number);
+            for (const other of verses.querySelectorAll('.ayah')) other.classList.remove('is-marked');
+            row.classList.add('is-marked');
+            row.scrollIntoView({ block: 'center' });
+        }
+        toast(`النتيجة ${arabicNumber(index + 1)} من ${arabicNumber(matches.length)} — الآية ${arabicNumber(hit.number)}`);
+    };
+    findInput.addEventListener('keydown', (event) => { if (event.key === 'Enter') doFind(); });
+    header.append(h('div', { class: 'jump-row' },
+        h('span', { class: 'jump-label', text: 'ابحث في السورة' }),
+        findInput,
+        h('button', { type: 'button', class: 'button button-secondary', onclick: doFind }, 'ابحث')));
 
     view.append(header);
 
@@ -4047,6 +4122,43 @@ function khatmaStatus(plan) {
         doneToday: current >= toPos,
         finished: read >= total,
     };
+}
+
+// One small celebration per day when today's wird completes, once per finished khatma.
+function maybeCelebrateWird() {
+    const plan = readKhatma();
+    if (!plan) return;
+    let status;
+    try { status = khatmaStatus(plan); } catch (error) { return; }
+    if (status.finished) {
+        const flag = 'quran.khatma-celebrated.v1';
+        try {
+            if (localStorage.getItem(flag)) return;
+            localStorage.setItem(flag, '1');
+        } catch (error) { return; }
+        celebrate('تمّت الختمة بحمد الله. تقبّل الله منك قراءتك.');
+        return;
+    }
+    if (!status.doneToday) return;
+    const flag = `quran.wird-done.${todayStamp()}`;
+    try {
+        if (localStorage.getItem(flag)) return;
+        localStorage.setItem(flag, '1');
+    } catch (error) { return; }
+    celebrate('ما شاء الله، أتممت وردك اليوم.');
+}
+function celebrate(message) {
+    toast(message);
+    const wrap = h('div', { class: 'confetti', 'aria-hidden': 'true' });
+    const colors = ['#0f3d3e', '#c9a227', '#2d6a4f', '#e9c46a', '#8ecae6'];
+    for (let i = 0; i < 30; i += 1) {
+        const size = 6 + Math.round(Math.random() * 6);
+        wrap.append(h('span', {
+            style: `left: ${(Math.random() * 100).toFixed(1)}%; width: ${size}px; height: ${Math.round(size * 0.6)}px; background: ${colors[i % colors.length]}; animation-delay: ${(Math.random() * 0.5).toFixed(2)}s`,
+        }));
+    }
+    document.body.append(wrap);
+    setTimeout(() => wrap.remove(), 2800);
 }
 
 function wirdCard(chapters) {
