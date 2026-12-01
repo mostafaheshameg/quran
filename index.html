@@ -1160,13 +1160,9 @@ html[data-face="modern"] .avatar-btn { border-radius: 14px; }
 .selects-row { display: flex; gap: 8px; margin-top: 8px; }
 .selects-row .translation-select { flex: 1 1 0; min-width: 0; }
 
-/* while reading, the sticky header folds down to the title and the play button */
-.reader-head { transition: box-shadow .2s ease; }
-.reader-head.is-compact .selects-row,
-.reader-head.is-compact .audio-row .button-secondary,
-.reader-head.is-compact .jump-row,
-.reader-head.is-compact .audio-status { display: none; }
-.reader-head.is-compact { box-shadow: var(--shadow); }
+/* the sticky reader header never changes height, so scrolling can never make it oscillate */
+.reader-head { transition: none; }
+.reader-controls { margin-top: 4px; }
 
 /* keyboard and screen-reader support */
 :where(a, button, input, select, textarea, [tabindex]):focus-visible {
@@ -3515,19 +3511,22 @@ function paintReader(id, surah, failed) {
             }
         },
     }, 'معاني الكلمات');
-    const audioBar = h('div', { class: 'audio-bar', id: 'audio-bar' },
-        h('div', { class: 'audio-row' }, mainPlay, repeatToggle, hifzToggle, wordsToggle),
-        status,
-        h('div', { class: 'selects-row' }, reciterSelect, translationSelect, speedSelect()),
-        h('div', { class: 'audio-row' }, audioSaveButton(id, surah)),
-        audioError);
+    // The sticky header holds only the title and the listen button, always the same height; every
+    // other control scrolls away with the page, so scrolling never changes the header or fights it.
     const header = h('header', { class: 'reader-head' },
         h('div', { class: 'reader-head-row' },
             h('div', {},
                 h('h1', { class: 'page-title', text: `سورة ${chapter.name_arabic}` }),
                 h('p', { class: 'page-meta', text: `${versesLabel(chapter.verses_count)} · ${placeLabel(chapter.revelation_place)}` })),
             h('div', { class: 'head-actions' }, back())),
-        audioBar,
+        h('div', { class: 'audio-bar', id: 'audio-bar' },
+            h('div', { class: 'audio-row' }, mainPlay),
+            status));
+    const controls = h('div', { class: 'reader-controls' },
+        h('div', { class: 'audio-row' }, repeatToggle, hifzToggle, wordsToggle),
+        h('div', { class: 'selects-row' }, reciterSelect, translationSelect, speedSelect()),
+        h('div', { class: 'audio-row' }, audioSaveButton(id, surah)),
+        audioError,
         repeatPanel);
 
     const verseJumpInput = h('input', { type: 'number', class: 'repeat-input', min: '1', max: String(maxVerse), inputmode: 'numeric', 'aria-label': 'رقم الآية' });
@@ -3542,7 +3541,7 @@ function paintReader(id, surah, failed) {
         row.scrollIntoView({ block: 'center' });
     };
     verseJumpInput.addEventListener('keydown', (event) => { if (event.key === 'Enter') verseJumpGo(); });
-    header.append(h('div', { class: 'jump-row' },
+    controls.append(h('div', { class: 'jump-row' },
         h('span', { class: 'jump-label', text: 'اذهب إلى آية' }),
         verseJumpInput,
         h('button', { type: 'button', class: 'button button-secondary', onclick: verseJumpGo }, 'اذهب')));
@@ -3568,12 +3567,13 @@ function paintReader(id, surah, failed) {
         toast(`النتيجة ${arabicNumber(index + 1)} من ${arabicNumber(matches.length)} — الآية ${arabicNumber(hit.number)}`);
     };
     findInput.addEventListener('keydown', (event) => { if (event.key === 'Enter') doFind(); });
-    header.append(h('div', { class: 'jump-row' },
+    controls.append(h('div', { class: 'jump-row' },
         h('span', { class: 'jump-label', text: 'ابحث في السورة' }),
         findInput,
         h('button', { type: 'button', class: 'button button-secondary', onclick: doFind }, 'ابحث')));
 
     view.append(header);
+    view.append(controls);
 
     if (chapter.bismillah_pre) {
         const basmala = h('p', { class: 'basmala', id: 'basmala' });
@@ -3681,9 +3681,6 @@ function paintReader(id, surah, failed) {
     if (readerScrollHandler) window.removeEventListener('scroll', readerScrollHandler);
     let lastAutoSave = 0;
     readerScrollHandler = () => {
-        const head = document.querySelector('.reader-head');
-        if (!head) return;
-        head.classList.toggle('is-compact', window.scrollY > 140);
         const fill = progress.firstElementChild;
         if (fill && fill.isConnected) {
             const max = document.documentElement.scrollHeight - window.innerHeight;
@@ -5231,7 +5228,20 @@ route();
 
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-        navigator.serviceWorker.register('sw.js').catch(() => { /* offline support is a bonus, never a blocker */ });
+        const hadController = Boolean(navigator.serviceWorker.controller);
+        navigator.serviceWorker.register('sw.js')
+            .then((registration) => registration.update())
+            .catch(() => { /* offline support is a bonus, never a blocker */ });
+        // A new service worker taking over means a new app version: reload once to run it.
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+            if (!hadController) return;
+            try {
+                if (sessionStorage.getItem('quran.sw-reload')) return;
+                sessionStorage.setItem('quran.sw-reload', '1');
+            } catch (error) { /* storage may be blocked */ }
+            location.reload();
+        });
+        setTimeout(() => { try { sessionStorage.removeItem('quran.sw-reload'); } catch (error) { /* ignore */ } }, 30000);
     });
 }
 
