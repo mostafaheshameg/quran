@@ -531,6 +531,10 @@ a { color: inherit; }
 
 
 .search-verses { margin-top: 10px; }
+.search-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+.search-chips-label { font-size: 12px; color: var(--muted); font-weight: 700; }
+.search-chip { padding: 6px 14px; border-radius: 999px; background: var(--bg-2); border: 1px solid var(--line); font-size: 12.5px; color: var(--ink); text-decoration: none; }
+.search-chip:active { border-color: var(--brand); color: var(--brand); }
 .results { display: grid; gap: 8px; margin-top: 12px; }
 .result {
     display: block;
@@ -1379,6 +1383,7 @@ const STR = {
         notify_ayah: 'آية اليوم', notify_wird: 'تذكير الورد اليومي', notify_prayer: 'مواقيت الصلاة', notify_kahf: 'تذكير سورة الكهف',
         st_settings: 'الإعدادات',        st_settings_note: 'تُحفظ كلها على جهازك',        st_reading: 'القراءة',        st_font: 'حجم خط الآيات',        st_tafsir_sec: 'التفسير',        st_tafsir_btn: 'زر التفسير في السورة',
         search_results: 'نتائج البحث',
+        recent_searches: 'بحثت سابقًا عن',
         info_surah: 'عن السورة', info_meaning: 'المعنى', info_rev_order: 'ترتيب النزول', info_rev_place: 'مكان النزول', info_verses: 'عدد الآيات', info_pages: 'الصفحات', info_close: 'إغلاق',
         cont_from_page: 'تابع من صفحة', cont_from_juz: 'تابع من الجزء',
         toast_next_surah: 'يكمل تلقائيًا إلى السورة التالية',
@@ -1499,6 +1504,7 @@ const STR = {
         notify_ayah: 'Verse of the day', notify_wird: 'Daily wird reminder', notify_prayer: 'Prayer times', notify_kahf: 'Surah Al-Kahf reminder',
         st_settings: 'Settings',        st_settings_note: 'All saved on your device',        st_reading: 'Reading',        st_font: 'Verse font size',        st_tafsir_sec: 'Tafsir',        st_tafsir_btn: 'Tafsir button in the surah',
         search_results: 'Search results',
+        recent_searches: 'Recent searches',
         info_surah: 'About this surah', info_meaning: 'Meaning', info_rev_order: 'Revelation order', info_rev_place: 'Revelation place', info_verses: 'Verses', info_pages: 'Pages', info_close: 'Close',
         cont_from_page: 'Continue from page', cont_from_juz: 'Continue from juz',
         toast_next_surah: 'Continuing to the next surah',
@@ -2562,6 +2568,19 @@ function readRecent() {
         if (parsed && (parsed.type === 'surah' || parsed.type === 'page' || parsed.type === 'juz') && Number.isInteger(parsed.id)) return parsed;
     } catch (error) { /* storage may be off */ }
     return null;
+}
+
+const RECENT_SEARCHES_KEY = 'quran.recent-searches.v1';
+function readRecentSearches() {
+    try {
+        const parsed = JSON.parse(localStorage.getItem(RECENT_SEARCHES_KEY) || '[]');
+        if (Array.isArray(parsed)) return parsed.filter((item) => typeof item === 'string' && item.trim()).slice(0, 6);
+    } catch (error) { /* storage may be off */ }
+    return [];
+}
+function saveRecentSearch(query) {
+    const items = [query, ...readRecentSearches().filter((item) => item !== query)].slice(0, 6);
+    try { localStorage.setItem(RECENT_SEARCHES_KEY, JSON.stringify(items)); } catch (error) { /* storage may be off */ }
 }
 
 function saveLast(surah, verse) {
@@ -4033,9 +4052,13 @@ function paintHome(chapters) {
             location.hash = `#/search/${encodeURIComponent(value)}`;
         },
     });
+    const recentSearches = readRecentSearches();
     view.append(h('div', { class: 'search-box' },
         h('div', { class: 'search-wrap' }, icon(ICONS.search), search),
-        h('div', { class: 'search-wrap' }, icon(ICONS.search), verseSearch)));
+        h('div', { class: 'search-wrap' }, icon(ICONS.search), verseSearch),
+        recentSearches.length ? h('div', { class: 'search-chips' },
+            h('span', { class: 'search-chips-label', text: t('recent_searches') }),
+            recentSearches.map((item) => h('a', { class: 'search-chip', href: `#/search/${encodeURIComponent(item)}`, text: item }))) : null));
     view.append(h('a', { class: 'home-guides', href: '#/guides' }, t('guides_link'), h('span', { text: t('read_link') })));
 
     if (state.chaptersFailed) {
@@ -4821,6 +4844,7 @@ function paintJuz(n, juz, failed) {
 async function showSearch(rawQuery) {
     const mine = ++token;
     const query = rawQuery.trim();
+    if (query.length >= 2) saveRecentSearch(query);
     document.title = `${t('search_title')} — ${t('app_title')}`;
     renderTabBar('home');
     app.replaceChildren(loadingBox(t('load_search')));
