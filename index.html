@@ -1190,6 +1190,9 @@ html[data-face="modern"] .avatar-btn { border-radius: 14px; }
 .pace-track { position: relative; display: block; height: 6px; border-radius: 3px; background: var(--line); margin: 8px 2px 2px; }
 .pace-mid { position: absolute; inset-inline-start: 50%; top: -3px; width: 2px; height: 12px; background: #b07d10; }
 .pace-you { position: absolute; top: -3px; width: 12px; height: 12px; margin-inline-start: -6px; border-radius: 50%; background: var(--accent, #1e7b4f); }
+.daily-card { background: color-mix(in srgb, var(--brand) 8%, var(--bg)); border-color: color-mix(in srgb, var(--brand) 30%, var(--line)); }
+.daily-streak { color: #b07d10; font-weight: 700; }
+.daily-row { display: flex; gap: 8px; flex-wrap: wrap; }
 .map-link { font-size: 12px; font-weight: 800; color: #b07d10; text-decoration: underline; }
 .act-scroll { overflow-x: auto; padding: 4px 2px 8px; }
 .act-grid { display: flex; gap: 3px; width: max-content; margin: 0 auto; direction: ltr; }
@@ -1561,6 +1564,8 @@ const STR = {
         echo_btn: 'صدى المسجد', echo_stop: 'أوقف الصدى', echo_you: 'صوتك…', echo_reciter: 'القارئ…',
         pace_title: 'ميزان الوقع', pace_close: 'وقعك قريب من وقع القارئ', pace_you: 'وقعك', pace_reciter: 'وقع القارئ',
         pace_faster: 'أسرع من القارئ بنحو {n}٪ — الترتيل يحب التمهل', pace_slower: 'أبطأ من القارئ بنحو {n}٪ — تمهّل جميل، حافظ على اتساقه',
+        daily_title: 'مقطع اليوم', daily_listen: 'استمع أولًا', daily_recite: 'ردد من حفظك',
+        daily_done: 'تم مقطع اليوم', daily_share: 'شارك سلسلتك', daily_share_text: 'سلسلتي في مقطع اليوم:',
         echo_hint: 'اسمع صوتك ثم صوت القارئ للآية نفسها، كأنك تردد في مسجد خالٍ.',
         shade_hint: 'آيات لم تراجعها منذ ثلاثة أيام تُلقي ظلها على الشجرة، حتى ترويها بقراءتها من حفظك.',
         tasmee_link: 'مجلس التسميع', tasmee_title: 'مجلس التسميع العائلي',
@@ -1753,6 +1758,8 @@ const STR = {
         echo_btn: 'Mosque echo', echo_stop: 'Stop the echo', echo_you: 'Your voice…', echo_reciter: 'The reciter…',
         pace_title: 'Pace balance', pace_close: "Your pace is close to the reciter's", pace_you: 'Your pace', pace_reciter: "The reciter's pace",
         pace_faster: 'about {n}% faster than the reciter — tarteel loves calm', pace_slower: 'about {n}% slower than the reciter — a beautiful calm, keep it steady',
+        daily_title: 'Clip of the day', daily_listen: 'Listen first', daily_recite: 'Recite from memory',
+        daily_done: "Today's clip is done", daily_share: 'Share your streak', daily_share_text: 'My daily Quran clip streak:',
         echo_hint: 'Hear your own voice, then the reciter on the same verse, like an empty mosque echoing back.',
         shade_hint: 'Verses unreviewed for three days cast their shade on the tree until you water them by reciting from memory.',
         tasmee_link: 'Recitation majlis', tasmee_title: 'Family recitation majlis',
@@ -2957,6 +2964,99 @@ function shadeLine(count) {
     if (count === 2) return 'آيتان تشتاقان لمراجعة دقيقة';
     if (count <= 10) return `${arabicNumber(count)} آيات تشتاق لمراجعة دقيقة`;
     return `${arabicNumber(count)} آية تشتاق لمراجعة دقيقة`;
+}
+// مقطع اليوم: one short verse for everyone today, picked deterministically from the UTC
+// date (a surah:verse reference only — the text itself always comes from the API). Recite
+// it once at 60%+ and your streak grows; miss a day and it restarts. The streak is the
+// only thing stored; no mastery grades are touched.
+const DAILY_KEY = 'quran.daily.v1';
+const DAILY_POOL_SURAHS = [1, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114];
+function dailyClipPick() {
+    const pool = [];
+    for (const s of DAILY_POOL_SURAHS) {
+        const count = VERSE_COUNTS[s - 1] || 0;
+        for (let v = 1; v <= count; v += 1) pool.push({ surah: s, number: v });
+    }
+    const day = Math.floor(Date.now() / 86400000);
+    return { ...pool[(day * 2654435761) % pool.length], day };
+}
+function dailyStreakRead() {
+    try {
+        const parsed = JSON.parse(localStorage.getItem(DAILY_KEY) || 'null');
+        if (parsed && Number.isInteger(parsed.day) && Number.isInteger(parsed.streak)) return { best: 0, ...parsed };
+    } catch (error) { /* storage may be off */ }
+    return { day: -1, streak: 0, best: 0 };
+}
+function dailyStreakSave(day) {
+    const prev = dailyStreakRead();
+    const streak = prev.day === day ? prev.streak : prev.day === day - 1 ? prev.streak + 1 : 1;
+    const next = { day, streak, best: Math.max(streak, prev.best || 0) };
+    try { localStorage.setItem(DAILY_KEY, JSON.stringify(next)); } catch (error) { /* storage may be off */ }
+    return next;
+}
+function dailyStreakLine(n) {
+    if (state.uiLang === 'en') return `${n}-day streak`;
+    if (n === 1) return 'يوم واحد على التوالي';
+    if (n === 2) return 'يومان على التوالي';
+    if (n <= 10) return `${arabicNumber(n)} أيام على التوالي`;
+    return `${arabicNumber(n)} يومًا على التوالي`;
+}
+async function paintDailyCard(card, pick) {
+    const paintDone = (st) => {
+        card.replaceChildren(h('div', { class: 'review-card-text' },
+            h('strong', { text: t('daily_title') }),
+            h('p', { class: 'daily-streak', text: `${t('daily_done')} · ${dailyStreakLine(st.streak)}` })),
+            h('button', { type: 'button', class: 'button button-secondary', onclick: async (event) => {
+                event.stopPropagation();
+                const text = `${t('daily_share_text')} ${dailyStreakLine(st.streak)}`;
+                if (navigator.share) { try { await navigator.share({ text }); } catch (error) { /* dismissed */ } }
+                else { try { await navigator.clipboard.writeText(text); } catch (error) { /* no clipboard */ } }
+            } }, t('daily_share')));
+    };
+    const st0 = dailyStreakRead();
+    if (st0.day === pick.day) { paintDone(st0); return; }
+    card.replaceChildren(h('div', { class: 'review-card-text' },
+        h('strong', { text: t('daily_title') }),
+        h('p', { text: t('loading') })));
+    let verse = null, chapters = null;
+    try {
+        const surah = await loadSurah(pick.surah);
+        chapters = await loadChapters();
+        verse = surah.verses.find((item) => item.number === pick.number) || null;
+    } catch (error) { verse = null; }
+    if (!verse) { card.remove(); return; } // offline and not cached: no card, nothing invented
+    const st = dailyStreakRead();
+    const out = h('span', { class: 'recite-out' });
+    const listenBtn = h('button', { type: 'button', class: 'mode-chip' }, t('daily_listen'));
+    let dailyAudio = null;
+    listenBtn.onclick = (event) => {
+        event.stopPropagation();
+        if (dailyAudio) { dailyAudio.pause(); dailyAudio = null; listenBtn.textContent = t('daily_listen'); return; }
+        if (!verse.audio) return;
+        dailyAudio = new Audio(verse.audio);
+        listenBtn.textContent = t('mirror_stop');
+        dailyAudio.onended = () => { dailyAudio = null; listenBtn.textContent = t('daily_listen'); };
+        dailyAudio.play().catch(() => { dailyAudio = null; listenBtn.textContent = t('daily_listen'); });
+    };
+    const reciteBtn = h('button', { type: 'button', class: 'mode-chip' }, t('daily_recite'));
+    reciteBtn.onclick = (event) => {
+        event.stopPropagation();
+        tasmeeListen(verse.text, reciteBtn, out, (p) => {
+            if (p >= 60) {
+                const next = dailyStreakSave(pick.day);
+                markActivity();
+                paintDone(next);
+            } else {
+                out.textContent = `${t('recite_result_almost')} · ${arabicNumber(p)}% — ${t('ladder_retry')}`;
+            }
+        });
+    };
+    card.replaceChildren(h('div', { class: 'review-card-text' },
+        h('strong', { text: t('daily_title') }),
+        h('p', { text: `${surahNameOf(chapters, pick.surah)} · ${t('bm_verse')} ${arabicNumber(pick.number)}` }),
+        st.streak ? h('p', { class: 'daily-streak', text: dailyStreakLine(st.streak) }) : null,
+        h('p', { class: 'daily-row' }, listenBtn, reciteBtn),
+        out));
 }
 // Daily hifz goal: the next memorization target, from the mastery map. The surah you
 // last graded in; its first verse that is not effectively solid. No history: Al-Ikhlas.
@@ -5609,6 +5709,10 @@ function paintHome(chapters) {
                 h('p', { text: `${t('sim_home_count')}: ${arabicNumber(simCount)}` })),
             h('a', { class: 'button button-secondary', href: '#/similars' }, t('sim_home_open'))));
     }
+    const dailyPick = dailyClipPick();
+    const dailyCard = h('div', { class: 'review-card daily-card' });
+    view.append(dailyCard);
+    paintDailyCard(dailyCard, dailyPick);
     const whispers = whisperList();
     if (whispers.length) {
         const first = whispers[0];
