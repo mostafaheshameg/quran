@@ -1147,6 +1147,10 @@ html[data-face="modern"] .avatar-btn { border-radius: 14px; }
 .ayah[data-grade="1"] .ayah-num { box-shadow: 0 0 0 2px #b3261e88; }
 .chain-btn { color: #7a4fa3; border-color: #7a4fa355; }
 .recite-btn { color: var(--accent); border-color: var(--accent); }
+.review-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin: 10px 0; }
+.review-title { font-size: 20px; font-weight: 800; margin: 0; }
+.review-left { font-size: 13px; font-weight: 700; color: var(--accent); white-space: nowrap; }
+.review-empty { padding: 30px 16px; text-align: center; color: var(--muted); font-weight: 700; }
 .review-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-radius: var(--radius); background: color-mix(in srgb, #b07d10 10%, var(--bg)); border: 1px solid color-mix(in srgb, #b07d10 35%, var(--line)); margin: 0 0 12px; }
 .review-card-text strong { font-size: 14px; }
 .review-card-text p { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); font-weight: 700; }
@@ -1415,7 +1419,8 @@ const STR = {
         grade_q: 'أتقنتَ الآية؟', grade_solid: 'أتقنتها', grade_almost: 'تقريبًا', grade_again: 'أعدها',
         chain_test: 'اختبر الربط', chain_after: 'بعد:',
         sim_note: 'انتبه: آية أخرى تشبهها كثيرًا، ركّز على الفرق:', sim_searching: 'نبحث عن الآيات المتشابهة…',
-        review_title: 'راجع قبل أن تنسى', review_fading: 'آيات تخفت في الذاكرة', review_open: 'راجعها الآن',
+        review_session: 'جلسة المراجعة الذكية', review_left: 'تبقّى', review_done: 'أحسنت! أنهيت جلسة المراجعة', review_empty: 'لا آيات تحتاج مراجعة الآن',
+        review_title: 'راجع قبل أن تنسى', review_fading: 'آيات تحتاج مراجعة', review_open: 'ابدأ الجلسة',
         recite_test: 'اختبر تلاوتك', recite_listening: 'أستمع… تلوَ الآية', recite_no_support: 'التعرّف على الصوت غير متوفر في هذا المتصفح، قيّم نفسك بالأزرار', recite_offline: 'التعرّف على الصوت يحتاج اتصالًا بالإنترنت، قيّم نفسك بالأزرار', recite_error: 'تعذّر الاستماع بوضوح، حاول مرة أخرى', recite_result_right: 'تلاوة صحيحة', recite_result_almost: 'قريبة، راجع الكلمات الناقصة', recite_result_wrong: 'تحتاج مراجعة', recite_missed: 'كلمات لم تُسمع:',
         cloze_btn: 'اخفِ كلمة', cloze_reveal: 'اضغط لإظهار الكلمة',
         recent_searches: 'بحثت سابقًا عن',
@@ -1542,7 +1547,8 @@ const STR = {
         grade_q: 'Mastered this verse?', grade_solid: 'Solid', grade_almost: 'Almost', grade_again: 'Review',
         chain_test: 'Test the link', chain_after: 'After:',
         sim_note: 'Watch out: another verse looks very similar, focus on the difference:', sim_searching: 'Looking for similar verses…',
-        review_title: 'Review before you forget', review_fading: 'Verses fading from memory', review_open: 'Review now',
+        review_session: 'Smart review session', review_left: 'Left', review_done: 'Well done! Review session complete', review_empty: 'Nothing needs review right now',
+        review_title: 'Review before you forget', review_fading: 'Verses needing review', review_open: 'Start the session',
         recite_test: 'Test my recitation', recite_listening: 'Listening… recite the verse', recite_no_support: 'Speech recognition is not available in this browser, grade yourself below', recite_offline: 'Speech recognition needs an internet connection, grade yourself below', recite_error: 'Could not hear you clearly, try again', recite_result_right: 'Correct recitation', recite_result_almost: 'Close, review the missed words', recite_result_wrong: 'Needs review', recite_missed: 'Words not heard:',
         cloze_btn: 'Hide a word', cloze_reveal: 'Tap to show the word',
         recent_searches: 'Recent searches',
@@ -2631,17 +2637,22 @@ function effectiveGrade(raw) {
     const steps = Math.floor((Date.now() - (entry.t || 0)) / MASTERY_DECAY_MS);
     return Math.max(1, entry.g - steps);
 }
-function reviewFading() {
+// Smart review session: every verse at effective grade "review", or faded from a higher
+// grade, gathered from all surahs into one queue, most urgent first.
+function reviewQueue() {
     const map = readMastery();
-    let count = 0, firstSurah = null;
+    const queue = [];
     for (const key of Object.keys(map)) {
         const entry = masteryEntry(map[key]);
-        if (entry.g && effectiveGrade(map[key]) < entry.g) {
-            count += 1;
-            if (!firstSurah) firstSurah = Number(key.split(':')[0]);
+        if (!entry.g) continue;
+        const eff = effectiveGrade(map[key]);
+        if (eff === 1 || eff < entry.g) {
+            const [s, v] = key.split(':').map(Number);
+            queue.push({ surah: s, number: v, eff, t: entry.t || 0 });
         }
     }
-    return { count, firstSurah };
+    queue.sort((a, b) => a.eff - b.eff || a.t - b.t);
+    return queue;
 }
 function setMastery(surah, verse, grade) {
     const map = readMastery();
@@ -4320,13 +4331,13 @@ function paintHome(chapters) {
     }
     view.append(hero);
     view.append(wirdCard(chapters));
-    const fading = reviewFading();
-    if (fading.count) {
+    const reviewCount = reviewQueue().length;
+    if (reviewCount) {
         view.append(h('div', { class: 'review-card' },
             h('div', { class: 'review-card-text' },
                 h('strong', { text: t('review_title') }),
-                h('p', { text: `${t('review_fading')}: ${arabicNumber(fading.count)}` })),
-            h('a', { class: 'button button-secondary', href: `#/surah/${fading.firstSurah}` }, t('review_open'))));
+                h('p', { text: `${t('review_fading')}: ${arabicNumber(reviewCount)}` })),
+            h('a', { class: 'button button-secondary', href: '#/review' }, t('review_open'))));
     }
     view.append(homePrayerCard());
     loadDailyVerse().then((daily) => {
@@ -4479,6 +4490,74 @@ function paintHome(chapters) {
 
     app.replaceChildren(view);
     if (state.query) { search.focus(); search.setSelectionRange(search.value.length, search.value.length); }
+}
+
+/* ---------- smart review session ---------- */
+
+async function showReview() {
+    const mine = ++token;
+    stopAudio();
+    document.title = t('review_session');
+    app.replaceChildren(loadingBox(t('loading')));
+    const queue = reviewQueue();
+    const view = h('div', { class: 'view reader' });
+    renderTabBar('home');
+    const back = () => h('a', { class: 'nav-link', href: '#/' }, t('all_surahs'));
+    if (!queue.length) {
+        view.append(
+            h('nav', { class: 'nav' }, back()),
+            h('p', { class: 'review-empty', text: t('review_empty') }));
+        app.replaceChildren(view);
+        return;
+    }
+    const chapters = await loadChapters();
+    if (mine !== token) return;
+    const graded = new Set();
+    const leftEl = h('span', { class: 'review-left' });
+    const paintLeft = () => {
+        const left = queue.length - graded.size;
+        leftEl.textContent = left ? `${t('review_left')}: ${arabicNumber(left)}` : t('review_done');
+    };
+    paintLeft();
+    const verses = h('div', { class: 'verses hifz' });
+    let lastSurah = null;
+    for (const item of queue) {
+        let surah = null;
+        try { surah = await loadSurah(item.surah); } catch (error) { continue; }
+        if (mine !== token) return;
+        const verse = (surah.verses || []).find((v) => v.number === item.number);
+        if (!verse) continue;
+        if (item.surah !== lastSurah) {
+            lastSurah = item.surah;
+            verses.append(h('a', { class: 'juz-surah', href: `#/surah/${item.surah}` },
+                h('span', { class: 'juz-surah-name', text: `${t('surah_word')} ${surahNameOf(chapters, item.surah)}` }),
+                h('span', { class: 'juz-surah-meta', text: t('read_full_surah') })));
+        }
+        const row = h('div', { class: 'ayah', 'data-key': `${item.surah}:${item.number}`,
+            onclick: (event) => {
+                if (event.target.closest('button') || event.target.closest('a')) return;
+                row.classList.toggle('revealed');
+            },
+        },
+            h('div', { class: 'ayah-top' },
+                h('p', { class: 'ayah-text' }, verse.text,
+                    h('span', { class: 'ayah-num' }, arabicNumber(verse.number)))));
+        row.append(buildGradeRow(item.surah, verse, row, () => {
+            const key = `${item.surah}:${item.number}`;
+            if (!graded.has(key)) { graded.add(key); paintLeft(); }
+        }));
+        const eff = effectiveGrade(readMastery()[`${item.surah}:${item.number}`]);
+        if (eff) row.dataset.grade = String(eff);
+        verses.append(row);
+    }
+    view.append(
+        h('nav', { class: 'nav' }, back()),
+        h('div', { class: 'review-head' },
+            h('h1', { class: 'review-title', text: t('review_session') }),
+            leftEl),
+        h('p', { class: 'hifz-hint' }, icon(ICONS.eye), h('span', { text: t('hifz_hint') })),
+        verses);
+    app.replaceChildren(view);
 }
 
 /* ---------- reader ---------- */
@@ -6457,6 +6536,10 @@ function route() {
     }
     if (hash === 'profile') {
         showProfile();
+        return;
+    }
+    if (hash === 'review') {
+        showReview();
         return;
     }
     const searchMatch = /^search\/(.+)$/.exec(hash);
