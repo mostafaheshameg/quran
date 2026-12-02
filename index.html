@@ -1190,6 +1190,8 @@ html[data-face="modern"] .avatar-btn { border-radius: 14px; }
 .mode-q { font-weight: 700; }
 .mode-chip { padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); color: inherit; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
 .mode-done { font-size: 12px; font-weight: 700; color: #b07d10; }
+.listen-card { background: color-mix(in srgb, var(--brand-2) 7%, var(--bg)); border-color: color-mix(in srgb, var(--brand-2) 28%, var(--line)); }
+.listen-card .meter-bar { margin: 8px 0 4px; }
 .recite-out { display: block; width: 100%; font-size: 12px; font-weight: 700; color: var(--muted); order: 9; }
 .sim-note { display: none; width: 100%; order: 10; font-size: 12.5px; }
 .sim-note:not(:empty) { display: block; margin-top: 6px; padding: 8px 10px; border-radius: var(--radius); background: color-mix(in srgb, #b07d10 8%, var(--bg)); border: 1px solid color-mix(in srgb, #b07d10 30%, var(--line)); }
@@ -1497,6 +1499,7 @@ const STR = {
         harvest_btn: 'شارك حصيلة أسبوعك',
         badge_done: 'أتقنتَها كاملة',
         notify_night: 'همسة ما قبل النوم', notify_night_note: 'قبل النوم: آية واحدة — الأضعف في حفظك — لتثبيتها في الذاكرة',
+        listen_title: 'رفيق الاستماع', listen_heard: 'استمعتَ إلى', listen_empty: 'استمع لأي آية حتى نهايتها لتبدأ ختمة استماعك',
         mode_q: 'كيف تلوْتَها؟', mode_recall: 'من ذاكرتي', mode_follow: 'باتباع النص', mode_recall_done: 'سُجّلت: تسميع من الذاكرة', mode_follow_done: 'سُجّلت تتبعًا — تُحسب إتقانًا كاملًا حين تتلوها من ذاكرتك',
         night_title: 'همسة ما قبل النوم', night_hint: 'الأضعف في حفظك الآن. راجعها ٣٠ ثانية قبل النوم.', night_open: 'افتحها',
         map_title: 'خريطة المصحف', map_open: 'الخريطة', map_hint: 'كل مربع سورة؛ يمتلئ كلما أتقنتَ آياتها، والإطار الذهبي سورة مكتملة.', map_counts: 'مكتملة: {done} · بدأتَها: {started}',
@@ -1642,6 +1645,7 @@ const STR = {
         harvest_btn: 'Share your weekly harvest',
         badge_done: 'Fully memorized',
         notify_night: 'Bedtime whisper', notify_night_note: 'Before sleep: one verse, the weakest in your memorization, to lock it in overnight',
+        listen_title: 'Listening companion', listen_heard: 'Listened to', listen_empty: 'Play any verse to its end to start your listening khatma',
         mode_q: 'How did you recite it?', mode_recall: 'From memory', mode_follow: 'Reading along', mode_recall_done: 'Saved: recalled from memory', mode_follow_done: 'Saved as reading along — it counts as fully mastered once you recite it from memory',
         night_title: 'Bedtime whisper', night_hint: 'The weakest verse in your memorization right now. Review it for 30 seconds before sleep.', night_open: 'Open',
         map_title: 'Mushaf map', map_open: 'Map', map_hint: 'Each square is a surah; it fills as you master its verses, and a gold frame means complete.', map_counts: 'Complete: {done} · Started: {started}',
@@ -3381,12 +3385,38 @@ function loadBasmala() {
 
 /* ---------- audio ---------- */
 
+// Silent listening-khatma companion: every verse that plays to its end counts once.
+const LISTEN_KEY = 'quran.listen.v1';
+function readListened() {
+    try {
+        const list = JSON.parse(localStorage.getItem(LISTEN_KEY) || '[]');
+        return new Set(Array.isArray(list) ? list : []);
+    } catch (error) { return new Set(); }
+}
+function currentPlayingKey() {
+    if (state.pagePlaying) return state.pagePlaying;
+    if (state.juzPlaying) return state.juzPlaying;
+    if (state.open !== null && state.playing !== null) return `${state.open}:${state.playing}`;
+    return null;
+}
+function markListened(key) {
+    if (!key) return;
+    const set = readListened();
+    if (set.has(key)) return;
+    set.add(key);
+    try { localStorage.setItem(LISTEN_KEY, JSON.stringify([...set])); } catch (error) { /* storage may be off */ }
+}
+function listenStats() {
+    return { heard: readListened().size, total: TOTAL_VERSES };
+}
+
 const player = new Audio();
 player.preload = 'auto';
 player.setAttribute('playsinline', '');
 player.playbackRate = state.speed;
 
 player.addEventListener('ended', () => {
+    markListened(currentPlayingKey());
     state.paused = false;
     if (state.page && state.pagePlaying) {
         const pageIndex = state.page.verses.findIndex((verse) => verse.key === state.pagePlaying);
@@ -4835,6 +4865,15 @@ function paintHome(chapters) {
             h('strong', { text: t('tree_title') }),
             treeMini,
             h('p', { text: treeStatsLine(treeStats) }))));
+    const heard = listenStats();
+    view.append(h('div', { class: 'review-card listen-card' },
+        h('div', { class: 'review-card-text' },
+            h('strong', { text: t('listen_title') }),
+            h('div', { class: 'meter-bar' },
+                h('div', { class: 'meter-fill', style: `width:${Math.min(100, Math.max(heard.heard ? 1 : 0, (heard.heard / heard.total) * 100))}%` })),
+            h('p', { text: heard.heard
+                ? `${t('listen_heard')}: ${arabicNumber(heard.heard)} ${t('meter_of')} ${arabicNumber(heard.total)}`
+                : t('listen_empty') }))));
     loadDailyVerse().then((daily) => {
         if (!daily) throw new Error('daily');
         heroAyah.textContent = daily.text;
