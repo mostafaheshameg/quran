@@ -1202,6 +1202,13 @@ html[data-face="modern"] .avatar-btn { border-radius: 14px; }
 .mode-box { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12px; }
 .mode-q { font-weight: 700; }
 .mode-chip { padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); color: inherit; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.mode-chip.is-active { color: var(--accent); border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 30%, transparent); }
+.tasmee-board { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+.tasmee-chip { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); font-size: 13px; font-weight: 800; color: var(--muted); }
+.tasmee-chip.is-active { color: var(--accent); border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 30%, transparent); }
+.tasmee-verse { flex-direction: column; align-items: stretch; }
+.tasmee-hidden { filter: blur(8px); user-select: none; pointer-events: none; }
+.tasmee-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
 .mode-done { font-size: 12px; font-weight: 700; color: #b07d10; }
 .listen-card { background: color-mix(in srgb, var(--brand-2) 7%, var(--bg)); border-color: color-mix(in srgb, var(--brand-2) 28%, var(--line)); }
 .listen-card .meter-bar { margin: 8px 0 4px; }
@@ -1533,6 +1540,13 @@ const STR = {
         act_read: 'قراءة', act_listen: 'استماع', act_hifz: 'حفظ', act_none: 'لا نشاط مسجّل', act_pick: 'اضغط يومًا لعرض تفاصيله',
         weekcard_title: 'بطاقة الأسبوع', weekcard_practiced: 'آيات تدرّبت عليها', weekcard_solid: 'أتقنتَ منها', weekcard_listened: 'آيات سمعتها', weekcard_share: 'شارك بطاقتك',
         whisper_title: 'همسة تثبيت', whisper_open: 'اقرأها بصوتك', whisper_done: 'ثبتَت من جديد',
+        tasmee_link: 'مجلس التسميع', tasmee_title: 'مجلس التسميع العائلي',
+        tasmee_intro: 'مرّروا الهاتف بينكم: كل لاعب يقرأ الآية من حفظه، وسلسلته تطول ما دام مصيبًا. أطول سلسلة تكسب المجلس.',
+        tasmee_players: 'عدد اللاعبين', tasmee_start: 'ابدأ المجلس', tasmee_player: 'لاعب',
+        tasmee_listen: 'اقرأ من حفظك', tasmee_peek: 'أظهر الآية', tasmee_next: 'الآية التالية',
+        tasmee_end: 'اختم المجلس', tasmee_winner: 'فاز {name} بأطول سلسلة: {n}',
+        tasmee_tie: 'تعادل كريم — المجلس للجميع', tasmee_record: 'رقم المجالس: {name} · {n}',
+        tasmee_pass: 'انتقل الدور', tasmee_wait: 'لحظات وتحضر الآية…', tasmee_again: 'مجلس جديد',
         travel_title: 'رفيق السفر', travel_btn: 'جهّز حفظك بلا إنترنت', travel_ready_btn: 'الحزمة جاهزة', travel_packing: 'يُجهَّز', travel_ready: 'جاهزة بلا إنترنت', travel_count: 'في الحزمة', travel_partial: 'اكتمل جزء منها',
         bridge_done: 'أتممتَ', bridge_next: 'الآن', bridge_skip: 'تابع الآن',
         listen_title: 'رفيق الاستماع', listen_heard: 'استمعتَ إلى', listen_empty: 'استمع لأي آية حتى نهايتها لتبدأ ختمة استماعك',
@@ -1698,6 +1712,13 @@ const STR = {
         act_read: 'reading', act_listen: 'listening', act_hifz: 'memorization', act_none: 'no recorded activity', act_pick: 'Tap a day for its details',
         weekcard_title: 'Your week', weekcard_practiced: 'Verses practiced', weekcard_solid: 'mastered', weekcard_listened: 'Verses heard', weekcard_share: 'Share your card',
         whisper_title: 'A quiet whisper', whisper_open: 'Recite it aloud', whisper_done: 'settled anew',
+        tasmee_link: 'Recitation majlis', tasmee_title: 'Family recitation majlis',
+        tasmee_intro: 'Pass the phone around: each player recites the verse from memory, and their streak grows while they recite right. The longest streak takes the majlis.',
+        tasmee_players: 'Players', tasmee_start: 'Start the majlis', tasmee_player: 'Player',
+        tasmee_listen: 'Recite from memory', tasmee_peek: 'Show the verse', tasmee_next: 'Next verse',
+        tasmee_end: 'End the majlis', tasmee_winner: '{name} wins the longest streak: {n}',
+        tasmee_tie: 'A gracious tie — the majlis is shared', tasmee_record: 'Majlis record: {name} · {n}',
+        tasmee_pass: 'the turn passes', tasmee_wait: 'Picking a verse…', tasmee_again: 'New majlis',
         travel_title: 'Travel companion', travel_btn: 'Pack my hifz offline', travel_ready_btn: 'Pack ready', travel_packing: 'Packing', travel_ready: 'Ready offline', travel_count: 'In the pack', travel_partial: 'Partially packed',
         bridge_done: 'You finished', bridge_next: 'Next', bridge_skip: 'Continue now',
         listen_title: 'Listening companion', listen_heard: 'Listened to', listen_empty: 'Play any verse to its end to start your listening khatma',
@@ -5262,6 +5283,7 @@ function paintHome(chapters) {
             h('strong', { text: t('meter_title') }),
             h('a', { class: 'map-link', href: '#/map' }, t('map_open')),
             h('a', { class: 'map-link', href: '#/activity' }, t('act_open')),
+            h('a', { class: 'map-link', href: '#/tasmee' }, t('tasmee_link')),
             h('span', { class: 'meter-nums', text: `${arabicNumber(meter.solid)} ${t('meter_of')} ${arabicNumber(meter.total)}` })),
         h('div', { class: 'meter-bar' },
             h('div', { class: 'meter-fill', style: `width:${Math.min(100, Math.max(meter.solid ? 1 : 0, (meter.solid / meter.total) * 100))}%` })),
@@ -5750,6 +5772,243 @@ const ACT_DAYS_AR = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأ
 const ACT_MONTHS_AR = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
 function actDayKey(d) {
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+// مجلس التسميع العائلي: a pass-the-phone recitation round. Each player recites the verse
+// from memory; 60%+ keeps the streak alive, anything less passes the turn. The longest
+// streak takes the majlis, and the all-time record is kept on the device.
+const TASMEE_KEY = 'quran.tasmee.v1';
+const tasmee = { players: [], turn: 0, verse: null, surah: 0, over: false };
+function tasmeeRecord() {
+    try {
+        const value = JSON.parse(localStorage.getItem(TASMEE_KEY));
+        if (value && typeof value === 'object' && value.streak) return value;
+    } catch (error) { /* storage may be off */ }
+    return null;
+}
+// Verse text always comes from the API through loadSurah: mostly the family's own
+// memorization set (any graded verse), otherwise the short famous surahs.
+async function tasmeePickVerse() {
+    const map = readMastery();
+    const graded = Object.keys(map).filter((key) => masteryEntry(map[key]).g);
+    for (let attempt = 0; attempt < 8; attempt += 1) {
+        let s, v;
+        if (graded.length && Math.random() < 0.7) {
+            [s, v] = graded[Math.floor(Math.random() * graded.length)].split(':').map(Number);
+        } else {
+            s = [1, 103, 108, 112, 113, 114][Math.floor(Math.random() * 6)];
+            v = 1 + Math.floor(Math.random() * VERSE_COUNTS[s - 1]);
+        }
+        try {
+            const surah = await loadSurah(s);
+            const verse = (surah.verses || []).find((item) => item.number === v);
+            if (!verse) continue;
+            if (verse.text.split(/\s+/).filter(Boolean).length > 25) continue;
+            return { surah: s, verse };
+        } catch (error) { /* try another */ }
+    }
+    return null;
+}
+// The same hardened listening pattern as the recitation test, minus any mastery writes:
+// guests recite here, and nobody's memory record changes.
+let tasmeeStop = null;
+function tasmeeListen(verseText, btn, out, onScore) {
+    if (tasmeeStop) { tasmeeStop(); return; }
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) { showReciteError(out, 'unsupported', null); return; }
+    if (navigator.onLine === false) { showReciteError(out, 'network', null); return; }
+    const idleLabel = btn.textContent;
+    btn.textContent = t('recite_stop');
+    out.textContent = t('recite_listening');
+    const finals = [];
+    let lastHeardAt = Date.now();
+    const startedAt = Date.now();
+    let finished = false;
+    let switching = false;
+    let retriedSa = false;
+    let rec = null;
+    let silenceTimer = null;
+    const finish = (code) => {
+        if (finished) return;
+        finished = true;
+        tasmeeStop = null;
+        clearInterval(silenceTimer);
+        try { rec && rec.stop(); } catch (error) { /* already stopped */ }
+        btn.disabled = false;
+        btn.textContent = idleLabel;
+        if (code) { showReciteError(out, code, null); return; }
+        const candidates = [];
+        const topLine = [];
+        for (const seg of finals) {
+            topLine.push(seg[0] || '');
+            for (const alt of seg) candidates.push(alt);
+        }
+        if (topLine.length) candidates.push(topLine.join(' '));
+        if (!candidates.some((cand) => cand && cand.trim())) { showReciteError(out, 'no-speech', null); return; }
+        let best = 0;
+        for (const cand of candidates) {
+            if (!cand || !cand.trim()) continue;
+            const res = compareRecitation(verseText, cand);
+            if (res.pct > best) best = res.pct;
+        }
+        onScore(best);
+    };
+    tasmeeStop = () => finish(null);
+    const startRec = (lang) => {
+        rec = new SpeechRec();
+        rec.lang = lang;
+        rec.interimResults = true;
+        rec.continuous = true;
+        rec.maxAlternatives = 3;
+        rec.onresult = (event) => {
+            lastHeardAt = Date.now();
+            let interim = '';
+            for (let i = event.resultIndex; i < event.results.length; i += 1) {
+                const res = event.results[i];
+                if (res.isFinal) finals.push([...res].map((alt) => alt.transcript));
+                else if (res[0]) interim += res[0].transcript;
+            }
+            if (interim) out.textContent = `${t('recite_listening')} ${interim}`;
+        };
+        rec.onerror = (event) => {
+            if (finished) return;
+            const code = event && event.error ? event.error : 'unknown';
+            if (code === 'no-speech') return;
+            if (code === 'language-not-supported' && !retriedSa && lang !== 'ar-SA') {
+                retriedSa = true;
+                switching = true;
+                try { rec.stop(); } catch (error) { /* not running */ }
+                startRec('ar-SA');
+                try { rec.start(); switching = false; } catch (error) { switching = false; finish('language-not-supported'); }
+                return;
+            }
+            finish(code);
+        };
+        rec.onend = () => { if (!finished && !switching) finish(finals.length ? null : 'no-speech'); };
+    };
+    startRec('ar-EG');
+    silenceTimer = setInterval(() => {
+        if (finished) { clearInterval(silenceTimer); return; }
+        const quiet = Date.now() - lastHeardAt;
+        const total = Date.now() - startedAt;
+        if ((finals.length && quiet > 3500) || total > 90000) finish(null);
+    }, 500);
+    try { rec.start(); } catch (error) { finish('unknown'); }
+}
+async function showTasmee() {
+    const mine = ++token;
+    stopAudio();
+    document.title = t('tasmee_title');
+    app.replaceChildren(loadingBox(t('loading')));
+    const chapters = await loadChapters();
+    if (mine !== token) return;
+    const view = h('div', { class: 'view reader' });
+    renderTabBar('home');
+    const body = h('div');
+    const recordLine = () => {
+        const record = tasmeeRecord();
+        return record ? h('p', { class: 'majlis-line', text: t('tasmee_record').replace('{name}', record.name).replace('{n}', arabicNumber(record.streak)) }) : null;
+    };
+    const nextVerse = async () => {
+        tasmee.verse = null;
+        paint();
+        const pick = await tasmeePickVerse();
+        if (mine !== token) return;
+        if (!pick) { toast(t('toast_no_rec')); return; }
+        tasmee.surah = pick.surah;
+        tasmee.verse = pick.verse;
+        paint();
+    };
+    const paint = () => {
+        body.replaceChildren();
+        if (!tasmee.players.length) {
+            let count = 2;
+            const countRow = h('div', { class: 'tasmee-board' });
+            const paintChips = () => {
+                countRow.replaceChildren(...[2, 3, 4].map((n) => h('button', {
+                    type: 'button', class: `mode-chip${count === n ? ' is-active' : ''}`,
+                    onclick: () => { count = n; paintChips(); },
+                }, arabicNumber(n))));
+            };
+            paintChips();
+            const rec = recordLine();
+            body.append(
+                h('p', { class: 'hifz-hint', text: t('tasmee_intro') }),
+                h('p', { class: 'jump-label', text: t('tasmee_players') }),
+                countRow,
+                h('div', { class: 'tasmee-actions' },
+                    h('button', { type: 'button', class: 'button button-secondary', onclick: () => {
+                        tasmee.players = Array.from({ length: count }, (x, i) => ({ name: `${t('tasmee_player')} ${arabicNumber(i + 1)}`, streak: 0, best: 0 }));
+                        tasmee.turn = 0;
+                        tasmee.over = false;
+                        nextVerse();
+                    } }, t('tasmee_start'))));
+            if (rec) countRow.after(rec);
+            return;
+        }
+        if (tasmee.over) {
+            const top = Math.max(...tasmee.players.map((p) => p.best));
+            const winners = tasmee.players.filter((p) => p.best === top);
+            body.append(
+                h('p', { class: 'drill-title', text: top === 0 || winners.length > 1 ? t('tasmee_tie') : t('tasmee_winner').replace('{name}', winners[0].name).replace('{n}', arabicNumber(top)) }),
+                h('div', { class: 'tasmee-board' }, tasmee.players.map((p) => h('span', { class: 'tasmee-chip' }, `${p.name} · ${arabicNumber(p.best)}`))),
+                h('div', { class: 'tasmee-actions' },
+                    h('button', { type: 'button', class: 'button button-secondary', onclick: () => { tasmee.players = []; paint(); } }, t('tasmee_again'))));
+            const recAfter = recordLine();
+            if (recAfter) body.insertBefore(recAfter, body.lastElementChild);
+            return;
+        }
+        const me = tasmee.players[tasmee.turn];
+        body.append(h('div', { class: 'tasmee-board' },
+            tasmee.players.map((p, i) => h('span', { class: `tasmee-chip${i === tasmee.turn ? ' is-active' : ''}` }, `${p.name} · ${arabicNumber(p.streak)}`))));
+        if (!tasmee.verse) {
+            body.append(h('p', { class: 'hifz-hint', text: t('tasmee_wait') }));
+            return;
+        }
+        const out = h('span', { class: 'recite-out' });
+        const textEl = h('p', { class: 'ayah-text tasmee-hidden', text: tasmee.verse.text });
+        const listenBtn = h('button', { type: 'button', class: 'button button-secondary' }, t('tasmee_listen'));
+        const actions = h('div', { class: 'tasmee-actions' }, listenBtn,
+            h('button', { type: 'button', class: 'button button-secondary', onclick: () => textEl.classList.toggle('tasmee-hidden') }, t('tasmee_peek')),
+            h('button', { type: 'button', class: 'button button-secondary', onclick: () => {
+                tasmee.over = true;
+                const top = Math.max(...tasmee.players.map((p) => p.best));
+                const winners = tasmee.players.filter((p) => p.best === top);
+                const record = tasmeeRecord();
+                if (top > 0 && winners.length === 1 && (!record || top > record.streak)) {
+                    try { localStorage.setItem(TASMEE_KEY, JSON.stringify({ name: winners[0].name, streak: top, t: Date.now() })); } catch (error) { /* storage may be off */ }
+                }
+                paint();
+            } }, t('tasmee_end')));
+        listenBtn.onclick = () => tasmeeListen(tasmee.verse.text, listenBtn, out, (pct) => {
+            textEl.classList.remove('tasmee-hidden');
+            if (pct >= 60) {
+                me.streak += 1;
+                me.best = Math.max(me.best, me.streak);
+                out.textContent = `${t('recite_result_right')} · ${arabicNumber(pct)}%`;
+            } else {
+                me.streak = 0;
+                tasmee.turn = (tasmee.turn + 1) % tasmee.players.length;
+                out.textContent = `${t('recite_result_almost')} · ${arabicNumber(pct)}% — ${t('tasmee_pass')}`;
+            }
+            actions.append(h('button', { type: 'button', class: 'button button-secondary', onclick: () => nextVerse() }, t('tasmee_next')));
+            body.querySelectorAll('.tasmee-chip').forEach((chip, i) => {
+                chip.classList.toggle('is-active', i === tasmee.turn);
+                chip.textContent = `${tasmee.players[i].name} · ${arabicNumber(tasmee.players[i].streak)}`;
+            });
+        });
+        body.append(h('div', { class: 'review-card tasmee-verse' },
+            h('p', { class: 'jump-label', text: `${t('surah_word')} ${surahNameOf(chapters, tasmee.surah)} · ${t('bm_verse')} ${arabicNumber(tasmee.verse.number)}` }),
+            textEl,
+            out,
+            actions));
+    };
+    view.append(
+        h('nav', { class: 'nav' }, h('a', { class: 'nav-link', href: '#/' }, t('all_surahs'))),
+        h('div', { class: 'review-head' },
+            h('h1', { class: 'review-title', text: t('tasmee_title') })),
+        body);
+    app.replaceChildren(view);
+    paint();
 }
 async function showActivity() {
     const mine = ++token;
@@ -8091,6 +8350,10 @@ function route() {
     }
     if (hash === 'activity') {
         showActivity();
+        return;
+    }
+    if (hash === 'tasmee') {
+        showTasmee();
         return;
     }
     const searchMatch = /^search\/(.+)$/.exec(hash);
