@@ -204,6 +204,7 @@
 .prayer-name { font-size: 15px; font-weight: 700; }
 .prayer-time { font-size: 20px; font-weight: 700; color: var(--brand); font-variant-numeric: tabular-nums; }
 .prayer-next-note { font-size: 12.5px; color: var(--gold); font-weight: 700; }
+.prayer-countdown { margin: 0 0 12px; text-align: center; font-weight: 700; color: var(--accent); }
 .qibla-card {
     margin-top: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
     box-shadow: var(--shadow); padding: 16px; display: flex; align-items: center; gap: 16px;
@@ -5029,23 +5030,17 @@ function homePrayerCard() {
             if (!raw) throw new Error('timings');
             const times = PRAYER_NAMES().map(([key, name]) => ({ key, name, time: String(raw[key] || '').slice(0, 5) })).filter((item) => /^\d{2}:\d{2}$/.test(item.time));
             if (!times.length) throw new Error('timings');
-            const now = new Date();
-            const nowMinutes = now.getHours() * 60 + now.getMinutes();
-            let next = null;
-            for (const item of times) {
-                const [hh, mm] = item.time.split(':').map(Number);
-                if (hh * 60 + mm > nowMinutes) { next = { key: item.key, name: item.name, time: item.time, mins: hh * 60 + mm - nowMinutes, tomorrow: false }; break; }
-            }
-            if (!next) {
-                const [hh, mm] = times[0].time.split(':').map(Number);
-                next = { key: times[0].key, name: times[0].name, time: times[0].time, mins: (24 * 60 - nowMinutes) + hh * 60 + mm, tomorrow: true };
-            }
-            const hours = Math.floor(next.mins / 60);
-            const mins = next.mins % 60;
-            const left = hours && mins ? `${t('cd_in')} ${arabicNumber(hours)} ${t('cd_h')} ${t('cd_and')} ${arabicNumber(mins)} ${t('cd_m')}` : hours ? `${t('cd_in')} ${arabicNumber(hours)} ${t('cd_h')}` : `${t('cd_in')} ${arabicNumber(Math.max(1, mins))} ${t('cd_m')}`;
-            nameNode.textContent = `${t('next_prayer')}: ${next.name}`;
-            subNode.textContent = next.tomorrow ? `${left} (${t('tomorrow')})` : left;
-            clockNode.textContent = arabicClock(next.time);
+            const update = () => {
+                const next = nextPrayerFull(times);
+                if (!next) return;
+                const left = formatLeft(next.mins);
+                nameNode.textContent = `${t('next_prayer')}: ${next.name}`;
+                subNode.textContent = next.tomorrow ? `${left} (${t('tomorrow')})` : left;
+                clockNode.textContent = arabicClock(next.time);
+            };
+            update();
+            // Live countdown: refresh every minute; the timer stops itself once the card leaves the DOM.
+            const timer = setInterval(() => { if (!card.isConnected) { clearInterval(timer); return; } update(); }, 60000);
         } catch (error) {
             card.remove();
         }
@@ -5165,6 +5160,25 @@ function arabicClock(time) {
     return `${arabicNumber(hours)}:${minutes.replace(/[0-9]/g, (d) => ARABIC_DIGITS[Number(d)])} ${suffix}`;
 }
 
+function nextPrayerFull(times) {
+    const now = new Date();
+    const nowMinutes = now.getHours() * 60 + now.getMinutes();
+    for (const item of times) {
+        const [hh, mm] = item.time.split(':').map(Number);
+        if (hh * 60 + mm > nowMinutes) return { key: item.key, name: item.name, time: item.time, mins: hh * 60 + mm - nowMinutes, tomorrow: false };
+    }
+    const [hh, mm] = times[0].time.split(':').map(Number);
+    return { key: times[0].key, name: times[0].name, time: times[0].time, mins: (24 * 60 - nowMinutes) + hh * 60 + mm, tomorrow: true };
+}
+
+function formatLeft(totalMins) {
+    const hours = Math.floor(totalMins / 60);
+    const mins = totalMins % 60;
+    if (hours && mins) return `${t('cd_in')} ${arabicNumber(hours)} ${t('cd_h')} ${t('cd_and')} ${arabicNumber(mins)} ${t('cd_m')}`;
+    if (hours) return `${t('cd_in')} ${arabicNumber(hours)} ${t('cd_h')}`;
+    return `${t('cd_in')} ${arabicNumber(Math.max(1, mins))} ${t('cd_m')}`;
+}
+
 function nextPrayer(times) {
     const now = new Date();
     const nowMinutes = now.getHours() * 60 + now.getMinutes();
@@ -5225,6 +5239,15 @@ function paintPrayer(place, times, failed) {
     }
 
     const next = nextPrayer(times);
+    const countdownNode = h('p', { class: 'prayer-countdown' });
+    view.append(countdownNode);
+    const updateCountdown = () => {
+        const live = nextPrayerFull(times);
+        if (!live) return;
+        countdownNode.textContent = `${live.name} · ${formatLeft(live.mins)}${live.tomorrow ? ` (${t('tomorrow')})` : ''}`;
+    };
+    updateCountdown();
+    const countdownTimer = setInterval(() => { if (!countdownNode.isConnected) { clearInterval(countdownTimer); return; } updateCountdown(); }, 60000);
     view.append(h('div', { class: 'prayer-grid' },
         times.map((item) => h('div', { class: next && next.key === item.key ? 'prayer-cell is-next' : 'prayer-cell' },
             h('span', { class: 'prayer-name', text: item.name }),
