@@ -1185,6 +1185,7 @@ html[data-face="modern"] .avatar-btn { border-radius: 14px; }
 .map-cell.is-part { background: linear-gradient(to top, color-mix(in srgb, var(--brand-2) 55%, var(--bg)) var(--fill, 0%), transparent var(--fill, 0%)); border-color: color-mix(in srgb, var(--brand-2) 45%, var(--line)); }
 .map-cell.is-full { background: color-mix(in srgb, var(--brand-2) 75%, var(--bg)); border-color: #b07d10; }
 .surah-badge { flex: none; align-self: center; width: 11px; height: 11px; border-radius: 50%; box-shadow: inset -3.5px 1px 0 0 #b07d10; }
+.night-card { background: color-mix(in srgb, #2b3a67 10%, var(--bg)); border-color: color-mix(in srgb, #2b3a67 35%, var(--line)); }
 .recite-out { display: block; width: 100%; font-size: 12px; font-weight: 700; color: var(--muted); order: 9; }
 .sim-note { display: none; width: 100%; order: 10; font-size: 12.5px; }
 .sim-note:not(:empty) { display: block; margin-top: 6px; padding: 8px 10px; border-radius: var(--radius); background: color-mix(in srgb, #b07d10 8%, var(--bg)); border: 1px solid color-mix(in srgb, #b07d10 30%, var(--line)); }
@@ -1491,6 +1492,8 @@ const STR = {
         pray_review_title: 'راجعها في صلاتك', pray_review_hint: 'اقرأها في سنّتك أو قيامك لتثبيتها في الذاكرة', pray_review_verses: 'الآيات', pray_review_open: 'افتحها',
         harvest_btn: 'شارك حصيلة أسبوعك',
         badge_done: 'أتقنتَها كاملة',
+        notify_night: 'همسة ما قبل النوم', notify_night_note: 'قبل النوم: آية واحدة — الأضعف في حفظك — لتثبيتها في الذاكرة',
+        night_title: 'همسة ما قبل النوم', night_hint: 'الأضعف في حفظك الآن. راجعها ٣٠ ثانية قبل النوم.', night_open: 'افتحها',
         map_title: 'خريطة المصحف', map_open: 'الخريطة', map_hint: 'كل مربع سورة؛ يمتلئ كلما أتقنتَ آياتها، والإطار الذهبي سورة مكتملة.', map_counts: 'مكتملة: {done} · بدأتَها: {started}',
         tree_title: 'شجرة الحفظ', tree_hint: 'كل آية تتقنها ورقة، وكل سورة تكملها ثمرة. شجرتك تنمو معك.', tree_empty: 'احفظ أول آية لتنبت شجرتك',
         review_title: 'راجع قبل أن تنسى', review_fading: 'آيات تحتاج مراجعة', review_open: 'ابدأ الجلسة',
@@ -1633,6 +1636,8 @@ const STR = {
         pray_review_title: 'Review it in prayer', pray_review_hint: 'Recite it in your sunnah or qiyam to lock it into memory', pray_review_verses: 'verses', pray_review_open: 'Open',
         harvest_btn: 'Share your weekly harvest',
         badge_done: 'Fully memorized',
+        notify_night: 'Bedtime whisper', notify_night_note: 'Before sleep: one verse, the weakest in your memorization, to lock it in overnight',
+        night_title: 'Bedtime whisper', night_hint: 'The weakest verse in your memorization right now. Review it for 30 seconds before sleep.', night_open: 'Open',
         map_title: 'Mushaf map', map_open: 'Map', map_hint: 'Each square is a surah; it fills as you master its verses, and a gold frame means complete.', map_counts: 'Complete: {done} · Started: {started}',
         tree_title: 'Memorization tree', tree_hint: 'Every mastered verse is a leaf; every completed surah is a fruit. Your tree grows with you.', tree_empty: 'Memorize your first verse and your tree will sprout',
         review_title: 'Review before you forget', review_fading: 'Verses needing review', review_open: 'Start the session',
@@ -2895,6 +2900,30 @@ function saveHifzPlan(pace) {
 }
 // Review in prayer: the solid verse closest to fading, expanded to the contiguous solid
 // run around it in its surah (you recite passages in prayer, not scattered verses).
+// Bedtime whisper: the single weakest memorized verse, offered for a short recall before sleep.
+function nightWhisperPick() {
+    let best = null;
+    for (const [key, raw] of Object.entries(readMastery())) {
+        const entry = masteryEntry(raw);
+        if (!entry.g) continue;
+        const grade = effectiveGrade(entry);
+        if (!best || grade < best.grade || (grade === best.grade && (entry.t || 0) < best.t)) {
+            best = { key, grade, t: entry.t || 0 };
+        }
+    }
+    if (!best) return null;
+    const [surah, number] = best.key.split(':').map(Number);
+    return { surah, number, grade: best.grade };
+}
+// The whisper matters from two hours before the chosen time until 3 AM.
+function nightWindowOpen(nightTime) {
+    const parts = (nightTime || '22:30').split(':').map(Number);
+    const start = parts[0] * 60 + parts[1] - 120;
+    const now = new Date();
+    const cur = now.getHours() * 60 + now.getMinutes();
+    return cur >= start || cur < 180;
+}
+
 function prayerReviewPick() {
     const map = readMastery();
     const solid = [];
@@ -4128,11 +4157,13 @@ function readNotify() {
                 kahfTime: /^\d{2}:\d{2}$/.test(value.kahfTime) ? value.kahfTime : '10:00',
                 review: value.review !== false,
                 reviewTime: /^\d{2}:\d{2}$/.test(value.reviewTime) ? value.reviewTime : '20:00',
+                night: Boolean(value.night),
+                nightTime: /^\d{2}:\d{2}$/.test(value.nightTime) ? value.nightTime : '22:30',
                 enabled: Boolean(value.enabled),
             };
         }
     } catch (error) { /* storage may be blocked */ }
-    return { ayah: true, ayahTime: '08:00', wird: true, wirdTime: '21:00', prayer: false, kahf: false, kahfTime: '10:00', review: true, reviewTime: '20:00', enabled: false };
+    return { ayah: true, ayahTime: '08:00', wird: true, wirdTime: '21:00', prayer: false, kahf: false, kahfTime: '10:00', review: true, reviewTime: '20:00', night: false, nightTime: '22:30', enabled: false };
 }
 const CUSTOM_REMINDERS_KEY = 'quran.reminders.v1';
 function readCustomReminders() {
@@ -4194,6 +4225,18 @@ async function scheduleNativeNotifications() {
         const pending = reviewQueue().length;
         if (pending) items.push({ id: 'mh-review', at: nativeNextAt(prefs.reviewTime || '20:00'), title: 'جلسة المراجعة', body: `آيات تحتاج مراجعة: ${arabicNumber(pending)} — ابدأ جلسة اليوم قبل أن تخفت أكثر.`, sound: '', repeat: 'daily' });
     }
+    if (prefs.enabled && prefs.night) {
+        const pick = nightWhisperPick();
+        if (pick) {
+            let label = `سورة ${pick.surah}`;
+            try {
+                const chs = await loadChapters();
+                const ch = chs && chs.find((item) => item.id === pick.surah);
+                if (ch) label = `سورة ${ch.name_arabic}`;
+            } catch (error) { /* keep the numeric label */ }
+            items.push({ id: 'mh-night', at: nativeNextAt(prefs.nightTime || '22:30'), title: 'همسة ما قبل النوم', body: `آية الليلة: ${label} · الآية ${arabicNumber(pick.number)} — ٣٠ ثانية قبل النوم تثبّتها في الذاكرة.`, sound: '', repeat: 'daily' });
+        }
+    }
     const wantPrayer = place && ((prefs.enabled && prefs.prayer) || adhan.master);
     if (wantPrayer) {
         const PRAYERS = [['Fajr', 'الفجر'], ['Dhuhr', 'الظهر'], ['Asr', 'العصر'], ['Maghrib', 'المغرب'], ['Isha', 'العشاء']];
@@ -4236,6 +4279,8 @@ function notifyPrefsPayload() {
         kahfTime: prefs.kahfTime,
         review: prefs.review,
         reviewTime: prefs.reviewTime,
+        night: prefs.night,
+        nightTime: prefs.nightTime,
         reviewCount: reviewQueue().length,
         reviewUrl: 'https://mostafaheshameg.github.io/quran/#/review',
         reminders: readCustomReminders().map((item) => ({ id: item.id, time: item.time, title: item.title, url: 'https://mostafaheshameg.github.io/quran/' })),
@@ -4441,6 +4486,7 @@ function notifyCard() {
         mkRow(t('notify_prayer'), prayerHint, mkSwitch('prayer')),
         mkRow(t('notify_kahf'), t('notify_kahf_note'), h('div', { class: 'setting-control' }, mkTime('kahfTime'), mkSwitch('kahf'))),
         mkRow(t('notify_review'), t('notify_review_note'), h('div', { class: 'setting-control' }, mkTime('reviewTime'), mkSwitch('review'))),
+        mkRow(t('notify_night'), t('notify_night_note'), h('div', { class: 'setting-control' }, mkTime('nightTime'), mkSwitch('night'))),
         note,
         apkRow,
         h('div', { class: 'setting-row' }, mainButton),
@@ -4745,6 +4791,18 @@ function paintHome(chapters) {
                 h('p', { text: ref }),
                 h('p', { text: t('pray_review_hint') })),
             h('a', { class: 'button button-secondary', href: `#/surah/${prayPick.surah}/${prayPick.from}` }, t('pray_review_open'))));
+    }
+    const nightPrefs = readNotify();
+    if (nightPrefs.night && nightWindowOpen(nightPrefs.nightTime)) {
+        const nightPick = nightWhisperPick();
+        if (nightPick) {
+            view.append(h('div', { class: 'review-card night-card' },
+                h('div', { class: 'review-card-text' },
+                    h('strong', { text: t('night_title') }),
+                    h('p', { text: `${surahNameOf(chapters, nightPick.surah)} · ${t('bm_verse')} ${arabicNumber(nightPick.number)}` }),
+                    h('p', { text: t('night_hint') })),
+                h('a', { class: 'button button-secondary', href: `#/surah/${nightPick.surah}/${nightPick.number}` }, t('night_open'))));
+        }
     }
     const treeStats = hifzTreeStats();
     const treeMini = h('div', { class: 'hifz-tree' });
