@@ -1193,6 +1193,12 @@ html[data-face="modern"] .avatar-btn { border-radius: 14px; }
 .daily-card { background: color-mix(in srgb, var(--brand) 8%, var(--bg)); border-color: color-mix(in srgb, var(--brand) 30%, var(--line)); }
 .daily-streak { color: #b07d10; font-weight: 700; }
 .daily-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.hifz-tree { position: relative; overflow: hidden; }
+.rain-drop { position: absolute; width: 2px; height: 10px; border-radius: 2px; background: linear-gradient(#8fb8d8, transparent); opacity: 0; pointer-events: none; animation: rain-fall 1.4s ease-in forwards; }
+@keyframes rain-fall { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 0.85; } 100% { transform: translateY(130px); opacity: 0; } }
+.hifz-tree-big .rain-drop { animation-name: rain-fall-big; }
+@keyframes rain-fall-big { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 0.85; } 100% { transform: translateY(260px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .rain-drop { animation: none; opacity: 0.5; } }
 .map-link { font-size: 12px; font-weight: 800; color: #b07d10; text-decoration: underline; }
 .act-scroll { overflow-x: auto; padding: 4px 2px 8px; }
 .act-grid { display: flex; gap: 3px; width: max-content; margin: 0 auto; direction: ltr; }
@@ -3001,6 +3007,23 @@ function dailyStreakLine(n) {
     if (n <= 10) return `${arabicNumber(n)} أيام على التوالي`;
     return `${arabicNumber(n)} يومًا على التوالي`;
 }
+// غيث الورد: if you did anything today (read, listened, memorized), a few quiet rain
+// drops fall over the home tree when the page opens, then they are gone. Pure CSS over
+// the existing SVG; reduced-motion users get still dew drops. Nothing new is stored —
+// it reads the activity day-stamps the app already keeps.
+function hadActivityToday() {
+    const now = new Date();
+    const stamp = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    try {
+        const days = JSON.parse(localStorage.getItem(ACTIVITY_KEY)) || [];
+        return Array.isArray(days) && days.includes(stamp);
+    } catch (error) { return false; }
+}
+function addRainDrops(treeBox, big) {
+    for (let i = 0; i < (big ? 12 : 8); i += 1) {
+        treeBox.append(h('span', { class: 'rain-drop', style: `inset-inline-start:${10 + ((i * 37) % 80)}%; top:${big ? 12 : 8}%; animation-delay:${(i * 0.28).toFixed(2)}s; animation-duration:${(1.2 + (i % 3) * 0.35).toFixed(2)}s` }));
+    }
+}
 async function paintDailyCard(card, pick) {
     const paintDone = (st) => {
         card.replaceChildren(h('div', { class: 'review-card-text' },
@@ -3169,6 +3192,7 @@ function openTreeSheet() {
     const wilt = wiltingList();
     const treeBox = h('div', { class: 'hifz-tree hifz-tree-big' });
     treeBox.innerHTML = buildTreeSVG(stats, true, wilt.length);
+    if (hadActivityToday()) addRainDrops(treeBox, true);
     const backdrop = h('div', { class: 'theme-sheet-backdrop', onclick: (event) => { if (event.target === backdrop) closeTreeSheet(); } });
     backdrop.append(h('div', { class: 'theme-sheet tree-sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('tree_title') },
         h('h2', { text: t('tree_title') }),
@@ -5751,6 +5775,7 @@ function paintHome(chapters) {
     const homeWilt = wiltingList();
     const treeMini = h('div', { class: 'hifz-tree' });
     treeMini.innerHTML = buildTreeSVG(treeStats, false, homeWilt.length);
+    if (hadActivityToday()) addRainDrops(treeMini, false);
     view.append(h('div', { class: 'review-card tree-card', role: 'button', tabindex: '0',
         onclick: () => openTreeSheet(),
         onkeydown: (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openTreeSheet(); } } },
