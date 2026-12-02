@@ -3274,6 +3274,19 @@ function paintPage(n, page, failed) {
                 h('span', { class: 'play-ic', 'data-ic-pause': '', hidden: true }, icon(ICONS.pause)),
                 h('span', { 'data-play-label': '', text: t('listen_page') })),
             speedSelect(),
+            h('button', {
+                type: 'button', class: 'button button-secondary', 'data-page-hifz': '', 'aria-pressed': 'false',
+                onclick: (event) => {
+                    const on = verses.classList.toggle('hifz');
+                    const btn = event.currentTarget;
+                    btn.classList.toggle('is-playing', on);
+                    btn.setAttribute('aria-pressed', String(on));
+                    pageHifzHint.hidden = !on;
+                    pageHifzAllBtn.textContent = t('hifz_show_all');
+                    if (!on) for (const item of verses.querySelectorAll('.ayah.revealed')) item.classList.remove('revealed');
+                    try { localStorage.setItem(HIFZ_KEY, on ? '1' : '0'); } catch (error) { /* storage may be blocked */ }
+                },
+            }, t('hifz')),
             h('span', { class: 'audio-status', 'data-status': '', role: 'status', text: `${t('audio_voice')} ${reciterName()}` })),
         h('p', { class: 'audio-error', 'data-audio-error': '', hidden: true, role: 'alert', text: t('audio_error') }));
     const header = h('header', { class: 'reader-head' },
@@ -3303,6 +3316,13 @@ function paintPage(n, page, failed) {
 
     const tafsirOnPage = readSettings().tafsir;
     const verses = h('div', { class: 'verses' });
+    const pageHifzAllBtn = h('button', { type: 'button', class: 'hifz-all-btn', onclick: () => {
+        const rows = [...verses.querySelectorAll('.ayah')];
+        const reveal = rows.some((row) => !row.classList.contains('revealed'));
+        for (const row of rows) row.classList.toggle('revealed', reveal);
+        pageHifzAllBtn.textContent = reveal ? t('hifz_hide_all') : t('hifz_show_all');
+    } }, t('hifz_show_all'));
+    const pageHifzHint = h('p', { class: 'hifz-hint', hidden: true }, icon(ICONS.eye), h('span', { text: t('hifz_hint') }), pageHifzAllBtn);
     let lastSurah = null;
     for (const verse of page.verses) {
         if (verse.surah !== lastSurah) {
@@ -3313,7 +3333,13 @@ function paintPage(n, page, failed) {
         }
         const chapterLike = { id: verse.surah, name_arabic: surahNameOf(page.chapters, verse.surah) };
         const rowTafsir = tafsirOnPage ? h('div', { class: 'tafsir', hidden: true }) : null;
-        const row = h('div', { class: 'ayah', 'data-key': verse.key },
+        const row = h('div', { class: 'ayah', 'data-key': verse.key,
+            onclick: (event) => {
+                if (!verses.classList.contains('hifz')) return;
+                if (event.target.closest('button') || event.target.closest('a')) return;
+                row.classList.toggle('revealed');
+            },
+        },
             h('div', { class: 'ayah-top' },
                 h('p', { class: 'ayah-text' }, verse.text,
                     h('button', {
@@ -3358,7 +3384,16 @@ function paintPage(n, page, failed) {
             rowTafsir);
         verses.append(row);
     }
+    view.append(pageHifzHint);
     view.append(verses);
+    let pageHifzOn = false;
+    try { pageHifzOn = localStorage.getItem(HIFZ_KEY) === '1'; } catch (error) { /* storage may be blocked */ }
+    if (pageHifzOn) {
+        verses.classList.add('hifz');
+        pageHifzHint.hidden = false;
+        const hifzBtn = view.querySelector('[data-page-hifz]');
+        if (hifzBtn) { hifzBtn.classList.add('is-playing'); hifzBtn.setAttribute('aria-pressed', 'true'); }
+    }
     view.append(h('nav', { class: 'nav nav-bottom' }, back(), h('span', { class: 'nav-pages' }, previous(), next())));
     view.append(h('footer', { class: 'page-foot' },
         h('p', { text: t('attr_note1') })));
