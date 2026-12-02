@@ -1196,6 +1196,9 @@ html[data-face="modern"] .avatar-btn { border-radius: 14px; }
 .reciter-chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border: 1px solid var(--line); border-radius: 999px; font-size: 11.5px; font-weight: 700; }
 .reciter-dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
 .majlis-line { margin: 8px 0 0; font-weight: 700; font-size: 13px; color: #b07d10; }
+.seed-row { margin-top: 10px; border-top: 1px dashed color-mix(in srgb, #b07d10 35%, var(--line)); padding-top: 10px; display: grid; gap: 8px; justify-items: start; }
+.seed-line { margin: 0; font-weight: 700; font-size: 13px; }
+.seed-btn { padding: 7px 14px; font-size: 12.5px; }
 .bridge-backdrop { position: fixed; inset: 0; z-index: 70; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.45); padding: 20px; }
 .bridge-card { background: var(--bg); border: 1px solid color-mix(in srgb, #b07d10 45%, var(--line)); border-radius: 18px; padding: 22px 18px; text-align: center; max-width: 330px; width: 100%; display: grid; gap: 10px; box-shadow: 0 18px 50px rgba(0,0,0,.25); }
 .bridge-line { margin: 0; font-weight: 700; }
@@ -1509,6 +1512,7 @@ const STR = {
         badge_done: 'أتقنتَها كاملة',
         notify_night: 'همسة ما قبل النوم', notify_night_note: 'قبل النوم: آية واحدة — الأضعف في حفظك — لتثبيتها في الذاكرة',
         majlis_line: 'مجلسك هذا الأسبوع كان مع {surah} بصوت {reciter}',
+        seed_line: 'أكثر آية سمعتها هذا الأسبوع: {ref}', seed_btn: 'ابدأ حفظها',
         bridge_done: 'أتممتَ', bridge_next: 'الآن', bridge_skip: 'تابع الآن',
         listen_title: 'رفيق الاستماع', listen_heard: 'استمعتَ إلى', listen_empty: 'استمع لأي آية حتى نهايتها لتبدأ ختمة استماعك',
         mode_q: 'كيف تلوْتَها؟', mode_recall: 'من ذاكرتي', mode_follow: 'باتباع النص', mode_recall_done: 'سُجّلت: تسميع من الذاكرة', mode_follow_done: 'سُجّلت تتبعًا — تُحسب إتقانًا كاملًا حين تتلوها من ذاكرتك',
@@ -1657,6 +1661,7 @@ const STR = {
         badge_done: 'Fully memorized',
         notify_night: 'Bedtime whisper', notify_night_note: 'Before sleep: one verse, the weakest in your memorization, to lock it in overnight',
         majlis_line: 'Your majlis this week was with {surah}, in the voice of {reciter}',
+        seed_line: 'Your most-listened verse this week: {ref}', seed_btn: 'Start memorizing it',
         bridge_done: 'You finished', bridge_next: 'Next', bridge_skip: 'Continue now',
         listen_title: 'Listening companion', listen_heard: 'Listened to', listen_empty: 'Play any verse to its end to start your listening khatma',
         mode_q: 'How did you recite it?', mode_recall: 'From memory', mode_follow: 'Reading along', mode_recall_done: 'Saved: recalled from memory', mode_follow_done: 'Saved as reading along — it counts as fully mastered once you recite it from memory',
@@ -3465,6 +3470,29 @@ function majlisPick() {
     return { surah: best.surah, count: best.count, reciterName: reciter ? reciter.name : '' };
 }
 
+// Listening seed: the verse heard most this week that is not yet solid, offered as the next hifz step.
+function listenSeedPick() {
+    let log = [];
+    try { log = JSON.parse(localStorage.getItem(LISTEN_LOG_KEY) || '[]') || []; } catch (error) { return null; }
+    const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+    const mastery = readMastery();
+    const counts = new Map();
+    for (const item of log) {
+        if (!item || !item.k || (item.t || 0) < weekAgo) continue;
+        counts.set(item.k, (counts.get(item.k) || 0) + 1);
+    }
+    let best = null;
+    for (const [key, count] of counts) {
+        if (count < 2) continue;
+        const parts = key.split(':');
+        const surah = Number(parts[0]), ayah = Number(parts[1]);
+        if (!surah || !ayah) continue;
+        if (effectiveGrade(mastery[key]) >= 3) continue;
+        if (!best || count > best.count) best = { surah, ayah, count };
+    }
+    return best;
+}
+
 function reciterListenStats() {
     let map = {};
     try { map = JSON.parse(localStorage.getItem(LISTEN_RECITER_KEY) || '{}') || {}; } catch (error) { map = {}; }
@@ -4975,6 +5003,14 @@ function paintHome(chapters) {
                 if (!majlis) return null;
                 const surahName = `${t('surah_word')} ${surahNameOf(chapters, majlis.surah)}`;
                 return h('p', { class: 'majlis-line', text: t('majlis_line').replace('{surah}', surahName).replace('{reciter}', majlis.reciterName) });
+            })(),
+            (() => {
+                const seed = listenSeedPick();
+                if (!seed) return null;
+                const ref = `${surahNameOf(chapters, seed.surah)} · ${t('bm_verse')} ${arabicNumber(seed.ayah)}`;
+                return h('div', { class: 'seed-row' },
+                    h('p', { class: 'seed-line', text: t('seed_line').replace('{ref}', ref) }),
+                    h('a', { class: 'button button-secondary seed-btn', href: `#/surah/${seed.surah}/${seed.ayah}` }, t('seed_btn')));
             })())));
     loadDailyVerse().then((daily) => {
         if (!daily) throw new Error('daily');
