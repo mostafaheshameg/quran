@@ -1222,6 +1222,16 @@ html[data-face="modern"] .avatar-btn { border-radius: 14px; }
 .map-cell.is-full { background: color-mix(in srgb, var(--brand-2) 75%, var(--bg)); border-color: #b07d10; }
 .surah-badge { flex: none; align-self: center; width: 11px; height: 11px; border-radius: 50%; box-shadow: inset -3.5px 1px 0 0 #b07d10; }
 .night-card { background: color-mix(in srgb, #2b3a67 10%, var(--bg)); border-color: color-mix(in srgb, #2b3a67 35%, var(--line)); }
+/* witr step: the three-touch wind-down; a dim veil that deepens with each touch */
+.witr-backdrop { position: fixed; inset: 0; z-index: 300; display: flex; align-items: center; justify-content: center; padding: 18px; }
+.witr-dim { position: absolute; inset: 0; background: #05070f; opacity: 0; transition: opacity 1.2s ease; }
+.witr-card { position: relative; width: min(430px, 100%); background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-lift); padding: 18px 16px calc(16px + env(safe-area-inset-bottom, 0px)); text-align: center; }
+.witr-card h2 { margin: 0 0 2px; font-size: 16px; }
+.witr-card .witr-hint { margin: 0 0 12px; font-size: 12px; color: var(--muted); font-weight: 700; }
+.witr-card .witr-ayah { font-family: var(--arabic); font-size: 26px; line-height: 2.05; direction: rtl; margin: 0 0 14px; }
+.witr-card .witr-actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
+.witr-card .recite-out { display: block; margin-top: 10px; }
+.witr-card .witr-night { font-size: 18px; font-weight: 800; margin: 6px 0 2px; }
 .mode-box { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12px; }
 .mode-q { font-weight: 700; }
 .mode-chip { padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); color: inherit; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
@@ -1610,6 +1620,7 @@ const STR = {
         listen_title: 'رفيق الاستماع', listen_heard: 'استمعتَ إلى', listen_empty: 'استمع لأي آية حتى نهايتها لتبدأ ختمة استماعك',
         mode_q: 'كيف تلوْتَها؟', mode_recall: 'من ذاكرتي', mode_follow: 'باتباع النص', mode_recall_done: 'سُجّلت: تسميع من الذاكرة', mode_follow_done: 'سُجّلت تتبعًا — تُحسب إتقانًا كاملًا حين تتلوها من ذاكرتك',
         night_title: 'همسة ما قبل النوم', night_hint: 'الأضعف في حفظك الآن. راجعها ٣٠ ثانية قبل النوم.', night_open: 'افتحها',
+        witr_open: 'خطوة الوتر', witr_title: 'خطوة الوتر', witr_hint: 'ثلاث لمسات، وكل لمسة تُخفت النور قليلًا.', witr_look: 'انظر إليها', witr_listen: 'استمع إليها', witr_recite: 'رددها مرة واحدة', witr_seen: 'رأيتها', witr_heard: 'سمعتها', witr_night: 'تصبح على خير', witr_night_sub: 'ثبّتها الله في قلبك.',
         map_title: 'خريطة المصحف', map_open: 'الخريطة', map_hint: 'كل مربع سورة؛ يمتلئ كلما أتقنتَ آياتها، والإطار الذهبي سورة مكتملة.', map_counts: 'مكتملة: {done} · بدأتَها: {started}',
         tree_title: 'شجرة الحفظ', tree_hint: 'كل آية تتقنها ورقة، وكل سورة تكملها ثمرة. شجرتك تنمو معك.', tree_empty: 'احفظ أول آية لتنبت شجرتك',
         review_title: 'راجع قبل أن تنسى', review_fading: 'آيات تحتاج مراجعة', review_open: 'ابدأ الجلسة',
@@ -1808,6 +1819,7 @@ const STR = {
         listen_title: 'Listening companion', listen_heard: 'Listened to', listen_empty: 'Play any verse to its end to start your listening khatma',
         mode_q: 'How did you recite it?', mode_recall: 'From memory', mode_follow: 'Reading along', mode_recall_done: 'Saved: recalled from memory', mode_follow_done: 'Saved as reading along — it counts as fully mastered once you recite it from memory',
         night_title: 'Bedtime whisper', night_hint: 'The weakest verse in your memorization right now. Review it for 30 seconds before sleep.', night_open: 'Open',
+        witr_open: 'Witr step', witr_title: 'The witr step', witr_hint: 'Three touches; each one dims the light a little more.', witr_look: 'Look at it', witr_listen: 'Listen to it', witr_recite: 'Recite it once', witr_seen: 'I saw it', witr_heard: 'I heard it', witr_night: 'Good night', witr_night_sub: 'May He fix it in your heart.',
         map_title: 'Mushaf map', map_open: 'Map', map_hint: 'Each square is a surah; it fills as you master its verses, and a gold frame means complete.', map_counts: 'Complete: {done} · Started: {started}',
         tree_title: 'Memorization tree', tree_hint: 'Every mastered verse is a leaf; every completed surah is a fruit. Your tree grows with you.', tree_empty: 'Memorize your first verse and your tree will sprout',
         review_title: 'Review before you forget', review_fading: 'Verses needing review', review_open: 'Start the session',
@@ -3039,6 +3051,80 @@ function addRainDrops(treeBox, big) {
     for (let i = 0; i < (big ? 12 : 8); i += 1) {
         treeBox.append(h('span', { class: 'rain-drop', style: `inset-inline-start:${10 + ((i * 37) % 80)}%; top:${big ? 12 : 8}%; animation-delay:${(i * 0.28).toFixed(2)}s; animation-duration:${(1.2 + (i % 3) * 0.35).toFixed(2)}s` }));
     }
+}
+// خطوة الوتر: a three-touch wind-down for the weakest verse. Look, listen, recite
+// once; a veil dims the screen a little more with each touch, then a good night.
+// No storage: the step lives only in these local variables.
+let witrBackdrop = null;
+let witrAudio = null;
+function closeWitr() {
+    if (witrAudio) { witrAudio.pause(); witrAudio = null; }
+    if (witrBackdrop) { witrBackdrop.remove(); witrBackdrop = null; }
+}
+async function openWitr(pick) {
+    closeWitr();
+    const dim = h('div', { class: 'witr-dim' });
+    const card = h('div', { class: 'witr-card', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('witr_title') });
+    witrBackdrop = h('div', { class: 'witr-backdrop' }, dim, card);
+    document.body.append(witrBackdrop);
+    requestAnimationFrame(() => { dim.style.opacity = '0.25'; });
+    card.replaceChildren(h('h2', { text: t('witr_title') }), h('p', { class: 'witr-hint', text: t('loading') }));
+    let verse = null, chapters = null;
+    try {
+        const surah = await loadSurah(pick.surah);
+        chapters = await loadChapters();
+        verse = surah.verses.find((item) => item.number === pick.number) || null;
+    } catch (error) { verse = null; }
+    if (!verse) { closeWitr(); return; }
+    const head = [h('h2', { text: t('witr_title') }), h('p', { class: 'witr-hint', text: `${surahNameOf(chapters, pick.surah)} · ${t('bm_verse')} ${arabicNumber(pick.number)}` })];
+    // touch 3 done: full dim, a good night, and close.
+    const finish = () => {
+        dim.style.opacity = '0.82';
+        card.replaceChildren(...head,
+            h('p', { class: 'witr-night', text: t('witr_night') }),
+            h('p', { class: 'witr-hint', text: t('witr_night_sub') }),
+            h('div', { class: 'witr-actions' },
+                h('button', { type: 'button', class: 'button button-secondary', onclick: closeWitr }, t('info_close'))));
+    };
+    // touch 2: listen, then on to recitation.
+    const stepListen = () => {
+        dim.style.opacity = '0.45';
+        const listenBtn = h('button', { type: 'button', class: 'mode-chip' }, t('witr_listen'));
+        listenBtn.onclick = (event) => {
+            event.stopPropagation();
+            if (witrAudio) { witrAudio.pause(); witrAudio = null; listenBtn.textContent = t('witr_listen'); return; }
+            if (!verse.audio) return;
+            witrAudio = new Audio(verse.audio);
+            listenBtn.textContent = t('mirror_stop');
+            witrAudio.onended = () => { witrAudio = null; listenBtn.textContent = t('witr_listen'); };
+            witrAudio.play().catch(() => { witrAudio = null; listenBtn.textContent = t('witr_listen'); });
+        };
+        card.replaceChildren(...head,
+            h('p', { class: 'witr-ayah', text: verse.text }),
+            h('div', { class: 'witr-actions' },
+                listenBtn,
+                h('button', { type: 'button', class: 'button button-secondary', onclick: (event) => { event.stopPropagation(); if (witrAudio) { witrAudio.pause(); witrAudio = null; } stepRecite(); } }, t('witr_heard'))));
+    };
+    // touch 3: recite it once. Any result ends the night; this is a wind-down, not a test.
+    const stepRecite = () => {
+        dim.style.opacity = '0.62';
+        const out = h('span', { class: 'recite-out' });
+        const reciteBtn = h('button', { type: 'button', class: 'mode-chip' }, t('witr_recite'));
+        reciteBtn.onclick = (event) => {
+            event.stopPropagation();
+            if (witrAudio) { witrAudio.pause(); witrAudio = null; }
+            tasmeeListen(verse.text, reciteBtn, out, () => { markActivity(); finish(); });
+        };
+        card.replaceChildren(...head,
+            h('p', { class: 'witr-ayah', text: verse.text }),
+            h('div', { class: 'witr-actions' }, reciteBtn),
+            out);
+    };
+    // touch 1: look.
+    card.replaceChildren(...head,
+        h('p', { class: 'witr-ayah', text: verse.text }),
+        h('div', { class: 'witr-actions' },
+            h('button', { type: 'button', class: 'button button-secondary', onclick: (event) => { event.stopPropagation(); stepListen(); } }, t('witr_seen'))));
 }
 async function paintDailyCard(card, pick) {
     const paintDone = (st) => {
@@ -5794,7 +5880,9 @@ function paintHome(chapters) {
                     h('strong', { text: t('night_title') }),
                     h('p', { text: `${surahNameOf(chapters, nightPick.surah)} · ${t('bm_verse')} ${arabicNumber(nightPick.number)}` }),
                     h('p', { text: t('night_hint') })),
-                h('a', { class: 'button button-secondary', href: `#/surah/${nightPick.surah}/${nightPick.number}` }, t('night_open'))));
+                h('div', { class: 'review-card-actions' },
+                    h('a', { class: 'button button-secondary', href: `#/surah/${nightPick.surah}/${nightPick.number}` }, t('night_open')),
+                    h('button', { type: 'button', class: 'button button-secondary', onclick: (event) => { event.stopPropagation(); openWitr(nightPick); } }, t('witr_open')))));
         }
     }
     const treeStats = hifzTreeStats();
