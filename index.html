@@ -36,6 +36,7 @@
     --on-brand: #fffdf8;
     --gold: #7d5a10;
     --gold-soft: #f1e3c2;
+    --accent: var(--brand-2); /* used across hifz UI; resolves per theme via --brand-2 */
     --danger: #b3261e;
     --danger-bg: #fdf1ef;
     --danger-line: #f2c9c4;
@@ -1156,6 +1157,13 @@ html[data-face="modern"] .avatar-btn { border-radius: 14px; }
 .review-card-text p { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); font-weight: 700; }
 .review-forecast { color: #b07d10 !important; font-weight: 800 !important; }
 .goal-card { background: color-mix(in srgb, var(--accent) 10%, var(--bg)); border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); }
+.mastery-meter { margin: 0 0 12px; padding: 12px 16px; border-radius: var(--radius); border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line)); background: var(--bg); }
+.meter-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.meter-head strong { font-size: 13.5px; color: var(--accent); }
+.meter-nums { font-size: 12.5px; font-weight: 800; color: var(--muted); }
+.meter-bar { height: 6px; border-radius: 999px; background: color-mix(in srgb, var(--accent) 15%, var(--bg)); overflow: hidden; }
+.meter-fill { height: 100%; border-radius: 999px; background: var(--accent); transition: width .4s ease; }
+.meter-week { margin: 8px 0 0; font-size: 12px; font-weight: 800; color: var(--accent); }
 .recite-out { display: block; width: 100%; font-size: 12px; font-weight: 700; color: var(--muted); order: 9; }
 .sim-note { display: none; width: 100%; order: 10; font-size: 12.5px; }
 .sim-note:not(:empty) { display: block; margin-top: 6px; padding: 8px 10px; border-radius: var(--radius); background: color-mix(in srgb, #b07d10 8%, var(--bg)); border: 1px solid color-mix(in srgb, #b07d10 30%, var(--line)); }
@@ -1456,6 +1464,7 @@ const STR = {
         sim_page: 'متشابهاتي', sim_page_hint: 'الآيات التي لاحظت الأداة أنك تخلط بينها، مع إبراز مواضع الفرق', sim_empty: 'لم تُكتشف متشابهات بعد. عندما تلاحظ الأداة أنك تخلط بين آيتين أثناء الحفظ، ستظهران هنا للتدريب عليهما', sim_chip_hot: 'تحتاج تدريبًا', sim_chip_calm: 'تحت السيطرة', sim_home_count: 'أزواج مكتشفة', sim_home_open: 'افتح',
         review_forecast: 'ستخفت خلال ٣ أيام',
         goal_title: 'هدفك اليوم', goal_start: 'ابدأ الحفظ اليوم', goal_open: 'افتحها', goal_done_surah: 'أتممتَ السورة! التالية:',
+        meter_title: 'مؤشر الإتقان', meter_of: 'من', meter_week: 'هذا الأسبوع',
         review_title: 'راجع قبل أن تنسى', review_fading: 'آيات تحتاج مراجعة', review_open: 'ابدأ الجلسة',
         recite_test: 'اختبر تلاوتك', recite_listening: 'أستمع… تلوَ الآية', recite_no_support: 'التعرّف على الصوت غير متوفر في هذا المتصفح، قيّم نفسك بالأزرار', recite_offline: 'التعرّف على الصوت يحتاج اتصالًا بالإنترنت، قيّم نفسك بالأزرار', recite_error: 'تعذّر الاستماع بوضوح، حاول مرة أخرى', recite_result_right: 'تلاوة صحيحة', recite_result_almost: 'قريبة، راجع الكلمات الناقصة', recite_result_wrong: 'تحتاج مراجعة', recite_missed: 'كلمات لم تُسمع:',
         cloze_btn: 'اخفِ كلمة', cloze_reveal: 'اضغط لإظهار الكلمة',
@@ -1591,6 +1600,7 @@ const STR = {
         sim_page: 'My look-alikes', sim_page_hint: 'Verses the app noticed you mix up, with the differences highlighted', sim_empty: 'No look-alikes found yet. When the app notices you mixing up two verses while memorizing, the pair appears here for drilling', sim_chip_hot: 'Needs drilling', sim_chip_calm: 'Under control', sim_home_count: 'Pairs found', sim_home_open: 'Open',
         review_forecast: 'Fading within 3 days',
         goal_title: "Today's goal", goal_start: 'Start memorizing today', goal_open: 'Open it', goal_done_surah: 'Surah complete! Next:',
+        meter_title: 'Mastery meter', meter_of: 'of', meter_week: 'This week',
         review_title: 'Review before you forget', review_fading: 'Verses needing review', review_open: 'Start the session',
         recite_test: 'Test my recitation', recite_listening: 'Listening… recite the verse', recite_no_support: 'Speech recognition is not available in this browser, grade yourself below', recite_offline: 'Speech recognition needs an internet connection, grade yourself below', recite_error: 'Could not hear you clearly, try again', recite_result_right: 'Correct recitation', recite_result_almost: 'Close, review the missed words', recite_result_wrong: 'Needs review', recite_missed: 'Words not heard:',
         cloze_btn: 'Hide a word', cloze_reveal: 'Tap to show the word',
@@ -2728,6 +2738,19 @@ function hifzGoal(chapters) {
     }
     if (lastT > 0 && surahId < 114) return { surah: surahId + 1, number: 1, fresh: false, nextSurah: true };
     return null;
+}
+// Whole-mushaf mastery meter: effectively-solid verses out of all 6,236, plus this
+// week's newly solid verses (graded solid within 7 days). From the mastery map we keep.
+function masteryMeterStats() {
+    const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+    let solid = 0, week = 0;
+    for (const raw of Object.values(readMastery())) {
+        const entry = masteryEntry(raw);
+        if (!entry.g) continue;
+        if (effectiveGrade(entry) === 3) solid += 1;
+        if (entry.g === 3 && (entry.t || 0) >= weekAgo) week += 1;
+    }
+    return { solid, total: TOTAL_VERSES, week };
 }
 function setMastery(surah, verse, grade) {
     const map = readMastery();
@@ -4499,6 +4522,14 @@ function paintHome(chapters) {
             h('a', { class: 'button button-secondary', href: `#/surah/${goal.surah}/${goal.number}`,
                 onclick: () => { try { localStorage.setItem(HIFZ_KEY, '1'); } catch (error) { /* storage may be blocked */ } } }, t('goal_open'))));
     }
+    const meter = masteryMeterStats();
+    view.append(h('div', { class: 'mastery-meter' },
+        h('div', { class: 'meter-head' },
+            h('strong', { text: t('meter_title') }),
+            h('span', { class: 'meter-nums', text: `${arabicNumber(meter.solid)} ${t('meter_of')} ${arabicNumber(meter.total)}` })),
+        h('div', { class: 'meter-bar' },
+            h('div', { class: 'meter-fill', style: `width:${Math.min(100, Math.max(meter.solid ? 1 : 0, (meter.solid / meter.total) * 100))}%` })),
+        meter.week ? h('p', { class: 'meter-week', text: `${t('meter_week')}: +${arabicNumber(meter.week)}` }) : null));
     const reviewCount = reviewQueue().length;
     const forecastCount = reviewForecast(3);
     if (reviewCount || forecastCount) {
