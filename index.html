@@ -721,6 +721,8 @@ html[dir='rtl'] .result-arrow { display: inline-block; transform: scaleX(-1); }
 .hero-streak svg { width: 13px; height: 13px; display: block; }
 .hero-kicker { margin: 0 0 8px; font-size: 12px; font-weight: 700; letter-spacing: .06em; opacity: .8; }
 .hero-ayah { margin: 0; font-family: var(--arabic); font-size: 23px; line-height: 2; }
+.hero-share-btn { margin-top: 12px; display: inline-flex; align-items: center; gap: 7px; padding: 8px 16px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--on-brand) 30%, transparent); background: color-mix(in srgb, var(--on-brand) 12%, transparent); color: inherit; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.hero-share-btn svg { width: 15px; height: 15px; }
 .hero-ref { margin: 8px 0 0; font-size: 12.5px; opacity: .85; }
 .hero-continue {
     display: flex;
@@ -1354,6 +1356,7 @@ const STR = {
         notify_ayah: 'آية اليوم', notify_wird: 'تذكير الورد اليومي', notify_prayer: 'مواقيت الصلاة', notify_kahf: 'تذكير سورة الكهف',
         st_settings: 'الإعدادات',        st_settings_note: 'تُحفظ كلها على جهازك',        st_reading: 'القراءة',        st_font: 'حجم خط الآيات',        st_tafsir_sec: 'التفسير',        st_tafsir_btn: 'زر التفسير في السورة',
         search_results: 'نتائج البحث',
+        cont_from: 'تابع من سورة', cont_reading: 'تابع القراءة', hero_share: 'شارك آية اليوم',
         cnt_surahs: 'سورة',
         notify_prayer_ok: 'تنبيه قبل كل صلاة بـ ١٥ دقيقة وعند الأذان، بحسب موقعك المحفوظ', notify_prayer_noloc: 'تحتاج تحديد موقعك من شاشة الصلاة أولًا',
         notify_state_on_native: 'التنبيهات مفعّلة وتشتغل محليًا على جهازك، حتى لو أقفلت التطبيق.', notify_state_off_native: 'التنبيهات اختيارية وتشتغل محليًا على جهازك من داخل التطبيق.',
@@ -1467,6 +1470,7 @@ const STR = {
         notify_ayah: 'Verse of the day', notify_wird: 'Daily wird reminder', notify_prayer: 'Prayer times', notify_kahf: 'Surah Al-Kahf reminder',
         st_settings: 'Settings',        st_settings_note: 'All saved on your device',        st_reading: 'Reading',        st_font: 'Verse font size',        st_tafsir_sec: 'Tafsir',        st_tafsir_btn: 'Tafsir button in the surah',
         search_results: 'Search results',
+        cont_from: 'Continue from surah', cont_reading: 'Continue reading', hero_share: 'Share the verse of the day',
         cnt_surahs: 'surahs',
         notify_prayer_ok: 'A reminder 15 minutes before each prayer and at the adhan, based on your saved location', notify_prayer_noloc: 'Set your location from the prayer screen first',
         notify_state_on_native: 'Notifications are on and run locally on your device, even when the app is closed.', notify_state_off_native: 'Notifications are optional and run locally on your device from inside the app.',
@@ -3857,12 +3861,12 @@ function paintHome(chapters) {
     const heroRef = h('p', { class: 'hero-ref' });
     const streak = readStreak();
     const streakChip = streak > 0 ? h('span', { class: 'hero-streak' }, icon(ICONS.star), h('span', { text: `${t('streak_since')} ${arabicNumber(streak)} ${daysWord(streak)}` })) : null;
-    hero.append(h('div', { class: 'hero-kicker-row' }, h('p', { class: 'hero-kicker', text: 'آية اليوم' }), streakChip), heroAyah, heroRef);
+    hero.append(h('div', { class: 'hero-kicker-row' }, h('p', { class: 'hero-kicker', text: t('notify_ayah') }), streakChip), heroAyah, heroRef);
     if (state.last) {
         const lastChapter = chapters ? chapters.find((item) => item.id === state.last.surah) : null;
         hero.append(h('a', { class: 'hero-continue', href: `#/surah/${state.last.surah}` },
             h('span', {},
-                h('span', { class: 'hero-continue-title', text: lastChapter ? `تابع من سورة ${lastChapter.name_arabic}` : 'تابع القراءة' }),
+                h('span', { class: 'hero-continue-title', text: lastChapter ? `${t('cont_from')} ${lastChapter.name_arabic}` : t('cont_reading') }),
                 h('span', { class: 'hero-continue-meta', text: `${t('stopped_at')} ${arabicNumber(state.last.verse)}` })),
             h('span', { class: 'hero-skip', text: '←' })));
     }
@@ -3873,7 +3877,13 @@ function paintHome(chapters) {
         if (!daily) throw new Error('daily');
         heroAyah.textContent = daily.text;
         const dailyChapter = chapters ? chapters.find((item) => item.id === daily.surah) : null;
-        heroRef.textContent = `${dailyChapter ? `سورة ${dailyChapter.name_arabic}` : ''} · الآية ${arabicNumber(daily.verse)}`;
+        hero.append(h('button', {
+            type: 'button', class: 'hero-share-btn',
+            onclick: () => shareVerse(
+                { id: daily.surah, name_arabic: dailyChapter ? dailyChapter.name_arabic : String(daily.surah) },
+                { text: daily.text, number: daily.verse }),
+        }, icon(ICONS.share), h('span', { text: t('hero_share') })));
+        heroRef.textContent = `${dailyChapter ? `${t('surah_word')} ${dailyChapter.name_arabic}` : ''} · ${t('bm_verse')} ${arabicNumber(daily.verse)}`;
     }).catch(() => {
         // No verse is ever invented: if the source does not answer, the hero shows only reading progress.
         heroAyah.remove();
