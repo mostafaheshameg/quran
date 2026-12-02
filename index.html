@@ -1374,6 +1374,7 @@ const STR = {
         notify_ayah: 'آية اليوم', notify_wird: 'تذكير الورد اليومي', notify_prayer: 'مواقيت الصلاة', notify_kahf: 'تذكير سورة الكهف',
         st_settings: 'الإعدادات',        st_settings_note: 'تُحفظ كلها على جهازك',        st_reading: 'القراءة',        st_font: 'حجم خط الآيات',        st_tafsir_sec: 'التفسير',        st_tafsir_btn: 'زر التفسير في السورة',
         search_results: 'نتائج البحث',
+        cont_from_page: 'تابع من صفحة', cont_from_juz: 'تابع من الجزء',
         toast_next_surah: 'يكمل تلقائيًا إلى السورة التالية',
         hifz_show_all: 'إظهار الكل', hifz_hide_all: 'إخفاء الكل',
         audio_trans: 'ترجمة صوتية: ',
@@ -1492,6 +1493,7 @@ const STR = {
         notify_ayah: 'Verse of the day', notify_wird: 'Daily wird reminder', notify_prayer: 'Prayer times', notify_kahf: 'Surah Al-Kahf reminder',
         st_settings: 'Settings',        st_settings_note: 'All saved on your device',        st_reading: 'Reading',        st_font: 'Verse font size',        st_tafsir_sec: 'Tafsir',        st_tafsir_btn: 'Tafsir button in the surah',
         search_results: 'Search results',
+        cont_from_page: 'Continue from page', cont_from_juz: 'Continue from juz',
         toast_next_surah: 'Continuing to the next surah',
         hifz_show_all: 'Reveal all', hifz_hide_all: 'Hide all',
         audio_trans: 'Audio translation: ',
@@ -1848,6 +1850,7 @@ function transLabel(item) {
     return mb ? `${item.label} (${formatMb(mb)})` : item.label;
 }
 const LAST_KEY = 'quran.last-read.v1';
+const RECENT_KEY = 'quran.recent-read.v1';
 const HIFZ_KEY = 'quran.hifz.v1';
 const ARABIC_DIGITS = '٠١٢٣٤٥٦٧٨٩';
 
@@ -2514,8 +2517,21 @@ function readLast() {
     }
 }
 
+// The hero's continue card follows whichever reading mode (surah, mushaf page or juz) was used last.
+function saveRecent(entry) {
+    try { localStorage.setItem(RECENT_KEY, JSON.stringify({ ...entry, ts: Date.now() })); } catch (error) { /* storage may be off */ }
+}
+function readRecent() {
+    try {
+        const parsed = JSON.parse(localStorage.getItem(RECENT_KEY) || 'null');
+        if (parsed && (parsed.type === 'surah' || parsed.type === 'page' || parsed.type === 'juz') && Number.isInteger(parsed.id)) return parsed;
+    } catch (error) { /* storage may be off */ }
+    return null;
+}
+
 function saveLast(surah, verse) {
     state.last = { surah, verse };
+    saveRecent({ type: 'surah', id: surah, verse });
     try { localStorage.setItem(LAST_KEY, JSON.stringify(state.last)); } catch (error) { /* storage may be off */ }
     queuePush();
     maybeCelebrateWird();
@@ -3081,6 +3097,7 @@ async function showPage(n) {
         const page = await loadPage(n);
         if (mine !== token) return;
         state.page = page;
+        saveRecent({ type: 'page', id: n });
         paintPage(n, page, false);
     } catch (error) {
         if (mine !== token) return;
@@ -3918,12 +3935,27 @@ function paintHome(chapters) {
     const streak = readStreak();
     const streakChip = streak > 0 ? h('span', { class: 'hero-streak' }, icon(ICONS.star), h('span', { text: `${t('streak_since')} ${arabicNumber(streak)} ${daysWord(streak)}` })) : null;
     hero.append(h('div', { class: 'hero-kicker-row' }, h('p', { class: 'hero-kicker', text: t('notify_ayah') }), streakChip), heroAyah, heroRef);
-    if (state.last) {
-        const lastChapter = chapters ? chapters.find((item) => item.id === state.last.surah) : null;
-        hero.append(h('a', { class: 'hero-continue', href: `#/surah/${state.last.surah}` },
+    let recent = readRecent();
+    if (!recent && state.last) recent = { type: 'surah', id: state.last.surah, verse: state.last.verse };
+    if (recent) {
+        let href = `#/surah/${recent.id || 1}`;
+        let title = t('cont_reading');
+        let meta = '';
+        if (recent.type === 'page') {
+            href = `#/page/${recent.id}`;
+            title = `${t('cont_from_page')} ${arabicNumber(recent.id)}`;
+        } else if (recent.type === 'juz') {
+            href = `#/juz/${recent.id}`;
+            title = `${t('cont_from_juz')} ${arabicNumber(recent.id)}`;
+        } else {
+            const lastChapter = chapters ? chapters.find((item) => item.id === recent.id) : null;
+            title = lastChapter ? `${t('cont_from')} ${lastChapter.name_arabic}` : t('cont_reading');
+            if (recent.verse) meta = `${t('stopped_at')} ${arabicNumber(recent.verse)}`;
+        }
+        hero.append(h('a', { class: 'hero-continue', href },
             h('span', {},
-                h('span', { class: 'hero-continue-title', text: lastChapter ? `${t('cont_from')} ${lastChapter.name_arabic}` : t('cont_reading') }),
-                h('span', { class: 'hero-continue-meta', text: `${t('stopped_at')} ${arabicNumber(state.last.verse)}` })),
+                h('span', { class: 'hero-continue-title', text: title }),
+                meta ? h('span', { class: 'hero-continue-meta', text: meta }) : null),
             h('span', { class: 'hero-skip', text: '←' })));
     }
     view.append(hero);
@@ -3944,7 +3976,7 @@ function paintHome(chapters) {
         // No verse is ever invented: if the source does not answer, the hero shows only reading progress.
         heroAyah.remove();
         heroRef.remove();
-        if (!state.last) hero.remove();
+        if (!recent) hero.remove();
     });
 
     const search = h('input', {
@@ -4660,6 +4692,7 @@ function paintJuz(n, juz, failed) {
     }
 
     state.juz = juz;
+    saveRecent({ type: 'juz', id: n });
     markActivity();
     const audioBar = h('div', { class: 'audio-bar', id: 'audio-bar' },
         h('div', { class: 'audio-row' },
@@ -5193,7 +5226,7 @@ function khatmaProfileSection(chapters) {
 
 
 
-const SYNC_KEYS = [SETTINGS_KEY, PROFILE_KEY, BOOKMARKS_KEY, ACTIVITY_KEY, LAST_KEY, THEME_KEY, RECITER_KEY, TRANS_KEY, PLACE_KEY, KHATMA_KEY, FACE_KEY, PINS_KEY];
+const SYNC_KEYS = [SETTINGS_KEY, PROFILE_KEY, BOOKMARKS_KEY, ACTIVITY_KEY, LAST_KEY, RECENT_KEY, THEME_KEY, RECITER_KEY, TRANS_KEY, PLACE_KEY, KHATMA_KEY, FACE_KEY, PINS_KEY];
 const RAW_SYNC_KEYS = new Set([THEME_KEY, RECITER_KEY, TRANS_KEY, FACE_KEY]); // stored as plain strings, not JSON
 const KAABA = { lat: 21.422487, lon: 39.826206 };
 const DEFAULT_PLACE = { lat: 30.9692, lon: 31.1681, label: 'المحلة الكبرى (موقع افتراضي)' };
