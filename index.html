@@ -1117,6 +1117,9 @@ html[data-face="modern"] .avatar-btn { border-radius: 14px; }
 .word-pop .wp-w { font-family: 'Amiri Quran', serif; font-size: 24px; line-height: 1.5; }
 .word-pop .wp-m { direction: ltr; font-size: 14px; opacity: .92; margin-top: 2px; }
 .verses.hifz .ayah { cursor: pointer; }
+.hifz-hint { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; padding: 10px 14px; border-radius: var(--radius); background: color-mix(in srgb, var(--accent) 8%, var(--bg)); color: var(--accent); font-size: 13px; font-weight: 700; }
+.hifz-hint svg { width: 16px; height: 16px; flex: none; }
+.hifz-hint[hidden] { display: none; }
 
 .heat {
     display: grid; grid-auto-flow: column;
@@ -1357,6 +1360,7 @@ const STR = {
         notify_ayah: 'آية اليوم', notify_wird: 'تذكير الورد اليومي', notify_prayer: 'مواقيت الصلاة', notify_kahf: 'تذكير سورة الكهف',
         st_settings: 'الإعدادات',        st_settings_note: 'تُحفظ كلها على جهازك',        st_reading: 'القراءة',        st_font: 'حجم خط الآيات',        st_tafsir_sec: 'التفسير',        st_tafsir_btn: 'زر التفسير في السورة',
         search_results: 'نتائج البحث',
+        hifz_hint: 'الآيات مموّهة للتسميع. اضغط أي آية لإظهارها، واضغطها مرة أخرى لإخفائها.',
         cont_from: 'تابع من سورة', cont_reading: 'تابع القراءة', hero_share: 'شارك آية اليوم',
         cnt_surahs: 'سورة',
         notify_prayer_ok: 'تنبيه قبل كل صلاة بـ ١٥ دقيقة وعند الأذان، بحسب موقعك المحفوظ', notify_prayer_noloc: 'تحتاج تحديد موقعك من شاشة الصلاة أولًا',
@@ -1471,6 +1475,7 @@ const STR = {
         notify_ayah: 'Verse of the day', notify_wird: 'Daily wird reminder', notify_prayer: 'Prayer times', notify_kahf: 'Surah Al-Kahf reminder',
         st_settings: 'Settings',        st_settings_note: 'All saved on your device',        st_reading: 'Reading',        st_font: 'Verse font size',        st_tafsir_sec: 'Tafsir',        st_tafsir_btn: 'Tafsir button in the surah',
         search_results: 'Search results',
+        hifz_hint: 'Verses are blurred for recitation practice. Tap any verse to reveal it; tap again to hide it.',
         cont_from: 'Continue from surah', cont_reading: 'Continue reading', hero_share: 'Share the verse of the day',
         cnt_surahs: 'surahs',
         notify_prayer_ok: 'A reminder 15 minutes before each prayer and at the adhan, based on your saved location', notify_prayer_noloc: 'Set your location from the prayer screen first',
@@ -1983,6 +1988,7 @@ const ICONS = {
     bookmark: ['M7 4h10v16l-5-3.6L7 20z'],
     palette: ['M12 4a8 8 0 1 0 0 16c1.4 0 2-.9 2-1.8 0-.6-.2-1-.5-1.4-.3-.3-.5-.7-.5-1.1 0-.9.8-1.7 1.8-1.7h1.9a3.3 3.3 0 0 0 3.3-3.3C20 6.9 16.4 4 12 4z', 'M7.8 11h.01', 'M10.6 7.8h.01', 'M15.2 8.8h.01'],
     search: ['M10.8 4.8a6 6 0 1 0 0 12 6 6 0 0 0 0-12z', 'M20 20l-4.6-4.6'],
+    eye: ['M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z', 'M9.5 12a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0'],
     play: ['M8.5 5.8v12.4c0 .8.9 1.3 1.6.9l9.6-6.2c.6-.4.6-1.4 0-1.8L10.1 4.9c-.7-.4-1.6.1-1.6.9z'],
     pause: ['M9 6v12', 'M15 6v12'],
     tafsir: ['M6.5 3.5h8l3 3V20a.5.5 0 0 1-.5.5H7a.5.5 0 0 1-.5-.5z', 'M9.5 11.5h5', 'M9.5 15.5h5'],
@@ -4116,12 +4122,15 @@ function paintReader(id, surah, failed) {
         },
     }, RECITERS.map((item) => h('option', { value: item.id, text: item.name, selected: state.reciter === item.id })));
 
+    const hifzHint = h('p', { class: 'hifz-hint', hidden: true }, icon(ICONS.eye), h('span', { text: t('hifz_hint') }));
     const hifzToggle = h('button', {
         type: 'button', class: 'button button-secondary', 'aria-pressed': 'false',
         onclick: () => {
             const on = verses.classList.toggle('hifz');
             hifzToggle.classList.toggle('is-playing', on);
             hifzToggle.setAttribute('aria-pressed', String(on));
+            hifzHint.hidden = !on;
+            if (!on) for (const row of verses.querySelectorAll('.ayah.revealed')) row.classList.remove('revealed');
         },
     }, t('hifz'));
     const wordsToggle = h('button', {
@@ -4304,6 +4313,7 @@ function paintReader(id, surah, failed) {
             tafsirOn ? tafsirPanel : null);
         verses.append(row);
     }
+    view.append(hifzHint);
     view.append(verses);
 
     if (state.translation !== 'none') {
