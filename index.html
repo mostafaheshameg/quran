@@ -1192,6 +1192,9 @@ html[data-face="modern"] .avatar-btn { border-radius: 14px; }
 .mode-done { font-size: 12px; font-weight: 700; color: #b07d10; }
 .listen-card { background: color-mix(in srgb, var(--brand-2) 7%, var(--bg)); border-color: color-mix(in srgb, var(--brand-2) 28%, var(--line)); }
 .listen-card .meter-bar { margin: 8px 0 4px; }
+.reciter-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.reciter-chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border: 1px solid var(--line); border-radius: 999px; font-size: 11.5px; font-weight: 700; }
+.reciter-dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
 .bridge-backdrop { position: fixed; inset: 0; z-index: 70; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.45); padding: 20px; }
 .bridge-card { background: var(--bg); border: 1px solid color-mix(in srgb, #b07d10 45%, var(--line)); border-radius: 18px; padding: 22px 18px; text-align: center; max-width: 330px; width: 100%; display: grid; gap: 10px; box-shadow: 0 18px 50px rgba(0,0,0,.25); }
 .bridge-line { margin: 0; font-weight: 700; }
@@ -3406,12 +3409,28 @@ function currentPlayingKey() {
     if (state.open !== null && state.playing !== null) return `${state.open}:${state.playing}`;
     return null;
 }
+const LISTEN_RECITER_KEY = 'quran.listenrec.v1';
 function markListened(key) {
     if (!key) return;
     const set = readListened();
-    if (set.has(key)) return;
     set.add(key);
     try { localStorage.setItem(LISTEN_KEY, JSON.stringify([...set])); } catch (error) { /* storage may be off */ }
+    // Reciter fingerprint: which voice each fully heard verse was heard in.
+    try {
+        const map = JSON.parse(localStorage.getItem(LISTEN_RECITER_KEY) || '{}');
+        const mine = new Set(Array.isArray(map[state.reciter]) ? map[state.reciter] : []);
+        mine.add(key);
+        map[state.reciter] = [...mine];
+        localStorage.setItem(LISTEN_RECITER_KEY, JSON.stringify(map));
+    } catch (error) { /* storage may be off */ }
+}
+function reciterListenStats() {
+    let map = {};
+    try { map = JSON.parse(localStorage.getItem(LISTEN_RECITER_KEY) || '{}') || {}; } catch (error) { map = {}; }
+    return RECITERS
+        .map((item) => ({ id: item.id, name: item.name, count: Array.isArray(map[item.id]) ? map[item.id].length : 0 }))
+        .filter((item) => item.count > 0)
+        .sort((a, b) => b.count - a.count);
 }
 function listenStats() {
     return { heard: readListened().size, total: TOTAL_VERSES };
@@ -4900,7 +4919,15 @@ function paintHome(chapters) {
                 h('div', { class: 'meter-fill', style: `width:${Math.min(100, Math.max(heard.heard ? 1 : 0, (heard.heard / heard.total) * 100))}%` })),
             h('p', { text: heard.heard
                 ? `${t('listen_heard')}: ${arabicNumber(heard.heard)} ${t('meter_of')} ${arabicNumber(heard.total)}`
-                : t('listen_empty') }))));
+                : t('listen_empty') }),
+            (() => {
+                const voices = reciterListenStats();
+                if (!voices.length) return null;
+                const dots = ['#b07d10', '#14504f', '#3d8b62', '#7a5230'];
+                return h('div', { class: 'reciter-row' }, voices.map((voice, i) => h('span', { class: 'reciter-chip' },
+                    h('span', { class: 'reciter-dot', style: `background:${dots[i % dots.length]}` }),
+                    h('span', { text: `${voice.name} · ${arabicNumber(voice.count)}` }))));
+            })())));
     loadDailyVerse().then((daily) => {
         if (!daily) throw new Error('daily');
         heroAyah.textContent = daily.text;
