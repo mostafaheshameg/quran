@@ -1330,6 +1330,10 @@ const STR = {
         pause: 'إيقاف مؤقت', resume: 'استئناف', resume_rec: 'استئناف التلاوة',
         repeat: 'تكرار', hifz: 'وضع الحفظ', words: 'معاني الكلمات (بالإنجليزية)',
         tools: 'أدوات السورة', ayah_copy: 'نسخ', ayah_share: 'مشاركة',
+        all_surahs: 'كل السور', surah_word: 'سورة', page_word: 'الصفحة',
+        hint_verse: 'اضغط رقم الآية لتحفظ موضعك، أو «استمع» لسماعها.',
+        hint_page: 'اسحب يمينًا للصفحة التالية ويسارًا للسابقة. اضغط رقم الآية لتحفظ موضعك، أو «استمع» لسماعها.',
+        hint_juz: 'اضغط رقم الآية لتحفظ موضعك، أو «استمع» لسماعها. التلاوة تكمل تلقائيًا إلى آخر الجزء.',
         save_audio: 'حفظ التلاوة بلا إنترنت', saved_audio: 'التلاوة محفوظة بلا إنترنت',
         jump_verse: 'اذهب إلى آية', jump_page: 'اذهب إلى صفحة', go: 'اذهب', find_in_surah: 'ابحث في السورة', search: 'ابحث',
         tafsir: 'تفسير', home_surahs: 'السور', home_juz: 'الأجزاء', home_pages: 'الصفحات', search_placeholder: 'ابحث باسم السورة أو رقمها',
@@ -1350,6 +1354,10 @@ const STR = {
         pause: 'Pause', resume: 'Resume', resume_rec: 'Resume recitation',
         repeat: 'Repeat', hifz: 'Memorization mode', words: 'Word meanings',
         tools: 'Surah tools', ayah_copy: 'Copy', ayah_share: 'Share',
+        all_surahs: 'All surahs', surah_word: 'Surah', page_word: 'Page',
+        hint_verse: 'Tap a verse number to save your place, or "Listen" to hear it.',
+        hint_page: 'Swipe to turn pages. Tap a verse number to save your place, or "Listen" to hear it.',
+        hint_juz: 'Tap a verse number to save your place, or "Listen" to hear it. Recitation continues to the end of the juz.',
         save_audio: 'Save recitation offline', saved_audio: 'Recitation saved offline',
         jump_verse: 'Go to verse', jump_page: 'Go to page', go: 'Go', find_in_surah: 'Search in surah', search: 'Search',
         tafsir: 'Tafsir', home_surahs: 'Surahs', home_juz: 'Juz', home_pages: 'Pages', search_placeholder: 'Search for a surah…',
@@ -2132,6 +2140,7 @@ function arabicNumber(value) {
 }
 
 function versesLabel(count) {
+    if (state.uiLang === 'en') return count === 1 ? '1 verse' : `${count} verses`;
     if (count === 1) return 'آية واحدة';
     if (count === 2) return 'آيتان';
     if (count >= 3 && count <= 10) return `${arabicNumber(count)} آيات`;
@@ -2139,6 +2148,7 @@ function versesLabel(count) {
 }
 
 function placeLabel(place) {
+    if (state.uiLang === 'en') return place === 'makkah' ? 'Makkah' : 'Madinah';
     return place === 'makkah' ? 'مكية' : 'مدنية';
 }
 
@@ -2904,7 +2914,7 @@ function paintPage(n, page, failed) {
     const view = h('div', { class: 'view reader' });
     renderTabBar('home');
 
-    const back = () => h('a', { class: 'nav-link', href: '#/' }, 'كل السور');
+    const back = () => h('a', { class: 'nav-link', href: '#/' }, t('all_surahs'));
     const previous = () => (n > 1 ? h('a', { class: 'nav-link', href: `#/page/${n - 1}` }, 'الصفحة السابقة') : null);
     const next = () => (n < TOTAL_PAGES ? h('a', { class: 'nav-link', href: `#/page/${n + 1}` }, 'الصفحة التالية') : null);
 
@@ -2935,12 +2945,12 @@ function paintPage(n, page, failed) {
     const header = h('header', { class: 'reader-head' },
         h('div', { class: 'reader-head-row' },
             h('div', {},
-                h('h1', { class: 'page-title', text: `الصفحة ${arabicNumber(n)}` }),
-                h('p', { class: 'page-meta', text: `صفحة ${arabicNumber(n)} من ${arabicNumber(TOTAL_PAGES)} · بترتيب المصحف` })),
+                h('h1', { class: 'page-title', text: `${t('page_word')} ${arabicNumber(n)}` }),
+                h('p', { class: 'page-meta', text: state.uiLang === 'en' ? `Page ${n} of ${TOTAL_PAGES} · mushaf order` : `صفحة ${arabicNumber(n)} من ${arabicNumber(TOTAL_PAGES)} · بترتيب المصحف` })),
             h('div', { class: 'head-actions' }, back())),
         audioBar);
     view.append(header);
-    view.append(h('p', { class: 'hint', text: 'اسحب يمينًا للصفحة التالية ويسارًا للسابقة. اضغط رقم الآية لتحفظ موضعك، أو «استمع» لسماعها.' }));
+    view.append(h('p', { class: 'hint', text: t('hint_page') }));
 
     const pageJumpInput = h('input', { type: 'number', class: 'repeat-input', min: '1', max: String(TOTAL_PAGES), inputmode: 'numeric', 'aria-label': 'رقم الصفحة' });
     const pageJump = (() => {
@@ -3824,7 +3834,7 @@ function paintReader(id, surah, failed) {
     const view = h('div', { class: 'view reader' });
     renderTabBar('home');
 
-    const back = () => h('a', { class: 'nav-link', href: '#/' }, 'كل السور');
+    const back = () => h('a', { class: 'nav-link', href: '#/' }, t('all_surahs'));
     const previous = () => (id > 1 ? h('a', { class: 'nav-link', href: `#/surah/${id - 1}` }, 'السورة السابقة') : null);
     const next = () => (id < 114 ? h('a', { class: 'nav-link', href: `#/surah/${id + 1}` }, 'السورة التالية') : null);
 
@@ -3932,7 +3942,7 @@ function paintReader(id, surah, failed) {
     const header = h('header', { class: 'reader-head' },
         h('div', { class: 'reader-head-row' },
             h('div', {},
-                h('h1', { class: 'page-title', text: `سورة ${chapter.name_arabic}` }),
+                h('h1', { class: 'page-title', text: `${t('surah_word')} ${chapter.name_arabic}` }),
                 h('p', { class: 'page-meta', text: `${versesLabel(chapter.verses_count)} · ${placeLabel(chapter.revelation_place)}` })),
             h('div', { class: 'head-actions' }, back())),
         h('div', { class: 'audio-bar', id: 'audio-bar' },
@@ -4011,7 +4021,7 @@ function paintReader(id, surah, failed) {
         else loadBasmala().then((text) => { const node = document.getElementById('basmala'); if (node) node.textContent = text; }).catch(() => { const node = document.getElementById('basmala'); if (node) node.remove(); });
     }
 
-    view.append(h('p', { class: 'hint', text: 'اضغط رقم الآية لتحفظ موضعك، أو «استمع» لسماعها.' }));
+    view.append(h('p', { class: 'hint', text: t('hint_verse') }));
 
     const position = state.last && state.last.surah === id ? state.last.verse : null;
     const tafsirOn = readSettings().tafsir;
@@ -4346,9 +4356,9 @@ function paintJuz(n, juz, failed) {
     view.append(h('header', { class: 'page-head' },
         h('div', { class: 'head-row' },
             h('div', {},
-                h('h1', { class: 'page-title', text: `الجزء ${JUZ_NAMES[n - 1]}` }),
+                h('h1', { class: 'page-title', text: state.uiLang === 'en' ? `Juz ${n}` : `الجزء ${JUZ_NAMES[n - 1]}` }),
                 h('p', { class: 'page-meta', text: juz ? `${versesLabel(juz.verses.length)} · يبدأ من ${surahNameOf(juz.chapters, juz.verses[0].surah)}` : ' ' })),
-            h('div', { class: 'head-actions' }, h('a', { class: 'nav-link', href: '#/' }, 'كل السور'))),
+            h('div', { class: 'head-actions' }, h('a', { class: 'nav-link', href: '#/' }, t('all_surahs')))),
         h('div', { class: 'juz-nav' }, prev(), next())));
 
     if (failed) {
@@ -4373,7 +4383,7 @@ function paintJuz(n, juz, failed) {
             h('span', { class: 'audio-status', 'data-status': '', role: 'status', text: `بصوت ${reciterName()}` })),
         h('p', { class: 'audio-error', 'data-audio-error': '', hidden: true, role: 'alert', text: 'لم يصل تسجيل هذه الآية. تحقق من اتصالك بالإنترنت، ثم حاول مرة أخرى.' }));
     view.append(audioBar);
-    view.append(h('p', { class: 'hint', text: 'اضغط رقم الآية لتحفظ موضعك، أو «استمع» لسماعها. التلاوة تكمل تلقائيًا إلى آخر الجزء.' }));
+    view.append(h('p', { class: 'hint', text: t('hint_juz') }));
 
     const tafsirOn = readSettings().tafsir;
     const verses = h('div', { class: 'verses' });
@@ -4435,7 +4445,7 @@ function paintJuz(n, juz, failed) {
     }
     view.append(verses);
     { const ad = adSlot('end'); if (ad) view.append(ad); }
-    view.append(h('nav', { class: 'nav nav-bottom' }, h('a', { class: 'nav-link', href: '#/' }, 'كل السور'), h('span', { class: 'nav-pages' }, prev(), next())));
+    view.append(h('nav', { class: 'nav nav-bottom' }, h('a', { class: 'nav-link', href: '#/' }, t('all_surahs')), h('span', { class: 'nav-pages' }, prev(), next())));
     view.append(h('footer', { class: 'page-foot' },
         h('p', { text: 'النص العثماني والتلاوة والتفسير من واجهة Quran.com، وتُجلب من المصدر. آخر موضع تقف عنده محفوظ على هذا الجهاز.' })));
 
@@ -4491,7 +4501,7 @@ function paintSearch(query, chapters, result, failed) {
             h('div', {},
                 h('h1', { class: 'page-title', text: 'بحث في الآيات' }),
                 h('p', { class: 'page-meta', text: result ? `${arabicNumber(result.results.length)} من ${arabicNumber(result.total_results)} نتيجة` : ' ' })),
-            h('div', { class: 'head-actions' }, h('a', { class: 'nav-link', href: '#/' }, 'كل السور'))),
+            h('div', { class: 'head-actions' }, h('a', { class: 'nav-link', href: '#/' }, t('all_surahs')))),
         h('div', { class: 'search-box' }, field)));
 
     if (failed) {
@@ -5531,7 +5541,7 @@ function showGuides(id) {
                 h('span', { class: 'guide-card-blurb', text: item.blurb }))));
         }
         view.append(list);
-        view.append(h('nav', { class: 'nav nav-bottom' }, h('a', { class: 'nav-link', href: '#/' }, 'كل السور')));
+        view.append(h('nav', { class: 'nav nav-bottom' }, h('a', { class: 'nav-link', href: '#/' }, t('all_surahs'))));
     } else {
         view.append(h('header', { class: 'page-head' },
             h('a', { class: 'nav-link', href: '#/guides' }, 'كل الأدلة'),
