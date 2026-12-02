@@ -1146,6 +1146,10 @@ html[data-face="modern"] .avatar-btn { border-radius: 14px; }
 .ayah[data-grade="3"] .ayah-num { box-shadow: 0 0 0 2px #1e7b4f88; }
 .ayah[data-grade="2"] .ayah-num { box-shadow: 0 0 0 2px #b07d1088; }
 .ayah[data-grade="1"] .ayah-num { box-shadow: 0 0 0 2px #b3261e88; }
+.verses.hifz .ayah[data-whisper] .ayah-num { animation: whisper-pulse 3.2s ease-in-out infinite; }
+@keyframes whisper-pulse { 0%, 100% { box-shadow: 0 0 0 2px #1e7b4f88; } 50% { box-shadow: 0 0 0 6px #b07d1066; } }
+@media (prefers-reduced-motion: reduce) { .verses.hifz .ayah[data-whisper] .ayah-num { animation: none; box-shadow: 0 0 0 2px #1e7b4f88, 0 0 0 5px #b07d1055; } }
+.whisper-card { background: color-mix(in srgb, var(--brand) 8%, var(--bg)); border-color: color-mix(in srgb, var(--brand) 30%, var(--line)); }
 .chain-btn { color: #7a4fa3; border-color: #7a4fa355; }
 .recite-btn { color: var(--accent); border-color: var(--accent); }
 .review-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin: 10px 0; }
@@ -1206,7 +1210,6 @@ html[data-face="modern"] .avatar-btn { border-radius: 14px; }
 .reciter-dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
 .majlis-line { margin: 8px 0 0; font-weight: 700; font-size: 13px; color: #b07d10; }
 .recite-hint { display: block; font-weight: 700; font-size: 12.5px; margin: 4px 0 2px; }
-.recite-code { display: block; font-size: 11px; color: var(--muted); direction: ltr; text-align: end; }
 .recite-fallback { display: inline-flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 6px; }
 .seed-row { margin-top: 10px; border-top: 1px dashed color-mix(in srgb, #b07d10 35%, var(--line)); padding-top: 10px; display: grid; gap: 8px; justify-items: start; }
 .seed-line { margin: 0; font-weight: 700; font-size: 13px; }
@@ -1529,6 +1532,7 @@ const STR = {
         act_hint: 'كل مربع مضيء يومٌ قرأت أو سمعت أو حفظت فيه. اضغط يومًا لترى ماذا فعلت فيه.',
         act_read: 'قراءة', act_listen: 'استماع', act_hifz: 'حفظ', act_none: 'لا نشاط مسجّل', act_pick: 'اضغط يومًا لعرض تفاصيله',
         weekcard_title: 'بطاقة الأسبوع', weekcard_practiced: 'آيات تدرّبت عليها', weekcard_solid: 'أتقنتَ منها', weekcard_listened: 'آيات سمعتها', weekcard_share: 'شارك بطاقتك',
+        whisper_title: 'همسة تثبيت', whisper_open: 'اقرأها بصوتك', whisper_done: 'ثبتَت من جديد',
         bridge_done: 'أتممتَ', bridge_next: 'الآن', bridge_skip: 'تابع الآن',
         listen_title: 'رفيق الاستماع', listen_heard: 'استمعتَ إلى', listen_empty: 'استمع لأي آية حتى نهايتها لتبدأ ختمة استماعك',
         mode_q: 'كيف تلوْتَها؟', mode_recall: 'من ذاكرتي', mode_follow: 'باتباع النص', mode_recall_done: 'سُجّلت: تسميع من الذاكرة', mode_follow_done: 'سُجّلت تتبعًا — تُحسب إتقانًا كاملًا حين تتلوها من ذاكرتك',
@@ -1537,7 +1541,7 @@ const STR = {
         tree_title: 'شجرة الحفظ', tree_hint: 'كل آية تتقنها ورقة، وكل سورة تكملها ثمرة. شجرتك تنمو معك.', tree_empty: 'احفظ أول آية لتنبت شجرتك',
         review_title: 'راجع قبل أن تنسى', review_fading: 'آيات تحتاج مراجعة', review_open: 'ابدأ الجلسة',
         review_listen: 'استمع للمراجعة', review_listen_stop: 'أوقف الجلسة',
-        recite_test: 'اختبر تلاوتك', recite_stop: 'أوقف وقيّمني', mic_check: 'فحص المايك', mic_ok: 'المايك شغال. اضغط «اختبر تلاوتك» وابدأ.',
+        recite_test: 'اختبر تلاوتك', recite_stop: 'أوقف وقيّمني', mic_check: 'فحص المايك', mic_checking: 'جارٍ فحص المايك…', mic_ok: 'المايك شغال. اضغط «اختبر تلاوتك» وابدأ.',
         recite_err_notallowed: 'المتصفح مانع المايك. اضغط علامة القفل جنب رابط الموقع واسمح بالمايكروفون، وبعدين جرّب تاني.',
         recite_err_service: 'خدمة التعرّف على الصوت مش متاحة في المتصفح ده. جرّب أحدث متصفح كروم على أندرويد.',
         recite_err_network: 'التعرّف على الصوت محتاج إنترنت شغال. اتأكد من الشبكة وجرّب تاني.',
@@ -1545,7 +1549,7 @@ const STR = {
         recite_err_capture: 'مفيش مايك اشتغل. لو في سماعة بلوتوث متوصلة، افصلها وجرّب مايك الموبايل.',
         recite_err_lang: 'العربي مش مدعوم في التعرّف هنا. حدّث المتصفح وجرّب تاني.',
         recite_err_unsupported: 'المتصفح ده مفيهوش تعرّف على الصوت. جرّب كروم على أندرويد.',
-        recite_err_unknown: 'حصل خطأ في التعرّف على الصوت ({code}). جرّب تاني.',
+        recite_err_unknown: 'حصل خطأ في التعرّف على الصوت. جرّب تاني.',
         recite_fallback_q: 'تقدر تقيّم نفسك:', recite_fb3: 'صح', recite_fb2: 'قريب', recite_fb1: 'محتاج مراجعة', recite_listening: 'أستمع… تلوَ الآية', recite_no_support: 'التعرّف على الصوت غير متوفر في هذا المتصفح، قيّم نفسك بالأزرار', recite_offline: 'التعرّف على الصوت يحتاج اتصالًا بالإنترنت، قيّم نفسك بالأزرار', recite_error: 'تعذّر الاستماع بوضوح، حاول مرة أخرى', recite_result_right: 'تلاوة صحيحة', recite_result_almost: 'قريبة، راجع الكلمات الناقصة', recite_result_wrong: 'تحتاج مراجعة', recite_missed: 'كلمات لم تُسمع:',
         cloze_btn: 'اخفِ كلمة', cloze_reveal: 'اضغط لإظهار الكلمة',
         recent_searches: 'بحثت سابقًا عن',
@@ -1692,6 +1696,7 @@ const STR = {
         act_hint: 'Each lit square is a day you read, listened or memorized. Tap a day to see what you did.',
         act_read: 'reading', act_listen: 'listening', act_hifz: 'memorization', act_none: 'no recorded activity', act_pick: 'Tap a day for its details',
         weekcard_title: 'Your week', weekcard_practiced: 'Verses practiced', weekcard_solid: 'mastered', weekcard_listened: 'Verses heard', weekcard_share: 'Share your card',
+        whisper_title: 'A quiet whisper', whisper_open: 'Recite it aloud', whisper_done: 'settled anew',
         bridge_done: 'You finished', bridge_next: 'Next', bridge_skip: 'Continue now',
         listen_title: 'Listening companion', listen_heard: 'Listened to', listen_empty: 'Play any verse to its end to start your listening khatma',
         mode_q: 'How did you recite it?', mode_recall: 'From memory', mode_follow: 'Reading along', mode_recall_done: 'Saved: recalled from memory', mode_follow_done: 'Saved as reading along — it counts as fully mastered once you recite it from memory',
@@ -1700,7 +1705,7 @@ const STR = {
         tree_title: 'Memorization tree', tree_hint: 'Every mastered verse is a leaf; every completed surah is a fruit. Your tree grows with you.', tree_empty: 'Memorize your first verse and your tree will sprout',
         review_title: 'Review before you forget', review_fading: 'Verses needing review', review_open: 'Start the session',
         review_listen: 'Listen to the review', review_listen_stop: 'Stop the session',
-        recite_test: 'Test my recitation', recite_stop: 'Stop and grade me', mic_check: 'Check the mic', mic_ok: 'Mic works. Tap "Test my recitation" and start.',
+        recite_test: 'Test my recitation', recite_stop: 'Stop and grade me', mic_check: 'Check the mic', mic_checking: 'Checking the mic…', mic_ok: 'Mic works. Tap "Test my recitation" and start.',
         recite_err_notallowed: 'The browser blocked the mic. Tap the lock icon next to the site address, allow the microphone, then try again.',
         recite_err_service: 'Speech recognition is not available in this browser. Try the latest Chrome on Android.',
         recite_err_network: 'Speech recognition needs a working internet connection. Check your network and try again.',
@@ -1708,7 +1713,7 @@ const STR = {
         recite_err_capture: 'No microphone worked. If Bluetooth earbuds are connected, disconnect them and try the phone mic.',
         recite_err_lang: 'Arabic is not supported for recognition here. Update your browser and try again.',
         recite_err_unsupported: 'This browser has no speech recognition. Try Chrome on Android.',
-        recite_err_unknown: 'Speech recognition error ({code}). Try again.',
+        recite_err_unknown: 'Speech recognition error. Try again.',
         recite_fallback_q: 'You can grade yourself:', recite_fb3: 'Correct', recite_fb2: 'Close', recite_fb1: 'Needs review', recite_listening: 'Listening… recite the verse', recite_no_support: 'Speech recognition is not available in this browser, grade yourself below', recite_offline: 'Speech recognition needs an internet connection, grade yourself below', recite_error: 'Could not hear you clearly, try again', recite_result_right: 'Correct recitation', recite_result_almost: 'Close, review the missed words', recite_result_wrong: 'Needs review', recite_missed: 'Words not heard:',
         cloze_btn: 'Hide a word', cloze_reveal: 'Tap to show the word',
         recent_searches: 'Recent searches',
@@ -2829,6 +2834,24 @@ function reviewForecast(days) {
     }
     return count;
 }
+// همسات التثبيت: a verse marked solid a week or more ago gets a quiet invitation to
+// recite it once more. It is never called a re-test; passing refreshes its decay clock.
+const WHISPER_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+function isWhisper(raw) {
+    const entry = masteryEntry(raw);
+    return entry.g === 3 && effectiveGrade(raw) === 3 && (Date.now() - (entry.t || 0)) >= WHISPER_AGE_MS;
+}
+// Oldest first, so the quietest memory is invited first.
+function whisperList() {
+    const out = [];
+    for (const [key, raw] of Object.entries(readMastery())) {
+        if (!isWhisper(raw)) continue;
+        const [s, v] = key.split(':').map(Number);
+        out.push({ surah: s, number: v, t: masteryEntry(raw).t || 0 });
+    }
+    out.sort((a, b) => a.t - b.t);
+    return out;
+}
 // Daily hifz goal: the next memorization target, from the mastery map. The surah you
 // last graded in; its first verse that is not effectively solid. No history: Al-Ikhlas.
 function hifzGoal(chapters) {
@@ -3126,8 +3149,7 @@ function showReciteError(out, code, gradeFn) {
         'unsupported': 'recite_err_unsupported',
     }[code] || 'recite_err_unknown';
     const parts = [
-        h('span', { class: 'recite-hint', text: t(key).replace('{code}', code || 'unknown') }),
-        h('span', { class: 'recite-code', text: code || 'unknown' })];
+        h('span', { class: 'recite-hint', text: t(key) })];
     if (gradeFn) {
         parts.push(h('span', { class: 'recite-fallback' },
             h('span', { class: 'grade-q', text: t('recite_fallback_q') }),
@@ -3141,24 +3163,33 @@ function showReciteError(out, code, gradeFn) {
 // Mic pre-check: proves the microphone itself before a session, with the same per-code hints.
 async function micCheck(out) {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { showReciteError(out, 'unsupported', null); return; }
+    out.replaceChildren(h('span', { class: 'recite-hint', text: t('mic_checking') }));
+    let timer = null;
     try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const stream = await Promise.race([
+            navigator.mediaDevices.getUserMedia({ audio: true }),
+            new Promise((resolve, reject) => { timer = setTimeout(() => reject(new Error('mic-timeout')), 5000); }),
+        ]);
+        clearTimeout(timer);
         stream.getTracks().forEach((track) => track.stop());
         out.replaceChildren(h('span', { class: 'recite-hint', text: t('mic_ok') }));
     } catch (error) {
-        const code = { NotAllowedError: 'not-allowed', NotFoundError: 'audio-capture', NotReadableError: 'audio-capture', OverconstrainedError: 'audio-capture', SecurityError: 'not-allowed' }[error.name] || 'unknown';
+        clearTimeout(timer);
+        const code = !error || !error.name ? 'audio-capture'
+            : ({ NotAllowedError: 'not-allowed', NotFoundError: 'audio-capture', NotReadableError: 'audio-capture', OverconstrainedError: 'audio-capture', SecurityError: 'not-allowed' }[error.name] || 'unknown');
         showReciteError(out, code, null);
     }
 }
 function testRecitation(surahId, verse, btn, out, applyGrade, chain) {
     if (reciteStop) { reciteStop(); return; }
+    const wasWhisper = isWhisper(readMastery()[`${surahId}:${verse.number}`]);
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
     const prefix = chain ? `${t('chain_after')} ${chain.prompt} ← ` : '';
     const gradeSelf = (g) => {
         setMastery(surahId, verse.number, g, 'recall');
         applyGrade(g);
         const label = g === 3 ? t('recite_result_right') : g === 2 ? t('recite_result_almost') : t('recite_result_wrong');
-        out.textContent = prefix + label;
+        out.textContent = prefix + label + (g === 3 && wasWhisper ? ` · ${t('whisper_done')}` : '');
     };
     if (!SpeechRec) { showReciteError(out, 'unsupported', gradeSelf); return; }
     if (navigator.onLine === false) { showReciteError(out, 'network', gradeSelf); return; }
@@ -3203,7 +3234,7 @@ function testRecitation(surahId, verse, btn, out, applyGrade, chain) {
         setMastery(surahId, verse.number, grade, 'recall');
         applyGrade(grade);
         const label = grade === 3 ? t('recite_result_right') : grade === 2 ? t('recite_result_almost') : t('recite_result_wrong');
-        out.textContent = prefix + `${label} · ${arabicNumber(pct)}%` + (missed.length ? ` — ${t('recite_missed')} ${missed.join('، ')}` : '');
+        out.textContent = prefix + `${label} · ${arabicNumber(pct)}%` + (grade === 3 && wasWhisper ? ` · ${t('whisper_done')}` : '') + (missed.length ? ` — ${t('recite_missed')} ${missed.join('، ')}` : '');
     };
     reciteStop = () => finish(null);
     const startRec = (lang) => {
@@ -5190,6 +5221,15 @@ function paintHome(chapters) {
                 h('p', { text: `${t('sim_home_count')}: ${arabicNumber(simCount)}` })),
             h('a', { class: 'button button-secondary', href: '#/similars' }, t('sim_home_open'))));
     }
+    const whispers = whisperList();
+    if (whispers.length) {
+        const first = whispers[0];
+        view.append(h('div', { class: 'review-card whisper-card' },
+            h('div', { class: 'review-card-text' },
+                h('strong', { text: t('whisper_title') }),
+                h('p', { text: `${surahNameOf(chapters, first.surah)} · ${t('bm_verse')} ${arabicNumber(first.number)}${whispers.length > 1 ? ` · +${arabicNumber(whispers.length - 1)}` : ''}` })),
+            h('a', { class: 'button button-secondary', href: `#/surah/${first.surah}/${first.number}` }, t('whisper_open'))));
+    }
     view.append(homePrayerCard());
     const prayPick = prayerReviewPick();
     if (prayPick) {
@@ -6045,8 +6085,9 @@ function paintReader(id, surah, failed) {
             prompt: prevVerse.text.split(/\s+/).filter(Boolean).slice(-2).join(' '),
             expected: verse.text.split(/\s+/).filter(Boolean).slice(0, 5).join(' '),
         } : null;
-        row.insertBefore(buildGradeRow(id, verse, row, (g) => { masteryMap[`${id}:${verse.number}`] = { g, t: Date.now() }; paintMasteryCounts(); }, chain), tafsirPanel);
+        row.insertBefore(buildGradeRow(id, verse, row, (g) => { masteryMap[`${id}:${verse.number}`] = { g, t: Date.now() }; delete row.dataset.whisper; paintMasteryCounts(); }, chain), tafsirPanel);
         if (effectiveGrade(masteryMap[`${id}:${verse.number}`])) row.dataset.grade = String(effectiveGrade(masteryMap[`${id}:${verse.number}`]));
+        if (isWhisper(masteryMap[`${id}:${verse.number}`])) row.dataset.whisper = '1';
         verses.append(row);
     }
     view.append(hifzHint);
