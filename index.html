@@ -1132,9 +1132,22 @@ html[data-face="modern"] .avatar-btn { border-radius: 14px; }
 .word-pop .wp-w { font-family: 'Amiri Quran', serif; font-size: 24px; line-height: 1.5; }
 .word-pop .wp-m { direction: ltr; font-size: 14px; opacity: .92; margin-top: 2px; }
 .verses.hifz .ayah { cursor: pointer; }
-.hifz-hint { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; padding: 10px 14px; border-radius: var(--radius); background: color-mix(in srgb, var(--accent) 8%, var(--bg)); color: var(--accent); font-size: 13px; font-weight: 700; }
+.hifz-hint { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 10px; padding: 10px 14px; border-radius: var(--radius); background: color-mix(in srgb, var(--accent) 8%, var(--bg)); color: var(--accent); font-size: 13px; font-weight: 700; }
 .hifz-hint svg { width: 16px; height: 16px; flex: none; }
 .hifz-hint[hidden] { display: none; }
+.grade-row { display: none; align-items: center; gap: 8px; padding: 10px 0 0; flex-wrap: wrap; }
+.verses.hifz .ayah.revealed .grade-row { display: flex; }
+.grade-q { font-size: 12px; color: var(--muted); font-weight: 700; }
+.grade-btn { padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.grade-btn.g3 { color: #1e7b4f; border-color: #1e7b4f55; }
+.grade-btn.g2 { color: #b07d10; border-color: #b07d1055; }
+.grade-btn.g1 { color: #b3261e; border-color: #b3261e55; }
+.ayah[data-grade="3"] .ayah-num { box-shadow: 0 0 0 2px #1e7b4f88; }
+.ayah[data-grade="2"] .ayah-num { box-shadow: 0 0 0 2px #b07d1088; }
+.ayah[data-grade="1"] .ayah-num { box-shadow: 0 0 0 2px #b3261e88; }
+.recite-btn { color: var(--accent); border-color: var(--accent); }
+.recite-out { display: block; width: 100%; font-size: 12px; font-weight: 700; color: var(--muted); order: 9; }
+.mastery-counts { display: block; width: 100%; font-size: 12px; font-weight: 700; color: var(--accent); margin-top: 2px; }
 .cloze-btn { display: none; }
 .verses.hifz .cloze-btn { display: inline-flex; }
 .cloze-gap { display: inline-block; min-width: 46px; padding: 0 10px; margin: 0 2px; border: 1.5px dashed var(--accent); border-radius: 8px; background: color-mix(in srgb, var(--accent) 8%, transparent); color: var(--accent); font: inherit; cursor: pointer; }
@@ -1389,6 +1402,8 @@ const STR = {
         notify_ayah: 'آية اليوم', notify_wird: 'تذكير الورد اليومي', notify_prayer: 'مواقيت الصلاة', notify_kahf: 'تذكير سورة الكهف',
         st_settings: 'الإعدادات',        st_settings_note: 'تُحفظ كلها على جهازك',        st_reading: 'القراءة',        st_font: 'حجم خط الآيات',        st_tafsir_sec: 'التفسير',        st_tafsir_btn: 'زر التفسير في السورة',
         search_results: 'نتائج البحث',
+        grade_q: 'أتقنتَ الآية؟', grade_solid: 'أتقنتها', grade_almost: 'تقريبًا', grade_again: 'أعدها',
+        recite_test: 'اختبر تلاوتك', recite_listening: 'أستمع… تلوَ الآية', recite_no_support: 'التعرّف على الصوت غير متوفر في هذا المتصفح، قيّم نفسك بالأزرار', recite_offline: 'التعرّف على الصوت يحتاج اتصالًا بالإنترنت، قيّم نفسك بالأزرار', recite_error: 'تعذّر الاستماع بوضوح، حاول مرة أخرى', recite_result_right: 'تلاوة صحيحة', recite_result_almost: 'قريبة، راجع الكلمات الناقصة', recite_result_wrong: 'تحتاج مراجعة', recite_missed: 'كلمات لم تُسمع:',
         cloze_btn: 'اخفِ كلمة', cloze_reveal: 'اضغط لإظهار الكلمة',
         recent_searches: 'بحثت سابقًا عن',
         info_surah: 'عن السورة', info_meaning: 'المعنى', info_rev_order: 'ترتيب النزول', info_rev_place: 'مكان النزول', info_verses: 'عدد الآيات', info_pages: 'الصفحات', info_close: 'إغلاق',
@@ -1511,6 +1526,8 @@ const STR = {
         notify_ayah: 'Verse of the day', notify_wird: 'Daily wird reminder', notify_prayer: 'Prayer times', notify_kahf: 'Surah Al-Kahf reminder',
         st_settings: 'Settings',        st_settings_note: 'All saved on your device',        st_reading: 'Reading',        st_font: 'Verse font size',        st_tafsir_sec: 'Tafsir',        st_tafsir_btn: 'Tafsir button in the surah',
         search_results: 'Search results',
+        grade_q: 'Mastered this verse?', grade_solid: 'Solid', grade_almost: 'Almost', grade_again: 'Review',
+        recite_test: 'Test my recitation', recite_listening: 'Listening… recite the verse', recite_no_support: 'Speech recognition is not available in this browser, grade yourself below', recite_offline: 'Speech recognition needs an internet connection, grade yourself below', recite_error: 'Could not hear you clearly, try again', recite_result_right: 'Correct recitation', recite_result_almost: 'Close, review the missed words', recite_result_wrong: 'Needs review', recite_missed: 'Words not heard:',
         cloze_btn: 'Hide a word', cloze_reveal: 'Tap to show the word',
         recent_searches: 'Recent searches',
         info_surah: 'About this surah', info_meaning: 'Meaning', info_rev_order: 'Revelation order', info_rev_place: 'Revelation place', info_verses: 'Verses', info_pages: 'Pages', info_close: 'Close',
@@ -1872,6 +1889,7 @@ function transLabel(item) {
 }
 const LAST_KEY = 'quran.last-read.v1';
 const RECENT_KEY = 'quran.recent-read.v1';
+const MASTERY_KEY = 'quran.mastery.v1';
 const HIFZ_KEY = 'quran.hifz.v1';
 const ARABIC_DIGITS = '٠١٢٣٤٥٦٧٨٩';
 
@@ -2576,6 +2594,81 @@ function readRecent() {
         if (parsed && (parsed.type === 'surah' || parsed.type === 'page' || parsed.type === 'juz') && Number.isInteger(parsed.id)) return parsed;
     } catch (error) { /* storage may be off */ }
     return null;
+}
+
+// رفيق التسميع: self-graded mastery per verse (1 review, 2 almost, 3 solid), kept locally and synced.
+function readMastery() {
+    try {
+        const parsed = JSON.parse(localStorage.getItem(MASTERY_KEY) || '{}');
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) return parsed;
+    } catch (error) { /* storage may be off */ }
+    return {};
+}
+function setMastery(surah, verse, grade) {
+    const map = readMastery();
+    map[`${surah}:${verse}`] = grade;
+    try { localStorage.setItem(MASTERY_KEY, JSON.stringify(map)); } catch (error) { /* storage may be off */ }
+    queuePush();
+}
+
+// Recitation check: browser SpeechRecognition (free, on-device/server per browser; needs internet in Chrome).
+// Audio is never stored: we only keep the transcript long enough to diff it against the verse.
+function recitationWords(text) {
+    return text
+        .replace(/[\u064B-\u0652\u0670\u0640\u06D6-\u06ED\u08F0-\u08FF]/g, '')
+        .replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627')
+        .replace(/\u0649/g, '\u064A')
+        .replace(/\u0629/g, '\u0647')
+        .replace(/[\u00AB\u00BB"\u201C\u201D(),.:;!?\u060C\u061B\u061F]/g, ' ')
+        .split(/\s+/)
+        .filter(Boolean);
+}
+function compareRecitation(verseText, heardText) {
+    const verseWords = recitationWords(verseText);
+    const heardWords = recitationWords(heardText);
+    const n = verseWords.length, m = heardWords.length;
+    const dp = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+    for (let i = n - 1; i >= 0; i -= 1) {
+        for (let j = m - 1; j >= 0; j -= 1) {
+            dp[i][j] = verseWords[i] === heardWords[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+        }
+    }
+    let i = 0, j = 0, matched = 0;
+    const matchedIdx = new Set();
+    while (i < n && j < m) {
+        if (verseWords[i] === heardWords[j]) { matched += 1; matchedIdx.add(i); i += 1; j += 1; }
+        else if (dp[i + 1][j] >= dp[i][j + 1]) i += 1;
+        else j += 1;
+    }
+    const original = verseText.split(/\s+/).filter(Boolean);
+    const missed = original.filter((word, idx) => !matchedIdx.has(idx));
+    return { pct: n ? Math.round((matched / n) * 100) : 0, missed };
+}
+function testRecitation(surahId, verse, btn, out, applyGrade) {
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) { toast(t('recite_no_support')); return; }
+    if (navigator.onLine === false) { toast(t('recite_offline')); return; }
+    const rec = new SpeechRec();
+    rec.lang = 'ar-SA';
+    rec.interimResults = false;
+    rec.maxAlternatives = 3;
+    btn.disabled = true;
+    btn.textContent = t('recite_listening');
+    out.textContent = '';
+    let heard = false;
+    rec.onresult = (event) => {
+        heard = true;
+        const transcript = [...event.results[0]].map((alt) => alt.transcript).join(' ');
+        const { pct, missed } = compareRecitation(verse.text, transcript);
+        const grade = pct >= 85 ? 3 : pct >= 60 ? 2 : 1;
+        setMastery(surahId, verse.number, grade);
+        applyGrade(grade);
+        const label = grade === 3 ? t('recite_result_right') : grade === 2 ? t('recite_result_almost') : t('recite_result_wrong');
+        out.textContent = `${label} · ${arabicNumber(pct)}%` + (missed.length ? ` — ${t('recite_missed')} ${missed.join('، ')}` : '');
+    };
+    rec.onerror = () => { if (!heard) out.textContent = t('recite_error'); };
+    rec.onend = () => { btn.disabled = false; btn.textContent = t('recite_test'); };
+    try { rec.start(); } catch (error) { btn.disabled = false; btn.textContent = t('recite_test'); out.textContent = t('recite_error'); }
 }
 
 const RECENT_SEARCHES_KEY = 'quran.recent-searches.v1';
@@ -4339,13 +4432,14 @@ function paintReader(id, surah, failed) {
         },
     }, RECITERS.map((item) => h('option', { value: item.id, text: reciterLabel(item), selected: state.reciter === item.id })));
 
+    const masteryCounts = h('span', { class: 'mastery-counts' });
     const hifzAllBtn = h('button', { type: 'button', class: 'hifz-all-btn', onclick: () => {
         const rows = [...verses.querySelectorAll('.ayah')];
         const reveal = rows.some((row) => !row.classList.contains('revealed'));
         for (const row of rows) row.classList.toggle('revealed', reveal);
         hifzAllBtn.textContent = reveal ? t('hifz_hide_all') : t('hifz_show_all');
     } }, t('hifz_show_all'));
-    const hifzHint = h('p', { class: 'hifz-hint', hidden: true }, icon(ICONS.eye), h('span', { text: t('hifz_hint') }), hifzAllBtn);
+    const hifzHint = h('p', { class: 'hifz-hint', hidden: true }, icon(ICONS.eye), h('span', { text: t('hifz_hint') }), masteryCounts, hifzAllBtn);
     const hifzToggle = h('button', {
         type: 'button', class: 'button button-secondary', 'aria-pressed': 'false',
         onclick: () => {
@@ -4477,6 +4571,19 @@ function paintReader(id, surah, failed) {
     const position = state.last && state.last.surah === id ? state.last.verse : null;
     const tafsirOn = readSettings().tafsir;
     const verses = h('div', { class: 'verses' });
+    const masteryMap = readMastery();
+    const paintMasteryCounts = () => {
+        let solid = 0, almost = 0, again = 0;
+        for (const verse of surah.verses) {
+            const g = masteryMap[`${id}:${verse.number}`];
+            if (g === 3) solid += 1;
+            else if (g === 2) almost += 1;
+            else if (g === 1) again += 1;
+        }
+        masteryCounts.textContent = solid + almost + again === 0 ? ''
+            : `${t('grade_solid')} ${arabicNumber(solid)} · ${t('grade_almost')} ${arabicNumber(almost)} · ${t('grade_again')} ${arabicNumber(again)}`;
+    };
+    paintMasteryCounts();
     for (const verse of surah.verses) {
         const tafsirPanel = tafsirOn ? h('div', { class: 'tafsir', hidden: true }) : null;
         const tafsirButton = tafsirOn ? h('button', {
@@ -4543,7 +4650,35 @@ function paintReader(id, surah, failed) {
                 shareButton,
                 clozeButton,
                 tafsirButton)),
+            h('div', { class: 'grade-row' },
+                (() => {
+                    const reciteOut = h('span', { class: 'recite-out' });
+                    return [
+                        h('button', { type: 'button', class: 'grade-btn recite-btn',
+                            onclick: (event) => {
+                                event.stopPropagation();
+                                testRecitation(id, verse, event.currentTarget, reciteOut, (g) => {
+                                    masteryMap[`${id}:${verse.number}`] = g;
+                                    row.dataset.grade = String(g);
+                                    paintMasteryCounts();
+                                });
+                            } }, t('recite_test')),
+                        reciteOut,
+                    ];
+                })(),
+                h('span', { class: 'grade-q', text: t('grade_q') }),
+                [[3, 'grade_solid'], [2, 'grade_almost'], [1, 'grade_again']].map(([g, key]) => h('button', {
+                    type: 'button', class: `grade-btn g${g}`,
+                    onclick: (event) => {
+                        event.stopPropagation();
+                        setMastery(id, verse.number, g);
+                        masteryMap[`${id}:${verse.number}`] = g;
+                        row.dataset.grade = String(g);
+                        paintMasteryCounts();
+                    },
+                }, t(key)))),
             tafsirOn ? tafsirPanel : null);
+        if (masteryMap[`${id}:${verse.number}`]) row.dataset.grade = String(masteryMap[`${id}:${verse.number}`]);
         verses.append(row);
     }
     view.append(hifzHint);
@@ -5432,7 +5567,7 @@ function khatmaProfileSection(chapters) {
 
 
 
-const SYNC_KEYS = [SETTINGS_KEY, PROFILE_KEY, BOOKMARKS_KEY, ACTIVITY_KEY, LAST_KEY, RECENT_KEY, THEME_KEY, RECITER_KEY, TRANS_KEY, PLACE_KEY, KHATMA_KEY, FACE_KEY, PINS_KEY];
+const SYNC_KEYS = [SETTINGS_KEY, PROFILE_KEY, BOOKMARKS_KEY, ACTIVITY_KEY, LAST_KEY, RECENT_KEY, MASTERY_KEY, THEME_KEY, RECITER_KEY, TRANS_KEY, PLACE_KEY, KHATMA_KEY, FACE_KEY, PINS_KEY];
 const RAW_SYNC_KEYS = new Set([THEME_KEY, RECITER_KEY, TRANS_KEY, FACE_KEY]); // stored as plain strings, not JSON
 const KAABA = { lat: 21.422487, lon: 39.826206 };
 const DEFAULT_PLACE = { lat: 30.9692, lon: 31.1681, label: 'المحلة الكبرى (موقع افتراضي)' };
