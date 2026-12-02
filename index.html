@@ -4072,6 +4072,29 @@ function saveLast(surah, verse) {
     maybeCelebrateWird();
 }
 
+// Fills verse.page for an already-loaded surah from the verse list endpoint. Metadata only,
+// fetched once per surah and cached in memory; the SW also caches the response for offline use.
+async function ensureVersePages(id, surah) {
+    if (surah.pageMapReady === true) return true;
+    if (surah.pageMapReady === 'pending') return false;
+    surah.pageMapReady = 'pending';
+    try {
+        const body = await getJson(`${API}/verses/by_chapter/${id}?per_page=300&fields=page_number&words=false&translations=none`);
+        let marked = 0;
+        for (const item of (body && body.verses) || []) {
+            const num = Number(item && item.verse_number);
+            const page = Number(item && item.page_number);
+            if (!Number.isInteger(num) || !Number.isInteger(page) || page < 1 || page > 604) continue;
+            const verse = surah.verses.find((entry) => entry.number === num);
+            if (verse && !verse.page) { verse.page = page; marked += 1; }
+        }
+        surah.pageMapReady = marked > 0;
+    } catch (error) {
+        surah.pageMapReady = false;
+    }
+    return surah.pageMapReady === true;
+}
+
 /* ---------- data ---------- */
 
 async function getJson(url) {
@@ -7106,6 +7129,7 @@ function paintReader(id, surah, failed) {
             toolsPanel.hidden = !open;
             toolsToggle.setAttribute('aria-expanded', String(open));
             toolsToggle.classList.toggle('is-open', open);
+            if (open) ensurePageRow();
         },
     }, icon(ICONS.gear), t('tools'));
     // Resume listening from the saved place when it sits inside this surah.
@@ -7138,6 +7162,23 @@ function paintReader(id, surah, failed) {
         h('span', { class: 'jump-label', text: t('jump_verse') }),
         verseJumpInput,
         h('button', { type: 'button', class: 'button button-secondary', onclick: verseJumpGo }, t('go'))));
+
+    // Page recitation: jump from this surah into the mushaf-page player at the saved place
+    // (or the first verse). Verse pages load lazily when the tools panel first opens, so the
+    // reader itself never waits on an extra request; the row simply appears when ready.
+    let pageRowAdded = false;
+    const ensurePageRow = async () => {
+        if (pageRowAdded) return;
+        const ok = await ensureVersePages(id, surah);
+        if (pageRowAdded || !ok) return;
+        const pageOfVerse = (num) => { const hit = surah.verses.find((item) => item.number === num); return hit && hit.page ? hit.page : null; };
+        const target = (state.last && state.last.surah === id ? pageOfVerse(state.last.verse) : null) || pageOfVerse(1);
+        if (!target) return;
+        pageRowAdded = true;
+        toolsPanel.append(h('div', { class: 'jump-row' },
+            h('span', { class: 'jump-label', text: t('rec_page') }),
+            h('a', { class: 'button button-secondary', href: `#/page/${target}`, style: 'text-decoration: none' }, icon(ICONS.play), ' ' + t('listen_page'))));
+    };
 
     const findInput = h('input', { type: 'text', class: 'repeat-input', style: 'width: 130px', 'aria-label': 'ابحث في نص السورة', placeholder: 'كلمة من الآية' });
     let findCursor = { query: '', next: 0 };
