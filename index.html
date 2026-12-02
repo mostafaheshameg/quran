@@ -1557,6 +1557,10 @@ const STR = {
         witness_heard: 'سُمع {x} من نحو {y} كلمة', witness_peek: 'أظهر النص للشاهد',
         witness_long: 'الشهادة متاحة الآن للسور التي لا تتجاوز ٥٠٠ كلمة.',
         witness_result: 'أُتمّت التلاوة بنسبة {n}٪', witness_share: 'شارك الشهادة', witness_again: 'شهادة أخرى',
+        ijaza_link: 'سلسلة الإجازة', ijaza_title: 'إجازة الأجزاء',
+        ijaza_intro: 'كل سورة تُشهَد بنسبة ٩٥٪ أو أكثر تنضم إلى سلسلتك. أكمل سور الجزء كلها لتنال إجازته.',
+        ijaza_surahs: 'سورة مشهودة', ijaza_done: 'نِلتَ إجازة هذا الجزء', ijaza_share: 'شارك الإجازة',
+        ijaza_progress: 'تقدّمك في سلسلة الإجازة', ijaza_juz: 'الجزء',
         travel_title: 'رفيق السفر', travel_btn: 'جهّز حفظك بلا إنترنت', travel_ready_btn: 'الحزمة جاهزة', travel_packing: 'يُجهَّز', travel_ready: 'جاهزة بلا إنترنت', travel_count: 'في الحزمة', travel_partial: 'اكتمل جزء منها',
         bridge_done: 'أتممتَ', bridge_next: 'الآن', bridge_skip: 'تابع الآن',
         listen_title: 'رفيق الاستماع', listen_heard: 'استمعتَ إلى', listen_empty: 'استمع لأي آية حتى نهايتها لتبدأ ختمة استماعك',
@@ -1737,6 +1741,10 @@ const STR = {
         witness_heard: 'Heard {x} of about {y} words', witness_peek: 'Show text to the witness',
         witness_long: 'Witnessing currently covers surahs up to 500 words.',
         witness_result: 'Recitation completed at {n}%', witness_share: 'Share the certificate', witness_again: 'Another certificate',
+        ijaza_link: 'Ijaza chain', ijaza_title: 'Juz ijaza',
+        ijaza_intro: 'Every surah witnessed at 95%+ joins your chain. Complete all the surahs of a juz to earn its ijaza.',
+        ijaza_surahs: 'surahs witnessed', ijaza_done: 'This juz ijaza is yours', ijaza_share: 'Share the ijaza',
+        ijaza_progress: 'Your ijaza chain progress', ijaza_juz: 'Juz',
         travel_title: 'Travel companion', travel_btn: 'Pack my hifz offline', travel_ready_btn: 'Pack ready', travel_packing: 'Packing', travel_ready: 'Ready offline', travel_count: 'In the pack', travel_partial: 'Partially packed',
         bridge_done: 'You finished', bridge_next: 'Next', bridge_skip: 'Continue now',
         listen_title: 'Listening companion', listen_heard: 'Listened to', listen_empty: 'Play any verse to its end to start your listening khatma',
@@ -7306,6 +7314,33 @@ async function shareWeeklyCard() {
 // شاهد الحفظ: the witness holds the phone while the memorizer recites a whole surah from
 // memory. We listen continuously (surahs up to 500 words, so the diff stays instant), then
 // issue a shareable certificate. Nothing is written to anyone's mastery record.
+const WITNESS_KEY = 'quran.witness.v1';
+function readWitnessPasses() {
+    try {
+        const value = JSON.parse(localStorage.getItem(WITNESS_KEY));
+        if (value && typeof value === 'object' && !Array.isArray(value)) return value;
+    } catch (error) { /* storage may be off */ }
+    return {};
+}
+// Surahs intersecting each juz, from the standard juz starts. A juz is chained when every
+// one of its surahs has a witness pass at 95%+.
+function juzSurahs(j) {
+    const start = JUZ_STARTS[j - 1];
+    const next = JUZ_STARTS[j];
+    const first = start.s;
+    const last = next ? (next.a === 1 ? next.s - 1 : next.s) : 114;
+    const out = [];
+    for (let s = first; s <= last; s += 1) out.push(s);
+    return out;
+}
+function ijazaProgress() {
+    const passes = readWitnessPasses();
+    return JUZ_STARTS.map((x, i) => {
+        const surahs = juzSurahs(i + 1);
+        const done = surahs.filter((s) => passes[s] && passes[s].pct >= 95);
+        return { juz: i + 1, total: surahs.length, done: done.length, chained: done.length === surahs.length };
+    });
+}
 async function shareWitnessCert(memorizer, witness, surahName, pct) {
     const canvas = document.createElement('canvas');
     canvas.width = 1080;
@@ -7398,6 +7433,11 @@ async function showWitness(surahId) {
         }
         const expected = session.surahObj.verses.map((v) => v.text).join(' ');
         session.pct = compareRecitation(expected, heardText).pct;
+        if (session.pct >= 95) {
+            const all = readWitnessPasses();
+            all[session.id] = { pct: session.pct, t: Date.now(), memorizer: session.memorizer, witness: session.witness };
+            try { localStorage.setItem(WITNESS_KEY, JSON.stringify(all)); } catch (error) { /* storage may be off */ }
+        }
         markActivity();
         paint();
     };
@@ -7495,7 +7535,8 @@ async function showWitness(surahId) {
                 select,
                 h('div', { class: 'tasmee-actions' }, memInput, witInput),
                 note,
-                h('div', { class: 'tasmee-actions' }, startBtn));
+                h('div', { class: 'tasmee-actions' }, startBtn),
+                h('p', { style: 'margin-top: 10px' }, h('a', { class: 'map-link', href: '#/ijaza' }, t('ijaza_link'))));
             return;
         }
         if (session.done) {
@@ -7504,7 +7545,8 @@ async function showWitness(surahId) {
                 h('p', { class: 'hifz-hint', text: `${session.memorizer} · ${t('surah_word')} ${surahNameOf(chapters, session.id)} · ${session.witness}` }),
                 h('div', { class: 'tasmee-actions' },
                     h('button', { type: 'button', class: 'button button-secondary', onclick: () => shareWitnessCert(session.memorizer, session.witness, surahNameOf(chapters, session.id), session.pct) }, t('witness_share')),
-                    h('button', { type: 'button', class: 'button button-secondary', onclick: () => { session = null; paint(); } }, t('witness_again'))));
+                    h('button', { type: 'button', class: 'button button-secondary', onclick: () => { session = null; paint(); } }, t('witness_again'))),
+                session.pct >= 95 ? h('p', { style: 'margin-top: 10px' }, h('a', { class: 'map-link', href: '#/ijaza' }, t('ijaza_progress'))) : null);
             return;
         }
         session.out = h('span', { class: 'recite-out' });
@@ -7527,6 +7569,107 @@ async function showWitness(surahId) {
         body);
     app.replaceChildren(view);
     paint();
+}
+
+/* ---------- juz ijaza chain ---------- */
+// إجازة سلسلة: witness every surah of a juz at 95%+ and the chain closes — the card names
+// the latest memorizer and witness of that juz's chain.
+async function shareIjaza(juz) {
+    const passes = readWitnessPasses();
+    const surahs = juzSurahs(juz);
+    let latest = null;
+    for (const s of surahs) {
+        const pass = passes[s];
+        if (pass && (!latest || (pass.t || 0) > (latest.t || 0))) latest = pass;
+    }
+    const memorizer = latest && latest.memorizer ? latest.memorizer : t('witness_memorizer_def');
+    const witness = latest && latest.witness ? latest.witness : t('witness_name_def');
+    const canvas = document.createElement('canvas');
+    canvas.width = 1080;
+    canvas.height = 1080;
+    const ctx = canvas.getContext('2d');
+    const bg = ctx.createLinearGradient(0, 0, 1080, 1080);
+    bg.addColorStop(0, '#14504f');
+    bg.addColorStop(1, '#0a2e2d');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, 1080, 1080);
+    ctx.strokeStyle = 'rgba(216,183,106,.45)';
+    ctx.lineWidth = 6;
+    for (const rot of [0, Math.PI / 4]) {
+        ctx.save();
+        ctx.translate(540, 540);
+        ctx.rotate(rot);
+        ctx.strokeRect(-300, -300, 600, 600);
+        ctx.restore();
+    }
+    ctx.strokeStyle = 'rgba(216,183,106,.8)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(540, 540, 385, 0, Math.PI * 2);
+    ctx.stroke();
+    try { await document.fonts.load('64px "Amiri Quran"'); } catch (error) { /* fall back to a system Arabic font */ }
+    ctx.textAlign = 'center';
+    ctx.direction = 'rtl';
+    ctx.fillStyle = 'rgba(216,183,106,.9)';
+    ctx.font = '30px "Amiri Quran", "Noto Naskh Arabic", serif';
+    ctx.fillText('۞', 540, 130);
+    ctx.fillStyle = '#f6edd8';
+    ctx.font = '90px "Amiri Quran", "Noto Naskh Arabic", serif';
+    ctx.fillText('إجازة', 540, 290);
+    ctx.font = '64px "Amiri Quran", "Noto Naskh Arabic", serif';
+    ctx.fillText(`الجزء ${JUZ_NAMES[juz - 1]}`, 540, 420);
+    ctx.font = '42px "Amiri Quran", "Noto Naskh Arabic", serif';
+    ctx.fillText(`أتمّ ${memorizer} تلاوة سوره كاملة`, 540, 560);
+    ctx.fillText(`بشهادة ${witness}`, 540, 650);
+    ctx.font = '40px "Amiri Quran", "Noto Naskh Arabic", serif';
+    ctx.fillText(`بسلسلة ${arabicNumber(surahs.length)} ${surahs.length <= 10 ? 'سور' : 'سورة'} متصلة`, 540, 730);
+    ctx.font = '36px "Amiri Quran", "Noto Naskh Arabic", serif';
+    ctx.fillStyle = 'rgba(246,237,216,.85)';
+    ctx.fillText(hijriToday(), 540, 815);
+    ctx.font = '34px "Amiri Quran", "Noto Naskh Arabic", serif';
+    ctx.fillStyle = 'rgba(216,183,106,.9)';
+    ctx.fillText('القرآن الكريم', 540, 885);
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+    if (!blob) { toast(t('toast_card_fail')); return; }
+    const file = new File([blob], 'ijaza.png', { type: 'image/png' });
+    try {
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file] });
+            return;
+        }
+    } catch (error) {
+        if (error && error.name === 'AbortError') return;
+    }
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = file.name;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+    toast(t('toast_card_dl'));
+}
+function showIjaza() {
+    ++token;
+    stopAudio();
+    document.title = t('ijaza_title');
+    const view = h('div', { class: 'view reader' });
+    renderTabBar('home');
+    const rows = ijazaProgress().map((row) => {
+        const fill = row.total ? Math.round((row.done / row.total) * 100) : 0;
+        return h('div', { class: `review-card${row.chained ? ' goal-card' : ''}` },
+            h('div', { class: 'review-card-text' },
+                h('strong', { text: state.uiLang === 'en' ? `${t('ijaza_juz')} ${row.juz}` : `${t('ijaza_juz')} ${JUZ_NAMES[row.juz - 1]}` }),
+                h('p', { text: row.chained ? t('ijaza_done') : `${arabicNumber(row.done)} / ${arabicNumber(row.total)} ${t('ijaza_surahs')}` }),
+                h('div', { class: 'meter-bar' }, h('div', { class: 'meter-fill', style: `width:${Math.max(row.done ? 2 : 0, fill)}%` }))),
+            row.chained ? h('button', { type: 'button', class: 'button button-secondary', onclick: () => shareIjaza(row.juz) }, t('ijaza_share'))
+                : h('a', { class: 'button button-secondary', href: '#/witness' }, t('witness_link')));
+    });
+    view.append(
+        h('nav', { class: 'nav' }, h('a', { class: 'nav-link', href: '#/' }, t('all_surahs'))),
+        h('div', { class: 'review-head' },
+            h('h1', { class: 'review-title', text: t('ijaza_title') })),
+        h('p', { class: 'hifz-hint', text: t('ijaza_intro') }),
+        ...rows);
+    app.replaceChildren(view);
 }
 
 /* ---------- khatma planner, juz index, face ---------- */
@@ -8600,6 +8743,10 @@ function route() {
     }
     if (hash === 'tasmee') {
         showTasmee();
+        return;
+    }
+    if (hash === 'ijaza') {
+        showIjaza();
         return;
     }
     const witnessMatch = /^witness(?:\/(\d{1,3}))?$/.exec(hash);
