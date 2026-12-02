@@ -1179,6 +1179,13 @@ html[data-face="modern"] .avatar-btn { border-radius: 14px; }
 .hifz-tree-big svg { max-height: 46vh; }
 .tree-stats { font-weight: 700; }
 .map-link { font-size: 12px; font-weight: 800; color: #b07d10; text-decoration: underline; }
+.act-scroll { overflow-x: auto; padding: 4px 2px 8px; }
+.act-grid { display: flex; gap: 3px; width: max-content; margin: 0 auto; direction: ltr; }
+.act-col { display: grid; gap: 3px; }
+.act-cell { width: 11px; height: 11px; border-radius: 3px; border: 1px solid var(--line); background: var(--surface); padding: 0; cursor: pointer; }
+.act-cell.act-empty { visibility: hidden; }
+.act-cell.act-1 { background: var(--brand-2); border-color: var(--brand-2); }
+.act-detail { margin: 10px 0 0; font-size: 13px; font-weight: 700; color: var(--muted); min-height: 18px; }
 .map-title { margin: 8px 0 0; }
 .map-hint { color: color-mix(in srgb, currentColor 70%, transparent); font-size: 13px; }
 .map-counts { font-weight: 700; font-size: 13px; }
@@ -1515,6 +1522,9 @@ const STR = {
         notify_night: 'همسة ما قبل النوم', notify_night_note: 'قبل النوم: آية واحدة — الأضعف في حفظك — لتثبيتها في الذاكرة',
         majlis_line: 'مجلسك هذا الأسبوع كان مع {surah} بصوت {reciter}',
         seed_line: 'أكثر آية سمعتها هذا الأسبوع: {ref}', seed_btn: 'ابدأ حفظها',
+        act_title: 'تقويم المواظبة', act_open: 'التقويم', act_count: 'أيام المواظبة',
+        act_hint: 'كل مربع مضيء يومٌ قرأت أو سمعت أو حفظت فيه. اضغط يومًا لترى ماذا فعلت فيه.',
+        act_read: 'قراءة', act_listen: 'استماع', act_hifz: 'حفظ', act_none: 'لا نشاط مسجّل', act_pick: 'اضغط يومًا لعرض تفاصيله',
         bridge_done: 'أتممتَ', bridge_next: 'الآن', bridge_skip: 'تابع الآن',
         listen_title: 'رفيق الاستماع', listen_heard: 'استمعتَ إلى', listen_empty: 'استمع لأي آية حتى نهايتها لتبدأ ختمة استماعك',
         mode_q: 'كيف تلوْتَها؟', mode_recall: 'من ذاكرتي', mode_follow: 'باتباع النص', mode_recall_done: 'سُجّلت: تسميع من الذاكرة', mode_follow_done: 'سُجّلت تتبعًا — تُحسب إتقانًا كاملًا حين تتلوها من ذاكرتك',
@@ -1665,6 +1675,9 @@ const STR = {
         notify_night: 'Bedtime whisper', notify_night_note: 'Before sleep: one verse, the weakest in your memorization, to lock it in overnight',
         majlis_line: 'Your majlis this week was with {surah}, in the voice of {reciter}',
         seed_line: 'Your most-listened verse this week: {ref}', seed_btn: 'Start memorizing it',
+        act_title: 'Consistency calendar', act_open: 'Calendar', act_count: 'Active days',
+        act_hint: 'Each lit square is a day you read, listened or memorized. Tap a day to see what you did.',
+        act_read: 'reading', act_listen: 'listening', act_hifz: 'memorization', act_none: 'no recorded activity', act_pick: 'Tap a day for its details',
         bridge_done: 'You finished', bridge_next: 'Next', bridge_skip: 'Continue now',
         listen_title: 'Listening companion', listen_heard: 'Listened to', listen_empty: 'Play any verse to its end to start your listening khatma',
         mode_q: 'How did you recite it?', mode_recall: 'From memory', mode_follow: 'Reading along', mode_recall_done: 'Saved: recalled from memory', mode_follow_done: 'Saved as reading along — it counts as fully mastered once you recite it from memory',
@@ -5043,6 +5056,7 @@ function paintHome(chapters) {
         h('div', { class: 'meter-head' },
             h('strong', { text: t('meter_title') }),
             h('a', { class: 'map-link', href: '#/map' }, t('map_open')),
+            h('a', { class: 'map-link', href: '#/activity' }, t('act_open')),
             h('span', { class: 'meter-nums', text: `${arabicNumber(meter.solid)} ${t('meter_of')} ${arabicNumber(meter.total)}` })),
         h('div', { class: 'meter-bar' },
             h('div', { class: 'meter-fill', style: `width:${Math.min(100, Math.max(meter.solid ? 1 : 0, (meter.solid / meter.total) * 100))}%` })),
@@ -5501,6 +5515,80 @@ async function showSimilars() {
 }
 
 /* ---------- reader ---------- */
+
+// Consistency calendar: 53 weeks of day cells from the app's existing activity log
+// (ACTIVITY_KEY day-stamps, already recorded on every read/listen/memorize session).
+const ACT_DAYS_AR = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+const ACT_MONTHS_AR = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+function actDayKey(d) {
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+async function showActivity() {
+    const mine = ++token;
+    stopAudio();
+    document.title = t('act_title');
+    let dayList = [];
+    try { dayList = JSON.parse(localStorage.getItem(ACTIVITY_KEY)) || []; } catch (error) { dayList = []; }
+    const activeSet = new Set(Array.isArray(dayList) ? dayList : []);
+    let listenLog = [];
+    try { listenLog = JSON.parse(localStorage.getItem(LISTEN_LOG_KEY) || '[]') || []; } catch (error) { listenLog = []; }
+    const listenDays = new Set(listenLog.filter((item) => item && item.t).map((item) => actDayKey(new Date(item.t))));
+    const hifzDays = new Set();
+    const mastery = readMastery();
+    for (const entry of Object.values(mastery)) {
+        if (entry && entry.t) hifzDays.add(actDayKey(new Date(entry.t)));
+    }
+    const view = h('div', { class: 'view reader' });
+    renderTabBar('home');
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const dow = today.getDay();
+    const detail = h('p', { class: 'act-detail', text: t('act_pick') });
+    const grid = h('div', { class: 'act-grid' });
+    let activeDays = 0;
+    for (let week = 52; week >= 0; week--) {
+        const col = h('div', { class: 'act-col' });
+        for (let row = 0; row < 7; row++) {
+            const d = new Date(today);
+            d.setDate(d.getDate() - (week * 7 + (dow - row)));
+            if (d > today) { col.append(h('span', { class: 'act-cell act-empty' })); continue; }
+            const key = actDayKey(d);
+            const active = activeSet.has(key);
+            if (active) activeDays += 1;
+            col.append(h('button', {
+                type: 'button',
+                class: 'act-cell' + (active ? ' act-1' : ''),
+                title: key,
+                'aria-label': key,
+                onclick: () => {
+                    const kinds = [];
+                    if (hifzDays.has(key)) kinds.push(t('act_hifz'));
+                    if (listenDays.has(key)) kinds.push(t('act_listen'));
+                    if (!kinds.length) kinds.push(t('act_read'));
+                    const dateStr = state.uiLang === 'ar'
+                        ? `${ACT_DAYS_AR[d.getDay()]}، ${arabicNumber(d.getDate())} ${ACT_MONTHS_AR[d.getMonth()]}`
+                        : d.toLocaleDateString(state.uiLang, { weekday: 'long', day: 'numeric', month: 'long' });
+                    detail.textContent = active ? `${dateStr}: ${kinds.join(' · ')}` : `${dateStr}: ${t('act_none')}`;
+                },
+            }));
+        }
+        grid.append(col);
+    }
+    view.append(
+        h('nav', { class: 'nav' }, h('a', { class: 'nav-link', href: '#/' }, t('all_surahs'))),
+        h('h2', { class: 'map-title', text: t('act_title') }),
+        h('p', { class: 'map-hint', text: t('act_hint') }),
+        h('p', { class: 'map-hint', text: `${t('act_count')}: ${arabicNumber(activeDays)}` }),
+        h('div', { class: 'act-scroll' }, grid),
+        detail);
+    app.replaceChildren(view);
+    if (mine !== token) return;
+    // Latest weeks sit at the end of the row; LTR layouts start scrolled to the oldest.
+    const scroller = view.querySelector('.act-scroll');
+    requestAnimationFrame(() => {
+        if (document.documentElement.dir !== 'rtl') scroller.scrollLeft = scroller.scrollWidth;
+    });
+}
 
 async function showReader(id, targetVerse) {
     const mine = ++token;
@@ -7665,6 +7753,10 @@ function route() {
     }
     if (hash === 'map') {
         showMasteryMap();
+        return;
+    }
+    if (hash === 'activity') {
+        showActivity();
         return;
     }
     const searchMatch = /^search\/(.+)$/.exec(hash);
