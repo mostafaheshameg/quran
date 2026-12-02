@@ -1528,6 +1528,7 @@ const STR = {
         act_title: 'تقويم المواظبة', act_open: 'التقويم', act_count: 'أيام المواظبة',
         act_hint: 'كل مربع مضيء يومٌ قرأت أو سمعت أو حفظت فيه. اضغط يومًا لترى ماذا فعلت فيه.',
         act_read: 'قراءة', act_listen: 'استماع', act_hifz: 'حفظ', act_none: 'لا نشاط مسجّل', act_pick: 'اضغط يومًا لعرض تفاصيله',
+        weekcard_title: 'بطاقة الأسبوع', weekcard_practiced: 'آيات تدرّبت عليها', weekcard_solid: 'أتقنتَ منها', weekcard_listened: 'آيات سمعتها', weekcard_share: 'شارك بطاقتك',
         bridge_done: 'أتممتَ', bridge_next: 'الآن', bridge_skip: 'تابع الآن',
         listen_title: 'رفيق الاستماع', listen_heard: 'استمعتَ إلى', listen_empty: 'استمع لأي آية حتى نهايتها لتبدأ ختمة استماعك',
         mode_q: 'كيف تلوْتَها؟', mode_recall: 'من ذاكرتي', mode_follow: 'باتباع النص', mode_recall_done: 'سُجّلت: تسميع من الذاكرة', mode_follow_done: 'سُجّلت تتبعًا — تُحسب إتقانًا كاملًا حين تتلوها من ذاكرتك',
@@ -1690,6 +1691,7 @@ const STR = {
         act_title: 'Consistency calendar', act_open: 'Calendar', act_count: 'Active days',
         act_hint: 'Each lit square is a day you read, listened or memorized. Tap a day to see what you did.',
         act_read: 'reading', act_listen: 'listening', act_hifz: 'memorization', act_none: 'no recorded activity', act_pick: 'Tap a day for its details',
+        weekcard_title: 'Your week', weekcard_practiced: 'Verses practiced', weekcard_solid: 'mastered', weekcard_listened: 'Verses heard', weekcard_share: 'Share your card',
         bridge_done: 'You finished', bridge_next: 'Next', bridge_skip: 'Continue now',
         listen_title: 'Listening companion', listen_heard: 'Listened to', listen_empty: 'Play any verse to its end to start your listening khatma',
         mode_q: 'How did you recite it?', mode_recall: 'From memory', mode_follow: 'Reading along', mode_recall_done: 'Saved: recalled from memory', mode_follow_done: 'Saved as reading along — it counts as fully mastered once you recite it from memory',
@@ -5255,6 +5257,18 @@ function paintHome(chapters) {
                     h('p', { class: 'seed-line', text: t('seed_line').replace('{ref}', ref) }),
                     h('a', { class: 'button button-secondary seed-btn', href: `#/surah/${seed.surah}/${seed.ayah}` }, t('seed_btn')));
             })())));
+    if (new Date().getDay() === 5) {
+        const week = weekCardStats();
+        if (week.days || week.practiced || week.listened) {
+            view.append(h('div', { class: 'review-card week-card' },
+                h('div', { class: 'review-card-text' },
+                    h('strong', { text: t('weekcard_title') }),
+                    h('p', { text: `${t('act_count')}: ${arabicNumber(week.days)} ${t('meter_of')} ${arabicNumber(7)}` }),
+                    h('p', { text: `${t('weekcard_practiced')}: ${arabicNumber(week.practiced)} · ${t('weekcard_solid')}: ${arabicNumber(week.solid)}` }),
+                    week.listened ? h('p', { text: `${t('weekcard_listened')}: ${arabicNumber(week.listened)}${week.reciterName ? ` · ${week.reciterName}` : ''}` }) : null),
+                h('button', { type: 'button', class: 'button button-secondary', onclick: () => shareWeeklyCard() }, t('weekcard_share'))));
+        }
+    }
     loadDailyVerse().then((daily) => {
         if (!daily) throw new Error('daily');
         heroAyah.textContent = daily.text;
@@ -6759,6 +6773,111 @@ async function shareWeeklyHarvest() {
     const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
     if (!blob) { toast(t('toast_card_fail')); return; }
     const file = new File([blob], 'week-harvest.png', { type: 'image/png' });
+    try {
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file] });
+            return;
+        }
+    } catch (error) {
+        if (error && error.name === 'AbortError') return;
+    }
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = file.name;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+    toast(t('toast_card_dl'));
+}
+
+/* ---------- week-in-review card ---------- */
+
+// Rolling 7-day rollup from the activity log, mastery grades and the listening log.
+function weekCardStats() {
+    const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+    let dayList = [];
+    try { dayList = JSON.parse(localStorage.getItem(ACTIVITY_KEY)) || []; } catch (error) { dayList = []; }
+    const weekStart = new Date();
+    weekStart.setHours(0, 0, 0, 0);
+    weekStart.setDate(weekStart.getDate() - 6);
+    const days = (Array.isArray(dayList) ? dayList : []).filter((stamp) => {
+        const d = new Date(`${stamp}T12:00:00`);
+        return d >= weekStart;
+    }).length;
+    let practiced = 0, solid = 0;
+    const mastery = readMastery();
+    for (const entry of Object.values(mastery)) {
+        if (entry && entry.t >= weekAgo) { practiced += 1; if (entry.g === 3) solid += 1; }
+    }
+    let log = [];
+    try { log = JSON.parse(localStorage.getItem(LISTEN_LOG_KEY) || '[]') || []; } catch (error) { log = []; }
+    const voices = new Map();
+    let listened = 0;
+    for (const item of log) {
+        if (!item || (item.t || 0) < weekAgo) continue;
+        listened += 1;
+        voices.set(item.r, (voices.get(item.r) || 0) + 1);
+    }
+    let topId = null, topCount = 0;
+    for (const [id, count] of voices) { if (count > topCount) { topId = id; topCount = count; } }
+    const reciter = RECITERS.find((item) => item.id === Number(topId));
+    return { days, practiced, solid, listened, reciterName: reciter ? reciter.name : '' };
+}
+
+// Shareable 1080x1080 summary, same visual language as the harvest card. Canvas text is
+// Arabic only, like the other share cards; numbers use Naskh because Quran fonts shrink them.
+async function shareWeeklyCard() {
+    const week = weekCardStats();
+    const canvas = document.createElement('canvas');
+    canvas.width = 1080;
+    canvas.height = 1080;
+    const ctx = canvas.getContext('2d');
+    const bg = ctx.createLinearGradient(0, 0, 1080, 1080);
+    bg.addColorStop(0, '#14504f');
+    bg.addColorStop(1, '#0a2e2d');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, 1080, 1080);
+    ctx.strokeStyle = 'rgba(216,183,106,.45)';
+    ctx.lineWidth = 6;
+    for (const rot of [0, Math.PI / 4]) {
+        ctx.save();
+        ctx.translate(540, 540);
+        ctx.rotate(rot);
+        ctx.strokeRect(-300, -300, 600, 600);
+        ctx.restore();
+    }
+    ctx.strokeStyle = 'rgba(216,183,106,.8)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(540, 540, 385, 0, Math.PI * 2);
+    ctx.stroke();
+    try { await document.fonts.load('64px "Amiri Quran"'); } catch (error) { /* fall back to a system Arabic font */ }
+    ctx.textAlign = 'center';
+    ctx.direction = 'rtl';
+    ctx.fillStyle = 'rgba(216,183,106,.9)';
+    ctx.font = '30px "Amiri Quran", "Noto Naskh Arabic", serif';
+    ctx.fillText('۞', 540, 130);
+    ctx.fillStyle = '#f6edd8';
+    ctx.font = '72px "Amiri Quran", "Noto Naskh Arabic", serif';
+    ctx.fillText('بطاقة الأسبوع', 540, 300);
+    ctx.font = '150px "Noto Naskh Arabic", serif';
+    ctx.fillText(`${arabicNumber(week.days)} / ${arabicNumber(7)}`, 540, 490);
+    ctx.font = '42px "Amiri Quran", "Noto Naskh Arabic", serif';
+    ctx.fillText('أيام المواظبة هذا الأسبوع', 540, 565);
+    ctx.font = '40px "Amiri Quran", "Noto Naskh Arabic", serif';
+    const ayat = (n) => (n === 1 ? 'آية' : 'آيات');
+    ctx.fillText(`تدرّبت على ${arabicNumber(week.practiced)} ${ayat(week.practiced)} · أتقنتَ ${arabicNumber(week.solid)}`, 540, 660);
+    if (week.listened) {
+        ctx.fillText(`وسمعت ${arabicNumber(week.listened)} ${ayat(week.listened)}${week.reciterName ? ` بصوت ${week.reciterName}` : ''}`, 540, 730);
+    }
+    ctx.font = '36px "Amiri Quran", "Noto Naskh Arabic", serif';
+    ctx.fillStyle = 'rgba(246,237,216,.85)';
+    ctx.fillText(hijriToday(), 540, 825);
+    ctx.font = '34px "Amiri Quran", "Noto Naskh Arabic", serif';
+    ctx.fillStyle = 'rgba(216,183,106,.9)';
+    ctx.fillText('القرآن الكريم', 540, 895);
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+    if (!blob) { toast(t('toast_card_fail')); return; }
+    const file = new File([blob], 'week-card.png', { type: 'image/png' });
     try {
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
             await navigator.share({ files: [file] });
