@@ -1205,6 +1205,9 @@ html[data-face="modern"] .avatar-btn { border-radius: 14px; }
 .reciter-chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border: 1px solid var(--line); border-radius: 999px; font-size: 11.5px; font-weight: 700; }
 .reciter-dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
 .majlis-line { margin: 8px 0 0; font-weight: 700; font-size: 13px; color: #b07d10; }
+.recite-hint { display: block; font-weight: 700; font-size: 12.5px; margin: 4px 0 2px; }
+.recite-code { display: block; font-size: 11px; color: var(--muted); direction: ltr; text-align: end; }
+.recite-fallback { display: inline-flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 6px; }
 .seed-row { margin-top: 10px; border-top: 1px dashed color-mix(in srgb, #b07d10 35%, var(--line)); padding-top: 10px; display: grid; gap: 8px; justify-items: start; }
 .seed-line { margin: 0; font-weight: 700; font-size: 13px; }
 .seed-btn { padding: 7px 14px; font-size: 12.5px; }
@@ -1533,7 +1536,16 @@ const STR = {
         tree_title: 'شجرة الحفظ', tree_hint: 'كل آية تتقنها ورقة، وكل سورة تكملها ثمرة. شجرتك تنمو معك.', tree_empty: 'احفظ أول آية لتنبت شجرتك',
         review_title: 'راجع قبل أن تنسى', review_fading: 'آيات تحتاج مراجعة', review_open: 'ابدأ الجلسة',
         review_listen: 'استمع للمراجعة', review_listen_stop: 'أوقف الجلسة',
-        recite_test: 'اختبر تلاوتك', recite_stop: 'أوقف وقيّمني', recite_listening: 'أستمع… تلوَ الآية', recite_no_support: 'التعرّف على الصوت غير متوفر في هذا المتصفح، قيّم نفسك بالأزرار', recite_offline: 'التعرّف على الصوت يحتاج اتصالًا بالإنترنت، قيّم نفسك بالأزرار', recite_error: 'تعذّر الاستماع بوضوح، حاول مرة أخرى', recite_result_right: 'تلاوة صحيحة', recite_result_almost: 'قريبة، راجع الكلمات الناقصة', recite_result_wrong: 'تحتاج مراجعة', recite_missed: 'كلمات لم تُسمع:',
+        recite_test: 'اختبر تلاوتك', recite_stop: 'أوقف وقيّمني', mic_check: 'فحص المايك', mic_ok: 'المايك شغال. اضغط «اختبر تلاوتك» وابدأ.',
+        recite_err_notallowed: 'المتصفح مانع المايك. اضغط علامة القفل جنب رابط الموقع واسمح بالمايكروفون، وبعدين جرّب تاني.',
+        recite_err_service: 'خدمة التعرّف على الصوت مش متاحة في المتصفح ده. جرّب أحدث متصفح كروم على أندرويد.',
+        recite_err_network: 'التعرّف على الصوت محتاج إنترنت شغال. اتأكد من الشبكة وجرّب تاني.',
+        recite_err_nospeech: 'مسمعناش صوت. قرّب الموبايل منك وتلوَ بصوت واضح، وبعدين اضغط «أوقف وقيّمني».',
+        recite_err_capture: 'مفيش مايك اشتغل. لو في سماعة بلوتوث متوصلة، افصلها وجرّب مايك الموبايل.',
+        recite_err_lang: 'العربي مش مدعوم في التعرّف هنا. حدّث المتصفح وجرّب تاني.',
+        recite_err_unsupported: 'المتصفح ده مفيهوش تعرّف على الصوت. جرّب كروم على أندرويد.',
+        recite_err_unknown: 'حصل خطأ في التعرّف على الصوت ({code}). جرّب تاني.',
+        recite_fallback_q: 'تقدر تقيّم نفسك:', recite_fb3: 'صح', recite_fb2: 'قريب', recite_fb1: 'محتاج مراجعة', recite_listening: 'أستمع… تلوَ الآية', recite_no_support: 'التعرّف على الصوت غير متوفر في هذا المتصفح، قيّم نفسك بالأزرار', recite_offline: 'التعرّف على الصوت يحتاج اتصالًا بالإنترنت، قيّم نفسك بالأزرار', recite_error: 'تعذّر الاستماع بوضوح، حاول مرة أخرى', recite_result_right: 'تلاوة صحيحة', recite_result_almost: 'قريبة، راجع الكلمات الناقصة', recite_result_wrong: 'تحتاج مراجعة', recite_missed: 'كلمات لم تُسمع:',
         cloze_btn: 'اخفِ كلمة', cloze_reveal: 'اضغط لإظهار الكلمة',
         recent_searches: 'بحثت سابقًا عن',
         info_surah: 'عن السورة', info_meaning: 'المعنى', info_rev_order: 'ترتيب النزول', info_rev_place: 'مكان النزول', info_verses: 'عدد الآيات', info_pages: 'الصفحات', info_close: 'إغلاق',
@@ -1686,7 +1698,16 @@ const STR = {
         tree_title: 'Memorization tree', tree_hint: 'Every mastered verse is a leaf; every completed surah is a fruit. Your tree grows with you.', tree_empty: 'Memorize your first verse and your tree will sprout',
         review_title: 'Review before you forget', review_fading: 'Verses needing review', review_open: 'Start the session',
         review_listen: 'Listen to the review', review_listen_stop: 'Stop the session',
-        recite_test: 'Test my recitation', recite_stop: 'Stop and grade me', recite_listening: 'Listening… recite the verse', recite_no_support: 'Speech recognition is not available in this browser, grade yourself below', recite_offline: 'Speech recognition needs an internet connection, grade yourself below', recite_error: 'Could not hear you clearly, try again', recite_result_right: 'Correct recitation', recite_result_almost: 'Close, review the missed words', recite_result_wrong: 'Needs review', recite_missed: 'Words not heard:',
+        recite_test: 'Test my recitation', recite_stop: 'Stop and grade me', mic_check: 'Check the mic', mic_ok: 'Mic works. Tap "Test my recitation" and start.',
+        recite_err_notallowed: 'The browser blocked the mic. Tap the lock icon next to the site address, allow the microphone, then try again.',
+        recite_err_service: 'Speech recognition is not available in this browser. Try the latest Chrome on Android.',
+        recite_err_network: 'Speech recognition needs a working internet connection. Check your network and try again.',
+        recite_err_nospeech: 'We heard no speech. Bring the phone closer and recite clearly, then tap "Stop and grade me".',
+        recite_err_capture: 'No microphone worked. If Bluetooth earbuds are connected, disconnect them and try the phone mic.',
+        recite_err_lang: 'Arabic is not supported for recognition here. Update your browser and try again.',
+        recite_err_unsupported: 'This browser has no speech recognition. Try Chrome on Android.',
+        recite_err_unknown: 'Speech recognition error ({code}). Try again.',
+        recite_fallback_q: 'You can grade yourself:', recite_fb3: 'Correct', recite_fb2: 'Close', recite_fb1: 'Needs review', recite_listening: 'Listening… recite the verse', recite_no_support: 'Speech recognition is not available in this browser, grade yourself below', recite_offline: 'Speech recognition needs an internet connection, grade yourself below', recite_error: 'Could not hear you clearly, try again', recite_result_right: 'Correct recitation', recite_result_almost: 'Close, review the missed words', recite_result_wrong: 'Needs review', recite_missed: 'Words not heard:',
         cloze_btn: 'Hide a word', cloze_reveal: 'Tap to show the word',
         recent_searches: 'Recent searches',
         info_surah: 'About this surah', info_meaning: 'Meaning', info_rev_order: 'Revelation order', info_rev_place: 'Revelation place', info_verses: 'Verses', info_pages: 'Pages', info_close: 'Close',
@@ -3090,16 +3111,55 @@ function compareRecitation(verseText, heardText) {
 }
 // One live session at a time; the same button toggles stop-and-grade while listening.
 let reciteStop = null;
+// Every failure path lands here: the real error code, a plain fix hint, and self-grade
+// buttons so the recitation test never dead-ends.
+function showReciteError(out, code, gradeFn) {
+    const key = {
+        'not-allowed': 'recite_err_notallowed',
+        'service-not-allowed': 'recite_err_service',
+        'network': 'recite_err_network',
+        'no-speech': 'recite_err_nospeech',
+        'audio-capture': 'recite_err_capture',
+        'language-not-supported': 'recite_err_lang',
+        'unsupported': 'recite_err_unsupported',
+    }[code] || 'recite_err_unknown';
+    const parts = [
+        h('span', { class: 'recite-hint', text: t(key).replace('{code}', code || 'unknown') }),
+        h('span', { class: 'recite-code', text: code || 'unknown' })];
+    if (gradeFn) {
+        parts.push(h('span', { class: 'recite-fallback' },
+            h('span', { class: 'grade-q', text: t('recite_fallback_q') }),
+            [[3, 'recite_fb3'], [2, 'recite_fb2'], [1, 'recite_fb1']].map(([g, k]) => h('button', {
+                type: 'button', class: 'mode-chip',
+                onclick: (event) => { event.stopPropagation(); gradeFn(g); },
+            }, t(k)))));
+    }
+    out.replaceChildren(...parts);
+}
+// Mic pre-check: proves the microphone itself before a session, with the same per-code hints.
+async function micCheck(out) {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { showReciteError(out, 'unsupported', null); return; }
+    try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        stream.getTracks().forEach((track) => track.stop());
+        out.replaceChildren(h('span', { class: 'recite-hint', text: t('mic_ok') }));
+    } catch (error) {
+        const code = { NotAllowedError: 'not-allowed', NotFoundError: 'audio-capture', NotReadableError: 'audio-capture', OverconstrainedError: 'audio-capture', SecurityError: 'not-allowed' }[error.name] || 'unknown';
+        showReciteError(out, code, null);
+    }
+}
 function testRecitation(surahId, verse, btn, out, applyGrade, chain) {
     if (reciteStop) { reciteStop(); return; }
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SpeechRec) { toast(t('recite_no_support')); return; }
-    if (navigator.onLine === false) { toast(t('recite_offline')); return; }
-    const rec = new SpeechRec();
-    rec.lang = 'ar-SA';
-    rec.interimResults = true;
-    rec.continuous = true;
-    rec.maxAlternatives = 3;
+    const prefix = chain ? `${t('chain_after')} ${chain.prompt} ← ` : '';
+    const gradeSelf = (g) => {
+        setMastery(surahId, verse.number, g, 'recall');
+        applyGrade(g);
+        const label = g === 3 ? t('recite_result_right') : g === 2 ? t('recite_result_almost') : t('recite_result_wrong');
+        out.textContent = prefix + label;
+    };
+    if (!SpeechRec) { showReciteError(out, 'unsupported', gradeSelf); return; }
+    if (navigator.onLine === false) { showReciteError(out, 'network', gradeSelf); return; }
     const idleLabel = btn.textContent;
     btn.disabled = false;
     btn.textContent = t('recite_stop');
@@ -3108,14 +3168,19 @@ function testRecitation(surahId, verse, btn, out, applyGrade, chain) {
     let lastHeardAt = Date.now();
     const startedAt = Date.now();
     let finished = false;
-    const finish = () => {
+    let switching = false;
+    let retriedSa = false;
+    let rec = null;
+    let silenceTimer = null;
+    const finish = (code) => {
         if (finished) return;
         finished = true;
         reciteStop = null;
         clearInterval(silenceTimer);
-        try { rec.stop(); } catch (error) { /* already stopped */ }
+        try { rec && rec.stop(); } catch (error) { /* already stopped */ }
         btn.disabled = false;
         btn.textContent = idleLabel;
+        if (code) { showReciteError(out, code, gradeSelf); return; }
         const candidates = [];
         const topLine = [];
         for (const seg of finals) {
@@ -3123,7 +3188,7 @@ function testRecitation(surahId, verse, btn, out, applyGrade, chain) {
             for (const alt of seg) candidates.push(alt);
         }
         if (topLine.length) candidates.push(topLine.join(' '));
-        if (!candidates.some((cand) => cand && cand.trim())) { out.textContent = t('recite_error'); return; }
+        if (!candidates.some((cand) => cand && cand.trim())) { showReciteError(out, 'no-speech', gradeSelf); return; }
         const expected = chain ? chain.expected : verse.text;
         let best = null;
         for (const cand of candidates) {
@@ -3136,34 +3201,50 @@ function testRecitation(surahId, verse, btn, out, applyGrade, chain) {
         setMastery(surahId, verse.number, grade, 'recall');
         applyGrade(grade);
         const label = grade === 3 ? t('recite_result_right') : grade === 2 ? t('recite_result_almost') : t('recite_result_wrong');
-        out.textContent = (chain ? `${t('chain_after')} ${chain.prompt} ← ` : '') + `${label} · ${arabicNumber(pct)}%` + (missed.length ? ` — ${t('recite_missed')} ${missed.join('، ')}` : '');
+        out.textContent = prefix + `${label} · ${arabicNumber(pct)}%` + (missed.length ? ` — ${t('recite_missed')} ${missed.join('، ')}` : '');
     };
-    reciteStop = finish;
-    rec.onresult = (event) => {
-        lastHeardAt = Date.now();
-        let interim = '';
-        for (let i = event.resultIndex; i < event.results.length; i += 1) {
-            const res = event.results[i];
-            if (res.isFinal) finals.push([...res].map((alt) => alt.transcript));
-            else if (res[0]) interim += res[0].transcript;
-        }
-        if (interim) out.textContent = `${t('recite_listening')} ${interim}`;
+    reciteStop = () => finish(null);
+    const startRec = (lang) => {
+        rec = new SpeechRec();
+        rec.lang = lang;
+        rec.interimResults = true;
+        rec.continuous = true;
+        rec.maxAlternatives = 3;
+        rec.onresult = (event) => {
+            lastHeardAt = Date.now();
+            let interim = '';
+            for (let i = event.resultIndex; i < event.results.length; i += 1) {
+                const res = event.results[i];
+                if (res.isFinal) finals.push([...res].map((alt) => alt.transcript));
+                else if (res[0]) interim += res[0].transcript;
+            }
+            if (interim) out.textContent = `${t('recite_listening')} ${interim}`;
+        };
+        rec.onerror = (event) => {
+            if (finished) return;
+            const code = event && event.error ? event.error : 'unknown';
+            if (code === 'no-speech') return;
+            if (code === 'language-not-supported' && !retriedSa && lang !== 'ar-SA') {
+                retriedSa = true;
+                switching = true;
+                try { rec.stop(); } catch (error) { /* not running */ }
+                startRec('ar-SA');
+                try { rec.start(); switching = false; } catch (error) { switching = false; finish('language-not-supported'); }
+                return;
+            }
+            finish(code);
+        };
+        rec.onend = () => { if (!finished && !switching) finish(finals.length ? null : 'no-speech'); };
     };
-    rec.onerror = (event) => {
-        if (finished) return;
-        if (event && event.error === 'no-speech') return;
-        finish();
-    };
-    rec.onend = () => { if (!finished) finish(); };
-    const silenceTimer = setInterval(() => {
+    startRec('ar-EG');
+    silenceTimer = setInterval(() => {
         if (finished) { clearInterval(silenceTimer); return; }
         const quiet = Date.now() - lastHeardAt;
         const total = Date.now() - startedAt;
-        if ((finals.length && quiet > 3500) || total > 90000) finish();
+        if ((finals.length && quiet > 3500) || total > 90000) finish(null);
     }, 500);
-    try { rec.start(); } catch (error) { finish(); }
+    try { rec.start(); } catch (error) { finish('unknown'); }
 }
-
 // Shared self-grade + mic-test row, used by the surah, page and juz views.
 // chain (surah reader only): show the tail of the previous verse, recite the start of this one.
 function buildGradeRow(surahId, verse, row, onGrade, chain) {
@@ -3228,6 +3309,8 @@ function buildGradeRow(surahId, verse, row, onGrade, chain) {
                 event.stopPropagation();
                 testRecitation(surahId, verse, event.currentTarget, reciteOut, apply);
             } }, t('recite_test')),
+        h('button', { type: 'button', class: 'grade-btn mic-check-btn',
+            onclick: (event) => { event.stopPropagation(); micCheck(reciteOut); } }, t('mic_check')),
         reciteOut,
         simNote,
         drillBox,
@@ -3282,6 +3365,8 @@ function renderPairDrill(box, surahId, verse, sim, applyA) {
             h('div', { class: 'pair-test' },
                 h('button', { type: 'button', class: 'grade-btn recite-btn',
                     onclick: (event) => { event.stopPropagation(); testRecitation(target.surah, { number: target.number, text: target.text }, event.currentTarget, reciteOut, graded); } }, t('recite_test')),
+                h('button', { type: 'button', class: 'grade-btn mic-check-btn',
+                    onclick: (event) => { event.stopPropagation(); micCheck(reciteOut); } }, t('mic_check')),
                 reciteOut),
             h('div', { class: 'pair-self' },
                 h('span', { class: 'grade-q', text: t('grade_q') }),
