@@ -1198,6 +1198,7 @@ html[data-face="modern"] .avatar-btn { border-radius: 14px; }
 .pair-self { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .pair-done { margin: 0 0 8px; font-size: 13.5px; font-weight: 800; color: var(--accent); }
 .sim-home { background: color-mix(in srgb, #7a4fa3 10%, var(--bg)); border-color: color-mix(in srgb, #7a4fa3 35%, var(--line)); }
+.prayer-review-card { background: color-mix(in srgb, var(--brand) 8%, var(--bg)); border-color: color-mix(in srgb, var(--brand) 30%, var(--line)); }
 .sim-list { display: grid; gap: 12px; }
 .sim-card { padding: 12px 14px; border-radius: var(--radius); border: 1px solid color-mix(in srgb, #7a4fa3 30%, var(--line)); background: var(--bg); }
 .sim-card .sim-text { direction: rtl; margin: 0 0 10px; }
@@ -1473,6 +1474,7 @@ const STR = {
         goal_title: 'هدفك اليوم', goal_start: 'ابدأ الحفظ اليوم', goal_open: 'افتحها', goal_done_surah: 'أتممتَ السورة! التالية:',
         meter_title: 'مؤشر الإتقان', meter_of: 'من', meter_week: 'هذا الأسبوع',
         plan_btn: 'خطّط لختمة الحفظ', plan_active: 'ختمة الحفظ', plan_change: 'غيّر', plan_stop: 'إيقاف الخطة', plan_eta: 'الإتمام المتوقع', plan_done: 'أتممتَ حفظ القرآن كاملًا، تقبّل الله', plan_one: 'آية', plan_many: 'آيات', plan_daily: 'يوميًا',
+        pray_review_title: 'راجعها في صلاتك', pray_review_hint: 'اقرأها في سنّتك أو قيامك لتثبيتها في الذاكرة', pray_review_verses: 'الآيات', pray_review_open: 'افتحها',
         review_title: 'راجع قبل أن تنسى', review_fading: 'آيات تحتاج مراجعة', review_open: 'ابدأ الجلسة',
         recite_test: 'اختبر تلاوتك', recite_listening: 'أستمع… تلوَ الآية', recite_no_support: 'التعرّف على الصوت غير متوفر في هذا المتصفح، قيّم نفسك بالأزرار', recite_offline: 'التعرّف على الصوت يحتاج اتصالًا بالإنترنت، قيّم نفسك بالأزرار', recite_error: 'تعذّر الاستماع بوضوح، حاول مرة أخرى', recite_result_right: 'تلاوة صحيحة', recite_result_almost: 'قريبة، راجع الكلمات الناقصة', recite_result_wrong: 'تحتاج مراجعة', recite_missed: 'كلمات لم تُسمع:',
         cloze_btn: 'اخفِ كلمة', cloze_reveal: 'اضغط لإظهار الكلمة',
@@ -1610,6 +1612,7 @@ const STR = {
         goal_title: "Today's goal", goal_start: 'Start memorizing today', goal_open: 'Open it', goal_done_surah: 'Surah complete! Next:',
         meter_title: 'Mastery meter', meter_of: 'of', meter_week: 'This week',
         plan_btn: 'Plan your hifz khatma', plan_active: 'Hifz khatma', plan_change: 'Change', plan_stop: 'Stop the plan', plan_eta: 'Projected completion', plan_done: 'You have memorized the entire Quran', plan_one: 'verse', plan_many: 'verses', plan_daily: 'daily',
+        pray_review_title: 'Review it in prayer', pray_review_hint: 'Recite it in your sunnah or qiyam to lock it into memory', pray_review_verses: 'verses', pray_review_open: 'Open',
         review_title: 'Review before you forget', review_fading: 'Verses needing review', review_open: 'Start the session',
         recite_test: 'Test my recitation', recite_listening: 'Listening… recite the verse', recite_no_support: 'Speech recognition is not available in this browser, grade yourself below', recite_offline: 'Speech recognition needs an internet connection, grade yourself below', recite_error: 'Could not hear you clearly, try again', recite_result_right: 'Correct recitation', recite_result_almost: 'Close, review the missed words', recite_result_wrong: 'Needs review', recite_missed: 'Words not heard:',
         cloze_btn: 'Hide a word', cloze_reveal: 'Tap to show the word',
@@ -2776,6 +2779,26 @@ function saveHifzPlan(pace) {
         if (pace) localStorage.setItem(HIFZ_PLAN_KEY, JSON.stringify({ pace, t: Date.now() }));
         else localStorage.removeItem(HIFZ_PLAN_KEY);
     } catch (error) { /* storage may be off */ }
+}
+// Review in prayer: the solid verse closest to fading, expanded to the contiguous solid
+// run around it in its surah (you recite passages in prayer, not scattered verses).
+function prayerReviewPick() {
+    const map = readMastery();
+    const solid = [];
+    for (const key of Object.keys(map)) {
+        if (effectiveGrade(map[key]) !== 3) continue;
+        const parts = key.split(':');
+        solid.push({ s: Number(parts[0]), v: Number(parts[1]), t: masteryEntry(map[key]).t || 0 });
+    }
+    if (!solid.length) return null;
+    solid.sort((a, b) => a.t - b.t);
+    const oldest = solid[0];
+    const inSurah = new Set(solid.filter((x) => x.s === oldest.s).map((x) => x.v));
+    let start = oldest.v, end = oldest.v;
+    while (inSurah.has(start - 1)) start -= 1;
+    while (inSurah.has(end + 1)) end += 1;
+    while (end - start + 1 > 7) { if (end > oldest.v) end -= 1; else start += 1; }
+    return { surah: oldest.s, from: start, to: end };
 }
 function setMastery(surah, verse, grade) {
     const map = readMastery();
@@ -4596,6 +4619,18 @@ function paintHome(chapters) {
             h('a', { class: 'button button-secondary', href: '#/similars' }, t('sim_home_open'))));
     }
     view.append(homePrayerCard());
+    const prayPick = prayerReviewPick();
+    if (prayPick) {
+        const ref = prayPick.from === prayPick.to
+            ? `${surahNameOf(chapters, prayPick.surah)} · ${t('bm_verse')} ${arabicNumber(prayPick.from)}`
+            : `${surahNameOf(chapters, prayPick.surah)} · ${t('pray_review_verses')} ${arabicNumber(prayPick.from)}–${arabicNumber(prayPick.to)}`;
+        view.append(h('div', { class: 'review-card prayer-review-card' },
+            h('div', { class: 'review-card-text' },
+                h('strong', { text: t('pray_review_title') }),
+                h('p', { text: ref }),
+                h('p', { text: t('pray_review_hint') })),
+            h('a', { class: 'button button-secondary', href: `#/surah/${prayPick.surah}/${prayPick.from}` }, t('pray_review_open'))));
+    }
     loadDailyVerse().then((daily) => {
         if (!daily) throw new Error('daily');
         heroAyah.textContent = daily.text;
