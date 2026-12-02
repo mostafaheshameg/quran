@@ -29,7 +29,7 @@
     --bg-2: #efe8da;
     --surface: #fffdf8;
     --ink: #14231f;
-    --muted: #5d6b64;
+    --muted: #48554e;
     --line: #e4dccd;
     --brand: #0f3d3e;
     --brand-2: #14504f;
@@ -245,7 +245,7 @@
 .reminder-row { display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-top: 1px solid var(--line); }
 .reminder-row .reminder-title { flex: 1; font-weight: 700; }
 .reminder-row .reminder-time { color: var(--muted); font-size: 13px; direction: ltr; }
-.reminder-del { border: 0; background: none; color: var(--danger, #b3261e); cursor: pointer; font: inherit; padding: 4px 8px; }
+.reminder-del { border: 0; background: none; color: var(--danger, #b3261e); cursor: pointer; font: inherit; padding: 4px 8px; min-height: 30px; }
 .reminder-add { display: flex; gap: 8px; flex-wrap: wrap; padding: 12px 16px; border-top: 1px solid var(--line); }
 .reminder-add .name-input { flex: 1; min-width: 120px; }
 .confetti { position: fixed; inset: 0; pointer-events: none; z-index: 200; overflow: hidden; }
@@ -499,7 +499,7 @@ a { color: inherit; }
     align-items: center;
     justify-content: center;
     min-width: 30px;
-    height: 26px;
+    min-height: 30px;
     margin-inline-start: 6px;
     padding: 0 6px;
     border: 1px solid var(--line);
@@ -649,8 +649,8 @@ html[dir='rtl'] .result-arrow { display: inline-block; transform: scaleX(-1); }
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 38px;
-    height: 38px;
+    width: 44px;
+    height: 44px;
     border: 1px solid var(--line);
     border-radius: 12px;
     background: var(--surface);
@@ -1469,7 +1469,7 @@ html[data-face="modern"] .avatar-btn { border-radius: 14px; }
 .mini-player[hidden] { display: none; }
 @media (min-width: 700px) { .mini-player { bottom: calc(var(--tab-h) + 30px); } }
 .mini-label { flex: 1 1 auto; min-width: 0; font-size: 13px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.mini-btn { border: 0; background: none; color: var(--brand); cursor: pointer; width: 38px; height: 38px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; }
+.mini-btn { border: 0; background: none; color: var(--brand); cursor: pointer; width: 44px; height: 44px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; }
 .mini-btn svg { width: 19px; height: 19px; }
 .mini-btn.mini-main { background: var(--brand); color: var(--bg); }
 </style>
@@ -1536,6 +1536,7 @@ const UI_LANGS = {
 const RTL_UI_LANGS = new Set(['ar', 'ur', 'fa']);
 const STR = {
     ar: {
+        a11y_skip: 'تخطَّ إلى المحتوى', a11y_theme_sheet: 'اختيار المظهر', a11y_theme: 'تغيير المظهر', a11y_account: 'حساب', a11y_brand: 'القرآن الكريم — الرئيسية', a11y_nav: 'التنقل', a11y_speed: 'سرعة التلاوة', a11y_time: 'وقت التنبيه', a11y_title: 'عنوان التنبيه', a11y_stop: 'إيقاف التلاوة', a11y_del_reminder: 'احذف تنبيه', a11y_save_place: 'احفظ موضعك عند الآية', a11y_listen_verse: 'استمع للآية', a11y_tafsir_verse: 'تفسير الآية', a11y_copy_verse: 'نسخ الآية', a11y_share_verse: 'مشاركة الآية', a11y_page_num: 'رقم الصفحة', ph_reminder: 'مثل: أذكار الصباح',
         tab_surahs: 'السور', tab_prayer: 'الصلاة', tab_continue: 'متابعة', tab_account: 'حسابي', tab_signin: 'تسجيل دخول',
         listen_surah: 'استمع للسورة', listen_page: 'استمع للصفحة', listen_juz: 'استمع للجزء', listen: 'استمع',
         pause: 'إيقاف مؤقت', resume: 'استئناف', resume_rec: 'استئناف التلاوة',
@@ -1735,6 +1736,7 @@ const STR = {
         btn_retry: 'أعد المحاولة', btn_myloc: 'استخدم موقعي', btn_clear: 'مسح', btn_confirm_again: 'اضغط مرة أخرى للتأكيد', btn_reset_all: 'مسح كل بيانات التطبيق',
     },
     en: {
+        a11y_skip: 'Skip to content', a11y_theme_sheet: 'Choose a theme', a11y_theme: 'Change theme', a11y_account: 'Account', a11y_brand: 'Quran, home', a11y_nav: 'Navigation', a11y_speed: 'Recitation speed', a11y_time: 'Reminder time', a11y_title: 'Reminder title', a11y_stop: 'Stop recitation', a11y_del_reminder: 'Delete reminder', a11y_save_place: 'Save your place at verse', a11y_listen_verse: 'Listen to verse', a11y_tafsir_verse: 'Verse tafsir', a11y_copy_verse: 'Copy verse', a11y_share_verse: 'Share verse', a11y_page_num: 'Page number', ph_reminder: 'e.g. Morning adhkar',
         tab_surahs: 'Surahs', tab_prayer: 'Prayer', tab_continue: 'Continue', tab_account: 'My account', tab_signin: 'Sign in',
         listen_surah: 'Listen to the surah', listen_page: 'Listen to the page', listen_juz: 'Listen to the juz', listen: 'Listen',
         pause: 'Pause', resume: 'Resume', resume_rec: 'Resume recitation',
@@ -1934,6 +1936,7 @@ const STR = {
         btn_retry: 'Try again', btn_myloc: 'Use my location', btn_clear: 'Clear', btn_confirm_again: 'Tap again to confirm', btn_reset_all: 'Erase all app data',
     },
     fr: {
+        a11y_skip: 'Aller au contenu', a11y_theme_sheet: 'Choisir un thème', a11y_theme: 'Changer de thème', a11y_account: 'Compte', a11y_brand: 'Coran, accueil', a11y_nav: 'Navigation', a11y_speed: 'Vitesse de récitation', a11y_time: 'Heure du rappel', a11y_title: 'Titre du rappel', a11y_stop: 'Arrêter la récitation', a11y_del_reminder: 'Supprimer le rappel', a11y_save_place: 'Enregistrer la position au verset', a11y_listen_verse: 'Écouter le verset', a11y_tafsir_verse: 'Tafsir du verset', a11y_copy_verse: 'Copier le verset', a11y_share_verse: 'Partager le verset', a11y_page_num: 'Numéro de page', ph_reminder: 'ex. Adhkar du matin',
         tab_surahs: 'Sourates', tab_prayer: 'Prière', tab_continue: 'Reprendre', tab_account: 'Mon compte', tab_signin: 'Connexion',
         listen_surah: 'Écouter la sourate', listen_page: 'Écouter la page', listen_juz: 'Écouter le juz', listen: 'Écouter',
         pause: 'Pause', resume: 'Reprendre', resume_rec: 'Reprendre la récitation',
@@ -1953,6 +1956,7 @@ const STR = {
         search_results: 'Résultats de recherche',
     },
     es: {
+        a11y_skip: 'Saltar al contenido', a11y_theme_sheet: 'Elegir tema', a11y_theme: 'Cambiar tema', a11y_account: 'Cuenta', a11y_brand: 'Corán, inicio', a11y_nav: 'Navegación', a11y_speed: 'Velocidad de recitación', a11y_time: 'Hora del recordatorio', a11y_title: 'Título del recordatorio', a11y_stop: 'Detener recitación', a11y_del_reminder: 'Eliminar recordatorio', a11y_save_place: 'Guardar posición en el versículo', a11y_listen_verse: 'Escuchar versículo', a11y_tafsir_verse: 'Tafsir del versículo', a11y_copy_verse: 'Copiar versículo', a11y_share_verse: 'Compartir versículo', a11y_page_num: 'Número de página', ph_reminder: 'ej. Adhkar de la mañana',
         tab_surahs: 'Suras', tab_prayer: 'Oración', tab_continue: 'Continuar', tab_account: 'Mi cuenta', tab_signin: 'Iniciar sesión',
         listen_surah: 'Escuchar la sura', listen_page: 'Escuchar la página', listen_juz: 'Escuchar el juz', listen: 'Escuchar',
         pause: 'Pausar', resume: 'Reanudar', resume_rec: 'Reanudar recitación',
@@ -1972,6 +1976,7 @@ const STR = {
         search_results: 'Resultados de búsqueda',
     },
     ur: {
+        a11y_skip: 'مواد پر جائیں', a11y_theme_sheet: 'تھیم منتخب کریں', a11y_theme: 'تھیم تبدیل کریں', a11y_account: 'اکاؤنٹ', a11y_brand: 'قرآن کریم، ہوم', a11y_nav: 'نیویگیشن', a11y_speed: 'تلاوت کی رفتار', a11y_time: 'یاد دہانی کا وقت', a11y_title: 'یاد دہانی کا عنوان', a11y_stop: 'تلاوت بند کریں', a11y_del_reminder: 'یاد دہانی حذف کریں', a11y_save_place: 'آیت پر مقام محفوظ کریں', a11y_listen_verse: 'آیت سنیں', a11y_tafsir_verse: 'آیت کی تفسیر', a11y_copy_verse: 'آیت نقل کریں', a11y_share_verse: 'آیت شیئر کریں', a11y_page_num: 'صفحہ نمبر', ph_reminder: 'مثلاً: صبح کے اذکار',
         tab_surahs: 'سورتیں', tab_prayer: 'نماز', tab_continue: 'جاری رکھیں', tab_account: 'میرا اکاؤنٹ', tab_signin: 'لاگ اِن',
         listen_surah: 'سورت سنیں', listen_page: 'صفحہ سنیں', listen_juz: 'پارہ سنیں', listen: 'سنیں',
         pause: 'وقفہ', resume: 'جاری رکھیں', resume_rec: 'تلاوت جاری رکھیں',
@@ -1991,6 +1996,7 @@ const STR = {
         search_results: 'تلاش کے نتائج',
     },
     id: {
+        a11y_skip: 'Lewati ke konten', a11y_theme_sheet: 'Pilih tema', a11y_theme: 'Ganti tema', a11y_account: 'Akun', a11y_brand: 'Quran, beranda', a11y_nav: 'Navigasi', a11y_speed: 'Kecepatan bacaan', a11y_time: 'Waktu pengingat', a11y_title: 'Judul pengingat', a11y_stop: 'Hentikan bacaan', a11y_del_reminder: 'Hapus pengingat', a11y_save_place: 'Simpan posisi di ayat', a11y_listen_verse: 'Dengarkan ayat', a11y_tafsir_verse: 'Tafsir ayat', a11y_copy_verse: 'Salin ayat', a11y_share_verse: 'Bagikan ayat', a11y_page_num: 'Nomor halaman', ph_reminder: 'mis. Zikir pagi',
         tab_surahs: 'Surah', tab_prayer: 'Sholat', tab_continue: 'Lanjutkan', tab_account: 'Akun saya', tab_signin: 'Masuk',
         listen_surah: 'Dengarkan surah', listen_page: 'Dengarkan halaman', listen_juz: 'Dengarkan juz', listen: 'Dengarkan',
         pause: 'Jeda', resume: 'Lanjutkan', resume_rec: 'Lanjutkan tilawah',
@@ -2159,6 +2165,8 @@ function applyUiLang() {
     document.documentElement.dir = RTL_UI_LANGS.has(state.uiLang) ? 'rtl' : 'ltr';
     const footLink = document.querySelector('.site-foot a');
     if (footLink) footLink.textContent = t('footer_terms');
+    const skipLink = document.getElementById('skip-link');
+    if (skipLink) skipLink.textContent = t('a11y_skip');
 }
 function setUiLang(value) {
     if (!UI_LANGS[value]) return;
@@ -2283,7 +2291,7 @@ function openSurahInfo(chapter) {
 function openThemeSheet() {
     closeThemeSheet();
     const backdrop = h('div', { class: 'theme-sheet-backdrop', onclick: (event) => { if (event.target === backdrop) closeThemeSheet(); } });
-    backdrop.append(h('div', { class: 'theme-sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'اختيار المظهر' },
+    backdrop.append(h('div', { class: 'theme-sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('a11y_theme_sheet') },
         h('h2', { text: t('st_appearance') }),
         THEMES.map((item) => h('button', {
             type: 'button',
@@ -2683,7 +2691,7 @@ async function loadDailyVerse() {
 }
 
 function themeButton() {
-    return h('button', { type: 'button', class: 'theme-toggle', 'aria-label': 'تغيير المظهر', onclick: openThemeSheet },
+    return h('button', { type: 'button', class: 'theme-toggle', 'aria-label': t('a11y_theme'), onclick: openThemeSheet },
         icon(ICONS.palette),
         h('span', { 'data-theme-label': '', text: themeLabel(themeMode) }));
 }
@@ -2695,17 +2703,17 @@ function renderAppBar() {
     const profile = readProfile();
     const google = readGoogle();
     const avatar = google && google.photo
-        ? h('a', { class: 'avatar-btn has-img', href: '#/profile', 'aria-label': `حساب ${google.name || 'جوجل'}` }, h('img', { class: 'avatar-img', src: google.photo, alt: '' }))
+        ? h('a', { class: 'avatar-btn has-img', href: '#/profile', 'aria-label': `${t('a11y_account')} ${google.name || 'Google'}` }, h('img', { class: 'avatar-img', src: google.photo, alt: '' }))
         : google
-            ? h('a', { class: 'avatar-btn', href: '#/profile', 'aria-label': `حساب ${google.name || 'جوجل'}` }, (google.name || 'G').trim().charAt(0))
+            ? h('a', { class: 'avatar-btn', href: '#/profile', 'aria-label': `${t('a11y_account')} ${google.name || 'Google'}` }, (google.name || 'G').trim().charAt(0))
             : profile
-                ? h('a', { class: 'avatar-btn', href: '#/profile', 'aria-label': `حساب ${profile.name}`, style: `background: ${profile.color}` }, profile.name.trim().charAt(0))
-                : h('a', { class: 'avatar-btn', href: '#/profile', 'aria-label': 'تسجيل دخول' }, icon(ICONS.user));
+                ? h('a', { class: 'avatar-btn', href: '#/profile', 'aria-label': `${t('a11y_account')} ${profile.name}`, style: `background: ${profile.color}` }, profile.name.trim().charAt(0))
+                : h('a', { class: 'avatar-btn', href: '#/profile', 'aria-label': t('tab_signin') }, icon(ICONS.user));
     const bar = h('header', { class: 'appbar' },
-        h('a', { class: 'appbar-brand', href: '#/', 'aria-label': 'القرآن الكريم — الرئيسية' }, 'القرآن', h('span', { class: 'appbar-dot' })),
+        h('a', { class: 'appbar-brand', href: '#/', 'aria-label': t('a11y_brand') }, 'القرآن', h('span', { class: 'appbar-dot' })),
         h('div', { class: 'appbar-actions' },
-            h('button', { type: 'button', class: 'icon-btn', 'aria-label': 'تغيير المظهر', onclick: openThemeSheet }, icon(ICONS.palette)),
-            h('a', { class: 'icon-btn', href: '#/settings', 'aria-label': 'الإعدادات' }, icon(ICONS.gear)),
+            h('button', { type: 'button', class: 'icon-btn', 'aria-label': t('a11y_theme'), onclick: openThemeSheet }, icon(ICONS.palette)),
+            h('a', { class: 'icon-btn', href: '#/settings', 'aria-label': t('st_settings') }, icon(ICONS.gear)),
             avatar));
     if (appBar && appBar.parentNode) appBar.replaceWith(bar);
     else document.body.prepend(bar);
@@ -2730,7 +2738,7 @@ function tabBar(active) {
     tabs.push(h('a', { class: active === 'profile' ? 'tab is-active' : 'tab', href: '#/profile', 'aria-current': active === 'profile' ? 'page' : null },
         icon(ICONS.user),
         h('span', { text: (profile || readGoogle()) ? t('tab_account') : t('tab_signin') })));
-    return h('nav', { class: 'tabbar', 'aria-label': 'التنقل' }, tabs);
+    return h('nav', { class: 'tabbar', 'aria-label': t('a11y_nav') }, tabs);
 }
 
 function renderTabBar(active) {
@@ -4611,7 +4619,7 @@ function speedLabel(value) {
 function speedSelect() {
     return h('select', {
         class: 'translation-select',
-        'aria-label': 'سرعة التلاوة',
+        'aria-label': t('a11y_speed'),
         onchange: (event) => {
             const value = Number(event.target.value);
             state.speed = SPEEDS.includes(value) ? value : 1;
@@ -4900,7 +4908,7 @@ function paintPage(n, page, failed) {
     view.append(header);
     view.append(h('p', { class: 'hint', text: t('hint_page') }));
 
-    const pageJumpInput = h('input', { type: 'number', class: 'repeat-input', min: '1', max: String(TOTAL_PAGES), inputmode: 'numeric', 'aria-label': 'رقم الصفحة' });
+    const pageJumpInput = h('input', { type: 'number', class: 'repeat-input', min: '1', max: String(TOTAL_PAGES), inputmode: 'numeric', 'aria-label': t('a11y_page_num') });
     const pageJump = (() => {
         const go = () => {
             const target = Math.round(Number(pageJumpInput.value));
@@ -4946,7 +4954,7 @@ function paintPage(n, page, failed) {
                 h('p', { class: 'ayah-text' }, verse.text,
                     h('button', {
                         type: 'button', class: 'ayah-num',
-                        'aria-label': `احفظ موضعك عند الآية ${arabicNumber(verse.number)}`,
+                        'aria-label': `${t('a11y_save_place')} ${arabicNumber(verse.number)}`,
                         onclick: () => {
                             saveLast(verse.surah, verse.number);
                             addBookmark(verse.surah, verse.number);
@@ -4959,7 +4967,7 @@ function paintPage(n, page, failed) {
                 h('div', { class: 'ayah-side' },
                     h('button', {
                         type: 'button', class: 'ayah-play', 'data-page-key': verse.key,
-                        'aria-label': `استمع للآية ${arabicNumber(verse.number)}`,
+                        'aria-label': `${t('a11y_listen_verse')} ${arabicNumber(verse.number)}`,
                         disabled: !verse.audio,
                         onclick: () => playPage(verse.key),
                     },
@@ -4970,17 +4978,17 @@ function paintPage(n, page, failed) {
                         type: 'button',
                         class: 'ayah-tafsir',
                         'aria-expanded': 'false',
-                        'aria-label': `تفسير الآية ${arabicNumber(verse.number)}`,
+                        'aria-label': `${t('a11y_tafsir_verse')} ${arabicNumber(verse.number)}`,
                         onclick: (event) => toggleTafsir(event.currentTarget, rowTafsir, verse.surah, verse.number),
                     }, icon(ICONS.tafsir), t('tafsir')) : null,
                     h('button', {
                         type: 'button', class: 'ayah-share',
-                        'aria-label': `نسخ الآية ${arabicNumber(verse.number)}`,
+                        'aria-label': `${t('a11y_copy_verse')} ${arabicNumber(verse.number)}`,
                         onclick: () => copyVerse(chapterLike, verse),
                     }, icon(ICONS.copy), h('span', { text: t('ayah_copy') })),
                     h('button', {
                         type: 'button', class: 'ayah-share',
-                        'aria-label': `مشاركة الآية ${arabicNumber(verse.number)}`,
+                        'aria-label': `${t('a11y_share_verse')} ${arabicNumber(verse.number)}`,
                         onclick: () => shareVerse(chapterLike, verse),
                     }, icon(ICONS.share), h('span', { text: t('ayah_share') })),
                     h('button', {
@@ -5456,7 +5464,7 @@ function notifyCard() {
     };
     const mkTime = (key) => h('input', {
         type: 'time', class: 'repeat-input time-input', value: readNotify()[key],
-        'aria-label': 'وقت التنبيه',
+        'aria-label': t('a11y_time'),
         onchange: (event) => {
             if (!/^\d{2}:\d{2}$/.test(event.target.value)) return;
             const next = saveNotify({ [key]: event.target.value });
@@ -5565,8 +5573,8 @@ function notifyCard() {
 
 function customRemindersCard() {
     const listBox = h('div', {});
-    const titleInput = h('input', { type: 'text', class: 'name-input', placeholder: 'مثل: أذكار الصباح', maxlength: '60', 'aria-label': 'عنوان التنبيه' });
-    const timeInput = h('input', { type: 'time', class: 'repeat-input time-input', value: '07:00', 'aria-label': 'وقت التنبيه' });
+    const titleInput = h('input', { type: 'text', class: 'name-input', placeholder: t('ph_reminder'), maxlength: '60', 'aria-label': t('a11y_title') });
+    const timeInput = h('input', { type: 'time', class: 'repeat-input time-input', value: '07:00', 'aria-label': t('a11y_time') });
 
     const paintList = () => {
         const items = readCustomReminders();
@@ -5578,7 +5586,7 @@ function customRemindersCard() {
             h('span', { class: 'reminder-title', text: item.title }),
             h('span', { class: 'reminder-time', text: item.time }),
             h('button', {
-                type: 'button', class: 'reminder-del', 'aria-label': `احذف تنبيه ${item.title}`,
+                type: 'button', class: 'reminder-del', 'aria-label': `${t('a11y_del_reminder')} ${item.title}`,
                 onclick: () => { saveCustomReminders(readCustomReminders().filter((x) => x.id !== item.id)); paintList(); },
             }, 'حذف'))));
     };
@@ -5695,7 +5703,7 @@ function paintMini() {
     bar.replaceChildren(
         h('button', { type: 'button', class: 'mini-btn mini-main', 'aria-label': state.paused ? t('resume_rec') : t('pause'), onclick: () => toggleMini(kind) }, icon(state.paused ? ICONS.play : ICONS.pause)),
         h('span', { class: 'mini-label', text: label }),
-        h('button', { type: 'button', class: 'mini-btn', 'aria-label': 'إيقاف التلاوة', onclick: () => { stopAudio(); paintMini(); } }, icon(ICONS.stop)),
+        h('button', { type: 'button', class: 'mini-btn', 'aria-label': t('a11y_stop'), onclick: () => { stopAudio(); paintMini(); } }, icon(ICONS.stop)),
     );
 }
 
@@ -6608,7 +6616,7 @@ async function showReader(id, targetVerse) {
     state.open = id;
     state.marked = null;
     state.audioFailed = false;
-    state.scrollToVerse = targetVerse || null;
+    state.scrollToVerse = targetVerse || (state.last && state.last.surah === id && state.last.verse > 1 ? state.last.verse : null);
     document.title = t('loading');
     app.replaceChildren(loadingBox(t('load_surah')));
 
@@ -6893,19 +6901,19 @@ function paintReader(id, surah, failed) {
             type: 'button',
             class: 'ayah-tafsir',
             'aria-expanded': 'false',
-            'aria-label': `تفسير الآية ${arabicNumber(verse.number)}`,
+            'aria-label': `${t('a11y_tafsir_verse')} ${arabicNumber(verse.number)}`,
             onclick: () => toggleTafsir(tafsirButton, tafsirPanel, id, verse.number),
         }, icon(ICONS.tafsir), t('tafsir')) : null;
         const shareButton = h('button', {
             type: 'button',
             class: 'ayah-share',
-            'aria-label': `مشاركة الآية ${arabicNumber(verse.number)}`,
+            'aria-label': `${t('a11y_share_verse')} ${arabicNumber(verse.number)}`,
             onclick: () => shareVerse(chapter, verse),
         }, icon(ICONS.share), h('span', { text: t('ayah_share') }));
         const copyButton = h('button', {
             type: 'button',
             class: 'ayah-share',
-            'aria-label': `نسخ الآية ${arabicNumber(verse.number)}`,
+            'aria-label': `${t('a11y_copy_verse')} ${arabicNumber(verse.number)}`,
             onclick: () => copyVerse(chapter, verse),
         }, icon(ICONS.copy), h('span', { text: t('ayah_copy') }));
         const clozeButton = h('button', {
@@ -6927,7 +6935,7 @@ function paintReader(id, surah, failed) {
                 h('button', {
                     type: 'button',
                     class: 'ayah-num',
-                    'aria-label': `احفظ موضعك عند الآية ${arabicNumber(verse.number)}`,
+                    'aria-label': `${t('a11y_save_place')} ${arabicNumber(verse.number)}`,
                     onclick: () => {
                         saveLast(id, verse.number);
                         addBookmark(id, verse.number);
@@ -6942,7 +6950,7 @@ function paintReader(id, surah, failed) {
                     type: 'button',
                     class: 'ayah-play',
                     'data-num': verse.number,
-                    'aria-label': `استمع للآية ${arabicNumber(verse.number)}`,
+                    'aria-label': `${t('a11y_listen_verse')} ${arabicNumber(verse.number)}`,
                     disabled: !verse.audio,
                     onclick: () => { state.continuous = false; play(verse.number); },
                 },
@@ -7307,17 +7315,17 @@ function paintJuz(n, juz, failed) {
         const tafsirPanel = tafsirOn ? h('div', { class: 'tafsir', hidden: true }) : null;
         const tafsirButton = tafsirOn ? h('button', {
             type: 'button', class: 'ayah-tafsir', 'aria-expanded': 'false',
-            'aria-label': `تفسير الآية ${arabicNumber(verse.number)}`,
+            'aria-label': `${t('a11y_tafsir_verse')} ${arabicNumber(verse.number)}`,
             onclick: () => toggleTafsir(tafsirButton, tafsirPanel, verse.surah, verse.number),
         }, icon(ICONS.tafsir), t('tafsir')) : null;
         const shareButton = h('button', {
             type: 'button', class: 'ayah-share',
-            'aria-label': `مشاركة الآية ${arabicNumber(verse.number)}`,
+            'aria-label': `${t('a11y_share_verse')} ${arabicNumber(verse.number)}`,
             onclick: () => shareVerse({ id: verse.surah, name_arabic: surahNameOf(juz.chapters, verse.surah) }, verse),
         }, icon(ICONS.share), h('span', { text: t('ayah_share') }));
         const copyButton = h('button', {
             type: 'button', class: 'ayah-share',
-            'aria-label': `نسخ الآية ${arabicNumber(verse.number)}`,
+            'aria-label': `${t('a11y_copy_verse')} ${arabicNumber(verse.number)}`,
             onclick: () => copyVerse({ id: verse.surah, name_arabic: surahNameOf(juz.chapters, verse.surah) }, verse),
         }, icon(ICONS.copy), h('span', { text: t('ayah_copy') }));
         const clozeButton = h('button', {
@@ -7336,7 +7344,7 @@ function paintJuz(n, juz, failed) {
                 h('p', { class: 'ayah-text' }, verse.text,
                     h('button', {
                         type: 'button', class: 'ayah-num',
-                        'aria-label': `احفظ موضعك عند الآية ${arabicNumber(verse.number)}`,
+                        'aria-label': `${t('a11y_save_place')} ${arabicNumber(verse.number)}`,
                         onclick: () => {
                             saveLast(verse.surah, verse.number);
                             addBookmark(verse.surah, verse.number);
@@ -7350,7 +7358,7 @@ function paintJuz(n, juz, failed) {
                 h('div', { class: 'ayah-side' },
                     h('button', {
                         type: 'button', class: 'ayah-play', 'data-key': verse.key,
-                        'aria-label': `استمع للآية ${arabicNumber(verse.number)}`,
+                        'aria-label': `${t('a11y_listen_verse')} ${arabicNumber(verse.number)}`,
                         disabled: !verse.audio,
                         onclick: () => playJuz(verse.key),
                     },
