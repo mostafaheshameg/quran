@@ -541,6 +541,7 @@ html[dir='rtl'] .result-arrow { display: inline-block; transform: scaleX(-1); }
 
 .translation-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 0 2px; }
 .translation-select {
+    direction: auto;
     min-height: 36px;
     padding: 0 12px;
     border: 1px solid var(--line);
@@ -1166,6 +1167,8 @@ html[data-face="modern"] .avatar-btn { border-radius: 14px; }
 .audio-row .button { padding: 0 14px; font-size: 13.5px; }
 .audio-status { display: block; margin-top: 6px; }
 .selects-row { display: flex; gap: 8px; margin-top: 8px; }
+.reader-controls .selects-row { flex-direction: column; }
+.selects-row .translation-select { direction: auto; }
 .selects-row .translation-select { flex: 1 1 0; min-width: 0; }
 
 /* the sticky reader header never changes height, so scrolling can never make it oscillate */
@@ -1333,7 +1336,7 @@ const STR = {
         repeat: 'تكرار', hifz: 'وضع الحفظ', words: 'معاني الكلمات (بالإنجليزية)',
         tools: 'أدوات السورة', ayah_copy: 'نسخ', ayah_share: 'مشاركة',
         all_surahs: 'كل السور', surah_word: 'سورة', page_word: 'الصفحة',
-        bm_title: 'المواضع المحفوظة', bm_verse: 'الآية', bm_delete: 'حذف',
+        bm_title: 'المواضع المحفوظة', bm_verse: 'الآية', bm_delete: 'حذف', trans_none: 'بدون ترجمة',
         hint_verse: 'اضغط رقم الآية لتحفظ موضعك، أو «استمع» لسماعها.',
         hint_page: 'اسحب يمينًا للصفحة التالية ويسارًا للسابقة. اضغط رقم الآية لتحفظ موضعك، أو «استمع» لسماعها.',
         hint_juz: 'اضغط رقم الآية لتحفظ موضعك، أو «استمع» لسماعها. التلاوة تكمل تلقائيًا إلى آخر الجزء.',
@@ -1358,7 +1361,7 @@ const STR = {
         repeat: 'Repeat', hifz: 'Memorization mode', words: 'Word meanings',
         tools: 'Surah tools', ayah_copy: 'Copy', ayah_share: 'Share',
         all_surahs: 'All surahs', surah_word: 'Surah', page_word: 'Page',
-        bm_title: 'Saved places', bm_verse: 'Verse', bm_delete: 'Delete',
+        bm_title: 'Saved places', bm_verse: 'Verse', bm_delete: 'Delete', trans_none: 'No translation',
         hint_verse: 'Tap a verse number to save your place, or "Listen" to hear it.',
         hint_page: 'Swipe to turn pages. Tap a verse number to save your place, or "Listen" to hear it.',
         hint_juz: 'Tap a verse number to save your place, or "Listen" to hear it. Recitation continues to the end of the juz.',
@@ -3898,7 +3901,7 @@ function paintReader(id, surah, failed) {
             queuePush();
             showReader(id);
         },
-    }, TRANSLATIONS.map((item) => h('option', { value: item.id, text: item.label, selected: state.translation === item.id })));
+    }, TRANSLATIONS.map((item) => h('option', { value: item.id, text: item.id === 'none' ? t('trans_none') : item.label, selected: state.translation === item.id })));
 
     const reciterSelect = h('select', {
         class: 'translation-select',
@@ -5226,7 +5229,7 @@ function paintSettings() {
             try { localStorage.setItem(TRANS_KEY, state.translation); } catch (error) { /* storage may be blocked */ }
             queuePush();
         },
-    }, TRANSLATIONS.map((item) => h('option', { value: item.id, text: item.label, selected: state.translation === item.id })));
+    }, TRANSLATIONS.map((item) => h('option', { value: item.id, text: item.id === 'none' ? t('trans_none') : item.label, selected: state.translation === item.id })));
     view.append(h('section', { class: 'settings-group' },
         h('h2', { class: 'settings-group-title', text: t('st_recitation') }),
         h('div', { class: 'setting-row' },
