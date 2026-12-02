@@ -1161,6 +1161,8 @@ html[data-face="modern"] .avatar-btn { border-radius: 14px; }
 .sim-text { display: block; font-family: var(--arabic); font-size: 16px; line-height: 2; }
 .sim-diff { background: #b3261e22; color: #b3261e; border-radius: 4px; padding: 0 2px; }
 .sim-open { display: inline-block; margin-top: 4px; font-weight: 700; color: var(--accent); }
+.cert-btn { width: 100%; padding: 10px; border-radius: 999px; border: 1px solid #b07d10; background: color-mix(in srgb, #b07d10 12%, var(--bg)); color: #b07d10; font: inherit; font-weight: 800; font-size: 13.5px; cursor: pointer; }
+.cert-btn[hidden] { display: none; }
 .mastery-counts { display: block; width: 100%; font-size: 12px; font-weight: 700; color: var(--accent); margin-top: 2px; }
 .cloze-btn { display: none; }
 .verses.hifz .cloze-btn { display: inline-flex; }
@@ -1421,6 +1423,7 @@ const STR = {
         sim_note: 'انتبه: آية أخرى تشبهها كثيرًا، ركّز على الفرق:', sim_searching: 'نبحث عن الآيات المتشابهة…',
         review_session: 'جلسة المراجعة الذكية', review_left: 'تبقّى', review_done: 'أحسنت! أنهيت جلسة المراجعة', review_empty: 'لا آيات تحتاج مراجعة الآن',
         notify_review: 'تذكير جلسة المراجعة', notify_review_note: 'ينبّهك يوميًا بالآيات التي تخفت في ذاكرتك',
+        cert_ready: 'أكملت إتقان السورة! شارك شهادتك',
         review_title: 'راجع قبل أن تنسى', review_fading: 'آيات تحتاج مراجعة', review_open: 'ابدأ الجلسة',
         recite_test: 'اختبر تلاوتك', recite_listening: 'أستمع… تلوَ الآية', recite_no_support: 'التعرّف على الصوت غير متوفر في هذا المتصفح، قيّم نفسك بالأزرار', recite_offline: 'التعرّف على الصوت يحتاج اتصالًا بالإنترنت، قيّم نفسك بالأزرار', recite_error: 'تعذّر الاستماع بوضوح، حاول مرة أخرى', recite_result_right: 'تلاوة صحيحة', recite_result_almost: 'قريبة، راجع الكلمات الناقصة', recite_result_wrong: 'تحتاج مراجعة', recite_missed: 'كلمات لم تُسمع:',
         cloze_btn: 'اخفِ كلمة', cloze_reveal: 'اضغط لإظهار الكلمة',
@@ -1550,6 +1553,7 @@ const STR = {
         sim_note: 'Watch out: another verse looks very similar, focus on the difference:', sim_searching: 'Looking for similar verses…',
         review_session: 'Smart review session', review_left: 'Left', review_done: 'Well done! Review session complete', review_empty: 'Nothing needs review right now',
         notify_review: 'Review session reminder', notify_review_note: 'Daily nudge with the verses fading from your memory',
+        cert_ready: 'Surah mastered! Share your certificate',
         review_title: 'Review before you forget', review_fading: 'Verses needing review', review_open: 'Start the session',
         recite_test: 'Test my recitation', recite_listening: 'Listening… recite the verse', recite_no_support: 'Speech recognition is not available in this browser, grade yourself below', recite_offline: 'Speech recognition needs an internet connection, grade yourself below', recite_error: 'Could not hear you clearly, try again', recite_result_right: 'Correct recitation', recite_result_almost: 'Close, review the missed words', recite_result_wrong: 'Needs review', recite_missed: 'Words not heard:',
         cloze_btn: 'Hide a word', cloze_reveal: 'Tap to show the word',
@@ -4683,7 +4687,9 @@ function paintReader(id, surah, failed) {
         for (const row of rows) row.classList.toggle('revealed', reveal);
         hifzAllBtn.textContent = reveal ? t('hifz_hide_all') : t('hifz_show_all');
     } }, t('hifz_show_all'));
-    const hifzHint = h('p', { class: 'hifz-hint', hidden: true }, icon(ICONS.eye), h('span', { text: t('hifz_hint') }), masteryCounts, hifzAllBtn);
+    const certBtn = h('button', { type: 'button', class: 'cert-btn', hidden: true,
+        onclick: () => shareMasteryCert({ id, name_arabic: surahNameOf(state.chapters, id) }, surah.verses.length) }, t('cert_ready'));
+    const hifzHint = h('p', { class: 'hifz-hint', hidden: true }, icon(ICONS.eye), h('span', { text: t('hifz_hint') }), masteryCounts, hifzAllBtn, certBtn);
     const hifzToggle = h('button', {
         type: 'button', class: 'button button-secondary', 'aria-pressed': 'false',
         onclick: () => {
@@ -4824,6 +4830,7 @@ function paintReader(id, surah, failed) {
             else if (g === 2) almost += 1;
             else if (g === 1) again += 1;
         }
+        certBtn.hidden = solid !== surah.verses.length || surah.verses.length === 0;
         masteryCounts.textContent = solid + almost + again === 0 ? ''
             : `${t('grade_solid')} ${arabicNumber(solid)} · ${t('grade_almost')} ${arabicNumber(almost)} · ${t('grade_again')} ${arabicNumber(again)}`;
     };
@@ -5491,6 +5498,69 @@ async function shareVerse(chapter, verse) {
     const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
     if (!blob) { toast(t('toast_card_fail')); return; }
     const file = new File([blob], `ayah-${chapter.id}-${verse.number}.png`, { type: 'image/png' });
+    try {
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file] });
+            return;
+        }
+    } catch (error) {
+        if (error && error.name === 'AbortError') return;
+    }
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = file.name;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+    toast(t('toast_card_dl'));
+}
+
+// شهادة الإتقان: a shareable card when every verse of a surah is effectively solid.
+async function shareMasteryCert(chapter, total) {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1080;
+    canvas.height = 1080;
+    const ctx = canvas.getContext('2d');
+    const bg = ctx.createLinearGradient(0, 0, 1080, 1080);
+    bg.addColorStop(0, '#14504f');
+    bg.addColorStop(1, '#0a2e2d');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, 1080, 1080);
+    ctx.strokeStyle = 'rgba(216,183,106,.45)';
+    ctx.lineWidth = 6;
+    for (const rot of [0, Math.PI / 4]) {
+        ctx.save();
+        ctx.translate(540, 540);
+        ctx.rotate(rot);
+        ctx.strokeRect(-300, -300, 600, 600);
+        ctx.restore();
+    }
+    ctx.strokeStyle = 'rgba(216,183,106,.8)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(540, 540, 385, 0, Math.PI * 2);
+    ctx.stroke();
+    try { await document.fonts.load('64px "Amiri Quran"'); } catch (error) { /* fall back to a system Arabic font */ }
+    ctx.textAlign = 'center';
+    ctx.direction = 'rtl';
+    ctx.fillStyle = 'rgba(216,183,106,.9)';
+    ctx.font = '30px "Amiri Quran", "Noto Naskh Arabic", serif';
+    ctx.fillText('۞', 540, 150);
+    ctx.fillStyle = '#f6edd8';
+    ctx.font = '76px "Amiri Quran", "Noto Naskh Arabic", serif';
+    ctx.fillText('شهادة إتقان', 540, 380);
+    ctx.font = '100px "Amiri Quran", "Noto Naskh Arabic", serif';
+    ctx.fillText(`سورة ${chapter.name_arabic}`, 540, 560);
+    ctx.font = '44px "Amiri Quran", "Noto Naskh Arabic", serif';
+    ctx.fillText(`أُتقنت جميع آياتها الـ${arabicNumber(total)} بالتسميع الذاتي`, 540, 680);
+    ctx.font = '36px "Amiri Quran", "Noto Naskh Arabic", serif';
+    ctx.fillStyle = 'rgba(246,237,216,.85)';
+    ctx.fillText(hijriToday(), 540, 780);
+    ctx.font = '34px "Amiri Quran", "Noto Naskh Arabic", serif';
+    ctx.fillStyle = 'rgba(216,183,106,.9)';
+    ctx.fillText('القرآن الكريم', 540, 950);
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+    if (!blob) { toast(t('toast_card_fail')); return; }
+    const file = new File([blob], `mastery-${chapter.id}.png`, { type: 'image/png' });
     try {
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
             await navigator.share({ files: [file] });
