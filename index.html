@@ -1209,6 +1209,8 @@ html[data-face="modern"] .avatar-btn { border-radius: 14px; }
 .tasmee-verse { flex-direction: column; align-items: stretch; }
 .tasmee-hidden { filter: blur(8px); user-select: none; pointer-events: none; }
 .tasmee-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.witness-live { font-size: 13px; font-weight: 800; color: var(--accent); }
+.witness-text { max-height: 200px; overflow: auto; }
 .mode-done { font-size: 12px; font-weight: 700; color: #b07d10; }
 .listen-card { background: color-mix(in srgb, var(--brand-2) 7%, var(--bg)); border-color: color-mix(in srgb, var(--brand-2) 28%, var(--line)); }
 .listen-card .meter-bar { margin: 8px 0 4px; }
@@ -1547,6 +1549,14 @@ const STR = {
         tasmee_end: 'اختم المجلس', tasmee_winner: 'فاز {name} بأطول سلسلة: {n}',
         tasmee_tie: 'تعادل كريم — المجلس للجميع', tasmee_record: 'رقم المجالس: {name} · {n}',
         tasmee_pass: 'انتقل الدور', tasmee_wait: 'لحظات وتحضر الآية…', tasmee_again: 'مجلس جديد',
+        witness_link: 'شاهد الحفظ', witness_title: 'شاهد الحفظ', witness_pick: 'اختاروا السورة',
+        witness_intro: 'يمسك الشاهد الهاتف، ويتلو الحافظ السورة من حفظه، ونستمع طوال التلاوة. في النهاية تصدر شهادة بما أُتقن.',
+        witness_memorizer: 'اسم الحافظ (اختياري)', witness_name: 'اسم الشاهد (اختياري)',
+        witness_memorizer_def: 'الحافظ', witness_name_def: 'الشاهد',
+        witness_start: 'ابدأ الشهادة', witness_finish: 'أنهِ الشهادة', witness_restart: 'أعد تشغيل الاستماع',
+        witness_heard: 'سُمع {x} من نحو {y} كلمة', witness_peek: 'أظهر النص للشاهد',
+        witness_long: 'الشهادة متاحة الآن للسور التي لا تتجاوز ٥٠٠ كلمة.',
+        witness_result: 'أُتمّت التلاوة بنسبة {n}٪', witness_share: 'شارك الشهادة', witness_again: 'شهادة أخرى',
         travel_title: 'رفيق السفر', travel_btn: 'جهّز حفظك بلا إنترنت', travel_ready_btn: 'الحزمة جاهزة', travel_packing: 'يُجهَّز', travel_ready: 'جاهزة بلا إنترنت', travel_count: 'في الحزمة', travel_partial: 'اكتمل جزء منها',
         bridge_done: 'أتممتَ', bridge_next: 'الآن', bridge_skip: 'تابع الآن',
         listen_title: 'رفيق الاستماع', listen_heard: 'استمعتَ إلى', listen_empty: 'استمع لأي آية حتى نهايتها لتبدأ ختمة استماعك',
@@ -1719,6 +1729,14 @@ const STR = {
         tasmee_end: 'End the majlis', tasmee_winner: '{name} wins the longest streak: {n}',
         tasmee_tie: 'A gracious tie — the majlis is shared', tasmee_record: 'Majlis record: {name} · {n}',
         tasmee_pass: 'the turn passes', tasmee_wait: 'Picking a verse…', tasmee_again: 'New majlis',
+        witness_link: 'Hifz witness', witness_title: 'Hifz witness', witness_pick: 'Pick the surah',
+        witness_intro: 'The witness holds the phone while the memorizer recites the surah from memory; we listen the whole way through, then issue a certificate.',
+        witness_memorizer: 'Memorizer name (optional)', witness_name: 'Witness name (optional)',
+        witness_memorizer_def: 'The memorizer', witness_name_def: 'The witness',
+        witness_start: 'Start witnessing', witness_finish: 'Finish', witness_restart: 'Restart listening',
+        witness_heard: 'Heard {x} of about {y} words', witness_peek: 'Show text to the witness',
+        witness_long: 'Witnessing currently covers surahs up to 500 words.',
+        witness_result: 'Recitation completed at {n}%', witness_share: 'Share the certificate', witness_again: 'Another certificate',
         travel_title: 'Travel companion', travel_btn: 'Pack my hifz offline', travel_ready_btn: 'Pack ready', travel_packing: 'Packing', travel_ready: 'Ready offline', travel_count: 'In the pack', travel_partial: 'Partially packed',
         bridge_done: 'You finished', bridge_next: 'Next', bridge_skip: 'Continue now',
         listen_title: 'Listening companion', listen_heard: 'Listened to', listen_empty: 'Play any verse to its end to start your listening khatma',
@@ -6180,7 +6198,8 @@ function paintReader(id, surah, failed) {
         onclick: () => shareMasteryCert({ id, name_arabic: surahNameOf(state.chapters, id) }, surah.verses.length) }, t('cert_ready'));
     const drillPanel = h('div', { class: 'drill-panel', hidden: true });
     const drillBtn = h('button', { type: 'button', class: 'drill-btn', onclick: () => startDrill() }, t('drill_btn'));
-    const hifzHint = h('p', { class: 'hifz-hint', hidden: true }, icon(ICONS.eye), h('span', { text: t('hifz_hint') }), masteryCounts, hifzAllBtn, drillBtn, certBtn);
+    const witnessBtn = h('button', { type: 'button', class: 'cert-btn', onclick: () => { location.hash = `#/witness/${id}`; } }, t('witness_link'));
+    const hifzHint = h('p', { class: 'hifz-hint', hidden: true }, icon(ICONS.eye), h('span', { text: t('hifz_hint') }), masteryCounts, hifzAllBtn, drillBtn, certBtn, witnessBtn);
     const hifzToggle = h('button', {
         type: 'button', class: 'button button-secondary', 'aria-pressed': 'false',
         onclick: () => {
@@ -7283,6 +7302,233 @@ async function shareWeeklyCard() {
     toast(t('toast_card_dl'));
 }
 
+/* ---------- hifz witness ---------- */
+// شاهد الحفظ: the witness holds the phone while the memorizer recites a whole surah from
+// memory. We listen continuously (surahs up to 500 words, so the diff stays instant), then
+// issue a shareable certificate. Nothing is written to anyone's mastery record.
+async function shareWitnessCert(memorizer, witness, surahName, pct) {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1080;
+    canvas.height = 1080;
+    const ctx = canvas.getContext('2d');
+    const bg = ctx.createLinearGradient(0, 0, 1080, 1080);
+    bg.addColorStop(0, '#14504f');
+    bg.addColorStop(1, '#0a2e2d');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, 1080, 1080);
+    ctx.strokeStyle = 'rgba(216,183,106,.45)';
+    ctx.lineWidth = 6;
+    for (const rot of [0, Math.PI / 4]) {
+        ctx.save();
+        ctx.translate(540, 540);
+        ctx.rotate(rot);
+        ctx.strokeRect(-300, -300, 600, 600);
+        ctx.restore();
+    }
+    ctx.strokeStyle = 'rgba(216,183,106,.8)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(540, 540, 385, 0, Math.PI * 2);
+    ctx.stroke();
+    try { await document.fonts.load('64px "Amiri Quran"'); } catch (error) { /* fall back to a system Arabic font */ }
+    ctx.textAlign = 'center';
+    ctx.direction = 'rtl';
+    ctx.fillStyle = 'rgba(216,183,106,.9)';
+    ctx.font = '30px "Amiri Quran", "Noto Naskh Arabic", serif';
+    ctx.fillText('۞', 540, 130);
+    ctx.fillStyle = '#f6edd8';
+    ctx.font = '66px "Amiri Quran", "Noto Naskh Arabic", serif';
+    ctx.fillText('شهادة إتمام تلاوة', 540, 280);
+    ctx.font = '150px "Noto Naskh Arabic", serif';
+    ctx.fillText(`${arabicNumber(pct)}٪`, 540, 470);
+    ctx.font = '40px "Amiri Quran", "Noto Naskh Arabic", serif';
+    ctx.fillText(`أتمّ ${memorizer} تلاوة`, 540, 560);
+    ctx.font = '50px "Amiri Quran", "Noto Naskh Arabic", serif';
+    ctx.fillText(surahName, 540, 640);
+    ctx.font = '40px "Amiri Quran", "Noto Naskh Arabic", serif';
+    ctx.fillText(`بشهادة ${witness}`, 540, 720);
+    ctx.font = '36px "Amiri Quran", "Noto Naskh Arabic", serif';
+    ctx.fillStyle = 'rgba(246,237,216,.85)';
+    ctx.fillText(hijriToday(), 540, 800);
+    ctx.font = '34px "Amiri Quran", "Noto Naskh Arabic", serif';
+    ctx.fillStyle = 'rgba(216,183,106,.9)';
+    ctx.fillText('القرآن الكريم', 540, 870);
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+    if (!blob) { toast(t('toast_card_fail')); return; }
+    const file = new File([blob], 'witness-cert.png', { type: 'image/png' });
+    try {
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file] });
+            return;
+        }
+    } catch (error) {
+        if (error && error.name === 'AbortError') return;
+    }
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = file.name;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+    toast(t('toast_card_dl'));
+}
+async function showWitness(surahId) {
+    const mine = ++token;
+    stopAudio();
+    document.title = t('witness_title');
+    app.replaceChildren(loadingBox(t('loading')));
+    const chapters = await loadChapters();
+    if (mine !== token) return;
+    const view = h('div', { class: 'view reader' });
+    renderTabBar('home');
+    const body = h('div');
+    let session = null;
+    let rec = null;
+    let capTimer = null;
+    const stopRec = () => { try { rec && rec.stop(); } catch (error) { /* not running */ } };
+    const finishSession = () => {
+        if (!session || session.done) return;
+        session.done = true;
+        clearTimeout(capTimer);
+        stopRec();
+        const heardText = session.heard.join(' ');
+        if (!heardText.trim()) {
+            session.done = false;
+            showReciteError(session.out, 'no-speech', null);
+            return;
+        }
+        const expected = session.surahObj.verses.map((v) => v.text).join(' ');
+        session.pct = compareRecitation(expected, heardText).pct;
+        markActivity();
+        paint();
+    };
+    const startListening = () => {
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRec) { showReciteError(session.out, 'unsupported', null); return; }
+        if (navigator.onLine === false) { showReciteError(session.out, 'network', null); return; }
+        let switching = false;
+        let retriedSa = false;
+        const startRec = (lang) => {
+            rec = new SpeechRec();
+            rec.lang = lang;
+            rec.interimResults = true;
+            rec.continuous = true;
+            rec.maxAlternatives = 3;
+            rec.onresult = (event) => {
+                let interim = '';
+                for (let i = event.resultIndex; i < event.results.length; i += 1) {
+                    const res = event.results[i];
+                    if (res.isFinal) session.heard.push(res[0] ? res[0].transcript : '');
+                    else if (res[0]) interim += res[0].transcript;
+                }
+                const heardWords = recitationWords(session.heard.join(' ')).length;
+                session.progress.textContent = t('witness_heard').replace('{x}', arabicNumber(Math.min(heardWords, session.words))).replace('{y}', arabicNumber(session.words));
+                if (interim) session.out.textContent = `${t('recite_listening')} ${interim}`;
+            };
+            rec.onerror = (event) => {
+                if (session.done) return;
+                const code = event && event.error ? event.error : 'unknown';
+                if (code === 'no-speech') return;
+                if (code === 'language-not-supported' && !retriedSa && lang !== 'ar-SA') {
+                    retriedSa = true;
+                    switching = true;
+                    stopRec();
+                    startRec('ar-SA');
+                    try { rec.start(); switching = false; } catch (error) { switching = false; showReciteError(session.out, 'language-not-supported', null); }
+                    return;
+                }
+                showReciteError(session.out, code, null);
+            };
+            rec.onend = () => {
+                if (session.done || switching) return;
+                try { rec.start(); } catch (error) { /* engine gave up; the restart button is on screen */ }
+            };
+        };
+        startRec('ar-EG');
+        try { rec.start(); } catch (error) { showReciteError(session.out, 'unknown', null); return; }
+        session.out.textContent = t('recite_listening');
+        clearTimeout(capTimer);
+        capTimer = setTimeout(finishSession, 15 * 60 * 1000);
+    };
+    const paint = () => {
+        body.replaceChildren();
+        if (!session) {
+            const fullSolid = new Set();
+            for (const [cid, count] of solidCountsBySurah()) {
+                if (count >= VERSE_COUNTS[cid - 1]) fullSolid.add(cid);
+            }
+            const firstFull = fullSolid.size ? Math.min(...fullSolid) : 1;
+            const wanted = surahId || firstFull;
+            const select = h('select', { class: 'repeat-input', style: 'width: 100%', 'aria-label': t('witness_pick') },
+                chapters.map((ch) => h('option', { value: String(ch.id), selected: ch.id === wanted ? true : null },
+                    `${arabicNumber(ch.id)}. ${surahNameOf(chapters, ch.id)}${fullSolid.has(ch.id) ? ' ★' : ''}`)));
+            const memInput = h('input', { type: 'text', class: 'repeat-input', maxlength: '24', placeholder: t('witness_memorizer') });
+            const witInput = h('input', { type: 'text', class: 'repeat-input', maxlength: '24', placeholder: t('witness_name') });
+            const note = h('p', { class: 'hifz-hint' });
+            const startBtn = h('button', { type: 'button', class: 'button button-secondary', onclick: async () => {
+                startBtn.disabled = true;
+                note.textContent = t('tasmee_wait');
+                const id = Number(select.value);
+                let surahObj = null;
+                try { surahObj = await loadSurah(id); } catch (error) { surahObj = null; }
+                if (mine !== token) return;
+                if (!surahObj) { note.textContent = ''; toast(t('toast_no_rec')); startBtn.disabled = false; return; }
+                const words = surahObj.verses.reduce((sum, v) => sum + v.text.split(/\s+/).filter(Boolean).length, 0);
+                if (words > 500) { note.textContent = t('witness_long'); startBtn.disabled = false; return; }
+                session = {
+                    id,
+                    surahObj,
+                    words,
+                    memorizer: memInput.value.trim().slice(0, 24).replace(/[\u0000-\u001f]/g, '') || t('witness_memorizer_def'),
+                    witness: witInput.value.trim().slice(0, 24).replace(/[\u0000-\u001f]/g, '') || t('witness_name_def'),
+                    heard: [],
+                    done: false,
+                    pct: null,
+                    out: null,
+                    progress: null,
+                };
+                paint();
+                startListening();
+            } }, t('witness_start'));
+            body.append(
+                h('p', { class: 'hifz-hint', text: t('witness_intro') }),
+                h('p', { class: 'jump-label', text: t('witness_pick') }),
+                select,
+                h('div', { class: 'tasmee-actions' }, memInput, witInput),
+                note,
+                h('div', { class: 'tasmee-actions' }, startBtn));
+            return;
+        }
+        if (session.done) {
+            body.append(
+                h('p', { class: 'drill-title', text: t('witness_result').replace('{n}', arabicNumber(session.pct)) }),
+                h('p', { class: 'hifz-hint', text: `${session.memorizer} · ${t('surah_word')} ${surahNameOf(chapters, session.id)} · ${session.witness}` }),
+                h('div', { class: 'tasmee-actions' },
+                    h('button', { type: 'button', class: 'button button-secondary', onclick: () => shareWitnessCert(session.memorizer, session.witness, surahNameOf(chapters, session.id), session.pct) }, t('witness_share')),
+                    h('button', { type: 'button', class: 'button button-secondary', onclick: () => { session = null; paint(); } }, t('witness_again'))));
+            return;
+        }
+        session.out = h('span', { class: 'recite-out' });
+        session.progress = h('p', { class: 'witness-live', text: t('witness_heard').replace('{x}', arabicNumber(0)).replace('{y}', arabicNumber(session.words)) });
+        const textEl = h('p', { class: 'ayah-text tasmee-hidden witness-text', text: session.surahObj.verses.map((v) => v.text).join(' ') });
+        body.append(h('div', { class: 'review-card tasmee-verse' },
+            h('p', { class: 'jump-label', text: `${t('surah_word')} ${surahNameOf(chapters, session.id)} · ${session.memorizer}` }),
+            session.progress,
+            textEl,
+            session.out,
+            h('div', { class: 'tasmee-actions' },
+                h('button', { type: 'button', class: 'button button-secondary', onclick: () => finishSession() }, t('witness_finish')),
+                h('button', { type: 'button', class: 'button button-secondary', onclick: () => { stopRec(); startListening(); } }, t('witness_restart')),
+                h('button', { type: 'button', class: 'button button-secondary', onclick: () => textEl.classList.toggle('tasmee-hidden') }, t('witness_peek')))));
+    };
+    view.append(
+        h('nav', { class: 'nav' }, h('a', { class: 'nav-link', href: '#/' }, t('all_surahs'))),
+        h('div', { class: 'review-head' },
+            h('h1', { class: 'review-title', text: t('witness_title') })),
+        body);
+    app.replaceChildren(view);
+    paint();
+}
+
 /* ---------- khatma planner, juz index, face ---------- */
 
 // Verse counts per surah (standard Hafs counting) power the khatma planner and juz index.
@@ -8354,6 +8600,12 @@ function route() {
     }
     if (hash === 'tasmee') {
         showTasmee();
+        return;
+    }
+    const witnessMatch = /^witness(?:\/(\d{1,3}))?$/.exec(hash);
+    if (witnessMatch) {
+        const number = witnessMatch[1] ? Number(witnessMatch[1]) : null;
+        if (!number || (number >= 1 && number <= 114)) showWitness(number);
         return;
     }
     const searchMatch = /^search\/(.+)$/.exec(hash);
