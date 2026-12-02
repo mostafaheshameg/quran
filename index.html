@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>القرآن الكريم — قراءة واستماع</title>
 <meta name="description" content="قراءة سور القرآن الكريم بالرسم العثماني والاستماع للتلاوة آية بآية، مع حفظ آخر موضع وقفت عنده.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="القرآن الكريم — قراءة واستماع">
+<meta property="og:description" content="اقرأ سور القرآن الكريم بالرسم العثماني واستمع للتلاوة آية بآية، مع التفسير والترجمات ومواقيت الصلاة، ويعمل بلا إنترنت.">
 <meta name="author" content="Mostafa Hesham">
 <meta name="copyright" content="© 2026 Mostafa Hesham, all rights reserved">
 <meta name="theme-color" content="#0f3d3e">
@@ -395,7 +398,7 @@ a { color: inherit; }
     font-weight: 700;
 }
 .surah-name { grid-area: name; font-size: 16.5px; font-weight: 700; }
-.surah-meta { grid-area: meta; font-size: 11.5px; color: var(--muted); }
+.surah-meta { grid-area: meta; font-size: 12px; color: var(--muted); }
 .surah-arrow { grid-area: arrow; width: 16px; height: 16px; color: var(--muted); opacity: .55; }
 
 /* Reader */
@@ -462,7 +465,7 @@ a { color: inherit; }
     line-height: 2;
     color: var(--ink);
 }
-.hint { margin: 8px 0 0; font-size: 11.5px; color: var(--muted); text-align: center; }
+.hint { margin: 8px 0 0; font-size: 12px; color: var(--muted); text-align: center; }
 
 .verses { margin-top: 10px; display: grid; gap: 8px; }
 .ayah {
@@ -498,7 +501,7 @@ a { color: inherit; }
     background: var(--bg-2);
     color: var(--muted);
     font-family: var(--ui);
-    font-size: 11px;
+    font-size: 12px;
     vertical-align: middle;
     cursor: pointer;
     transition: background-color .2s ease, color .2s ease;
@@ -535,7 +538,7 @@ a { color: inherit; }
     transition: transform .15s ease, background-color .2s ease;
 }
 .result:active { transform: scale(.985); background: var(--bg-2); }
-.result-key { display: block; margin-bottom: 6px; font-size: 11.5px; color: var(--gold); font-weight: 700; }
+.result-key { display: block; margin-bottom: 6px; font-size: 12px; color: var(--gold); font-weight: 700; }
 .result-text { display: block; font-family: var(--arabic); font-size: 20px; line-height: 1.95; }
 .result-text mark { background: color-mix(in srgb, var(--gold) 28%, transparent); color: inherit; border-radius: 4px; padding: 0 2px; }
 html[dir='rtl'] .result-arrow { display: inline-block; transform: scaleX(-1); }
@@ -572,7 +575,7 @@ html[dir='rtl'] .result-arrow { display: inline-block; transform: scaleX(-1); }
     background: none;
     color: var(--muted);
     font-family: var(--ui);
-    font-size: 11.5px;
+    font-size: 12px;
     cursor: pointer;
     transition: background-color .2s ease, color .2s ease, border-color .2s ease;
 }
@@ -583,7 +586,7 @@ html[dir='rtl'] .result-arrow { display: inline-block; transform: scaleX(-1); }
     border-top: 1px dashed var(--line);
     animation: viewIn .24s ease both;
 }
-.tafsir-source { margin: 0 0 6px; font-size: 11.5px; color: var(--gold); font-weight: 700; }
+.tafsir-source { margin: 0 0 6px; font-size: 12px; color: var(--gold); font-weight: 700; }
 .tafsir-text { margin: 0; font-size: 15.5px; line-height: 1.95; color: var(--ink); }
 .tafsir-note { margin: 0; font-size: 13px; color: var(--muted); }
 .tafsir-error { margin: 0; font-size: 13px; color: var(--danger); }
@@ -718,7 +721,7 @@ html[dir='rtl'] .result-arrow { display: inline-block; transform: scaleX(-1); }
 }
 .hero-kicker-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 8px; }
 .hero-kicker-row .hero-kicker { margin: 0; }
-.hero-streak { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; background: color-mix(in srgb, var(--on-brand) 14%, transparent); color: inherit; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+.hero-streak { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; background: color-mix(in srgb, var(--on-brand) 14%, transparent); color: inherit; font-size: 12px; font-weight: 700; white-space: nowrap; }
 .hero-streak svg { width: 13px; height: 13px; display: block; }
 .hero-kicker { margin: 0 0 8px; font-size: 12px; font-weight: 700; letter-spacing: .06em; opacity: .8; }
 .hero-ayah { margin: 0; font-family: var(--arabic); font-size: 23px; line-height: 2; }
@@ -740,7 +743,7 @@ html[dir='rtl'] .result-arrow { display: inline-block; transform: scaleX(-1); }
 }
 .hero-continue:active { transform: scale(.98); background: color-mix(in srgb, var(--on-brand) 18%, transparent); }
 .hero-continue-title { display: block; font-size: 14px; font-weight: 700; }
-.hero-continue-meta { display: block; font-size: 11.5px; opacity: .8; }
+.hero-continue-meta { display: block; font-size: 12px; opacity: .8; }
 .hero-skip { font-size: 16px; opacity: .75; }
 
 /* Surah cards depth */
@@ -910,7 +913,7 @@ html[dir='rtl'] .result-arrow { display: inline-block; transform: scaleX(-1); }
     background: none;
     color: var(--muted);
     font-family: var(--ui);
-    font-size: 11px;
+    font-size: 12px;
     text-decoration: none;
     cursor: pointer;
     transition: color .2s ease, background-color .2s ease, transform .15s ease;
@@ -967,7 +970,7 @@ html[dir='rtl'] .result-arrow { display: inline-block; transform: scaleX(-1); }
 .wird-title svg { width: 16px; height: 16px; vertical-align: -3px; color: var(--gold); }
 .wird-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .wird-title { font-size: 14.5px; font-weight: 800; }
-.wird-meta { font-size: 11.5px; color: var(--muted); }
+.wird-meta { font-size: 12px; color: var(--muted); }
 .wird-head .wird-meta { white-space: nowrap; }
 .wird-empty .wird-meta { font-size: 13px; line-height: 1.8; white-space: normal; }
 .wird-range { margin: 8px 0 0; font-family: var(--arabic); font-size: 17.5px; line-height: 1.9; }
@@ -988,7 +991,7 @@ html[dir='rtl'] .result-arrow { display: inline-block; transform: scaleX(-1); }
 .prayer-card-main { display: flex; align-items: center; gap: 10px; }
 .prayer-card-main svg { width: 22px; height: 22px; color: var(--gold); flex: none; }
 .prayer-card-name { display: block; font-size: 14.5px; font-weight: 800; }
-.prayer-card-sub { display: block; font-size: 11.5px; color: var(--muted); }
+.prayer-card-sub { display: block; font-size: 12px; color: var(--muted); }
 .prayer-card-clock { display: block; font-size: 18px; font-weight: 800; text-align: end; }
 
 /* ---------- face: أصيل (noor) ---------- */
@@ -1144,7 +1147,7 @@ html[data-face="modern"] .avatar-btn { border-radius: 14px; }
     padding: 0 1px;
     box-shadow: inset 0 -0.18em 0 color-mix(in srgb, var(--gold) 52%, transparent);
 }
-.result-tip { margin: 10px 2px 0; font-size: 11.5px; color: var(--muted); }
+.result-tip { margin: 10px 2px 0; font-size: 12px; color: var(--muted); }
 
 /* juz reader */
 .juz-nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
@@ -1156,7 +1159,7 @@ html[data-face="modern"] .avatar-btn { border-radius: 14px; }
     box-shadow: var(--shadow); text-decoration: none;
 }
 .juz-surah-name { font-size: 15.5px; font-weight: 800; }
-.juz-surah-meta { font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+.juz-surah-meta { font-size: 12px; color: var(--muted); white-space: nowrap; }
 .juz-surah:active { background: var(--bg-2); }
 
 /* secondary buttons keep a quiet look even though .button sets the brand fill */
@@ -1195,6 +1198,9 @@ html[data-face="modern"] .avatar-btn { border-radius: 14px; }
     position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
     overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
 }
+.boot-static { max-width: 560px; margin: 24px auto; padding: 0 20px; }
+.boot-static h1 { font-size: 22px; margin: 0 0 10px; }
+.boot-static p { color: var(--muted); line-height: 1.9; margin: 0 0 10px; font-size: 14px; }
 .skip-link {
     position: absolute; inset-inline-start: 8px; top: -64px; z-index: 200;
     padding: 10px 14px; border-radius: 0 0 12px 12px;
@@ -1226,7 +1232,7 @@ html[data-face="modern"] .avatar-btn { border-radius: 14px; }
 .ayah-num { min-width: 36px; min-height: 36px; }
 .ayah-tafsir { min-height: 38px; }
 .ad-slot { margin: 22px 0 6px; padding: 8px 0 0; text-align: center; overflow: hidden; }
-.ad-label { display: block; margin-bottom: 4px; font-size: 11px; color: var(--muted); }
+.ad-label { display: block; margin-bottom: 4px; font-size: 12px; color: var(--muted); }
 .guide-list { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 10px; }
 .guide-card { display: block; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--ink); text-decoration: none; box-shadow: var(--shadow); }
 .guide-card-title { display: block; font-size: 16px; font-weight: 700; }
@@ -1284,9 +1290,16 @@ html[data-face="modern"] .avatar-btn { border-radius: 14px; }
 </head>
 <body>
 <a class="skip-link" id="skip-link" href="#app">تخطَّ إلى المحتوى</a>
-<div id="app" class="app" role="main" tabindex="-1"></div>
+<div id="app" class="app" role="main" tabindex="-1">
+<section class="boot-static">
+<h1>القرآن الكريم — قراءة واستماع</h1>
+<p>اقرأ سور القرآن الكريم كاملة بالرسم العثماني، واستمع إلى التلاوة آية بآية بصوت قرّاء مشهورين، مع التفسير الميسر وترجمات بعدة لغات. النص والتلاوة من واجهة Quran.com.</p>
+<p>التطبيق يحفظ آخر موضع وقفت عنده، ويتيح وضع الحفظ للتسميع، ومعاني الكلمات، وخطط الختمة اليومية، ومواقيت الصلاة واتجاه القبلة، ويعمل بلا إنترنت بعد حفظ السور على جهازك.</p>
+<p lang="en" dir="ltr">Read the Holy Quran in the Uthmani script and listen to verse-by-verse recitation, with tafsir, translations, memorization mode, khatma plans, prayer times and qibla direction. Works offline after saving surahs to your device.</p>
+</section>
+</div>
 <footer class="site-foot"><span dir="ltr">© 2026 Mostafa Hesham, all rights reserved</span><a href="#/terms">الشروط والخصوصية</a></footer>
-<noscript>هذا التطبيق يحتاج إلى تشغيل JavaScript.</noscript>
+<noscript><p style="padding:16px">هذا التطبيق يحتاج إلى تفعيل JavaScript لعرض القراءة والتلاوة. This app needs JavaScript enabled.</p></noscript>
 <script>
 'use strict';
 
@@ -5463,7 +5476,7 @@ function paintSettings() {
             },
                 h('span', { class: 'theme-swatch', style: `background: ${face.swatch}` }),
                 h('span', { text: t(face.tkey) }),
-                h('span', { style: 'font-size: 10.5px; color: var(--muted)', text: t(face.hkey) }))))));
+                h('span', { style: 'font-size: 12px; color: var(--muted)', text: t(face.hkey) }))))));
 
     // Reciter and translation
     const reciterSelect = h('select', {
