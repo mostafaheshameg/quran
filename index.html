@@ -1555,6 +1555,8 @@ const STR = {
         weekcard_title: 'بطاقة الأسبوع', weekcard_practiced: 'آيات تدرّبت عليها', weekcard_solid: 'أتقنتَ منها', weekcard_listened: 'آيات سمعتها', weekcard_share: 'شارك بطاقتك',
         whisper_title: 'همسة تثبيت', whisper_open: 'اقرأها بصوتك', whisper_done: 'ثبتَت من جديد',
         shade_title: 'ورد الظل', shade_btn: 'اسقِ الشجرة بصوتك', shade_mini: 'ظل يذبل · {count}',
+        echo_btn: 'صدى المسجد', echo_stop: 'أوقف الصدى', echo_you: 'صوتك…', echo_reciter: 'القارئ…',
+        echo_hint: 'اسمع صوتك ثم صوت القارئ للآية نفسها، كأنك تردد في مسجد خالٍ.',
         shade_hint: 'آيات لم تراجعها منذ ثلاثة أيام تُلقي ظلها على الشجرة، حتى ترويها بقراءتها من حفظك.',
         tasmee_link: 'مجلس التسميع', tasmee_title: 'مجلس التسميع العائلي',
         tasmee_intro: 'مرّروا الهاتف بينكم: كل لاعب يقرأ الآية من حفظه، وسلسلته تطول ما دام مصيبًا. أطول سلسلة تكسب المجلس.',
@@ -1743,6 +1745,8 @@ const STR = {
         weekcard_title: 'Your week', weekcard_practiced: 'Verses practiced', weekcard_solid: 'mastered', weekcard_listened: 'Verses heard', weekcard_share: 'Share your card',
         whisper_title: 'A quiet whisper', whisper_open: 'Recite it aloud', whisper_done: 'settled anew',
         shade_title: 'Wilting shade', shade_btn: 'Water the tree with your voice', shade_mini: 'Wilting shade · {count}',
+        echo_btn: 'Mosque echo', echo_stop: 'Stop the echo', echo_you: 'Your voice…', echo_reciter: 'The reciter…',
+        echo_hint: 'Hear your own voice, then the reciter on the same verse, like an empty mosque echoing back.',
         shade_hint: 'Verses unreviewed for three days cast their shade on the tree until you water them by reciting from memory.',
         tasmee_link: 'Recitation majlis', tasmee_title: 'Family recitation majlis',
         tasmee_intro: 'Pass the phone around: each player recites the verse from memory, and their streak grows while they recite right. The longest streak takes the majlis.',
@@ -3253,6 +3257,9 @@ function compareRecitation(verseText, heardText) {
 }
 // One live session at a time; the same button toggles stop-and-grade while listening.
 let reciteStop = null;
+// صدى المسجد: the microphone take of your last recitation test, kept only as an
+// in-memory blob for this session — never written to storage, never uploaded.
+let echoTake = null;
 // Every failure path lands here: the real error code, a plain fix hint, and self-grade
 // buttons so the recitation test never dead-ends.
 function showReciteError(out, code, gradeFn) {
@@ -3322,12 +3329,47 @@ function testRecitation(surahId, verse, btn, out, applyGrade, chain) {
     let retriedSa = false;
     let rec = null;
     let silenceTimer = null;
+    // Echo capture: a parallel MediaRecorder on the same mic. Best-effort only —
+    // if the browser refuses a second mic consumer, the test works exactly as before
+    // and no echo button appears. The take lives only in echoTake (memory, this session).
+    let mediaRec = null;
+    let echoChunks = [];
+    let echoAdded = false;
+    let addEcho = () => {};
+    if (echoTake) { try { URL.revokeObjectURL(echoTake.url); } catch (error) { /* gone */ } echoTake = null; }
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder) {
+        navigator.mediaDevices.getUserMedia({ audio: true }).then((stream) => {
+            if (finished) { stream.getTracks().forEach((track) => track.stop()); return; }
+            try {
+                mediaRec = new MediaRecorder(stream);
+            } catch (error) {
+                stream.getTracks().forEach((track) => track.stop());
+                mediaRec = null;
+                return;
+            }
+            mediaRec.ondataavailable = (event) => { if (event.data && event.data.size) echoChunks.push(event.data); };
+            mediaRec.onstop = () => {
+                stream.getTracks().forEach((track) => track.stop());
+                if (echoChunks.length) {
+                    const blob = new Blob(echoChunks, { type: mediaRec && mediaRec.mimeType ? mediaRec.mimeType : 'audio/webm' });
+                    echoTake = { url: URL.createObjectURL(blob), blob };
+                    echoChunks = [];
+                    addEcho();
+                }
+            };
+            try { mediaRec.start(); } catch (error) {
+                mediaRec = null;
+                stream.getTracks().forEach((track) => track.stop());
+            }
+        }).catch(() => { /* no echo this time: the test itself is unaffected */ });
+    }
     const finish = (code) => {
         if (finished) return;
         finished = true;
         reciteStop = null;
         clearInterval(silenceTimer);
         try { rec && rec.stop(); } catch (error) { /* already stopped */ }
+        if (mediaRec) { const active = mediaRec; mediaRec = null; try { if (active.state !== 'inactive') active.stop(); } catch (error) { /* already stopped */ } }
         btn.disabled = false;
         btn.textContent = idleLabel;
         if (code) { showReciteError(out, code, gradeSelf); return; }
@@ -3381,6 +3423,43 @@ function testRecitation(surahId, verse, btn, out, applyGrade, chain) {
                 line,
                 playBtn));
         }
+        // صدى المسجد: after any graded test with a captured take, one tap plays your own
+        // voice, then the reciter on the same verse — call and response. The take is an
+        // in-memory blob for this session only; it is never stored and never uploaded.
+        addEcho = () => {
+            if (!echoTake || echoAdded) return;
+            echoAdded = true;
+            const echoState = h('span', { class: 'mirror-hint' });
+            const echoBtn = h('button', { type: 'button', class: 'mode-chip' }, t('echo_btn'));
+            let echoAudio = null;
+            const stopEcho = () => {
+                if (echoAudio) echoAudio.pause();
+                echoAudio = null;
+                echoState.textContent = '';
+                echoBtn.textContent = t('echo_btn');
+            };
+            echoBtn.onclick = (event) => {
+                event.stopPropagation();
+                if (echoAudio) { stopEcho(); return; }
+                if (!echoTake) return;
+                echoState.textContent = t('echo_you');
+                echoBtn.textContent = t('echo_stop');
+                echoAudio = new Audio(echoTake.url);
+                echoAudio.onended = () => {
+                    if (!verse.audio) { stopEcho(); return; }
+                    echoState.textContent = t('echo_reciter');
+                    echoAudio = new Audio(verse.audio);
+                    echoAudio.onended = () => stopEcho();
+                    echoAudio.play().catch(() => stopEcho());
+                };
+                echoAudio.play().catch(() => stopEcho());
+            };
+            out.after(h('span', { class: 'mirror-wrap echo-wrap' },
+                h('span', { class: 'mirror-hint', text: t('echo_hint') }),
+                echoState,
+                echoBtn));
+        };
+        addEcho();
         // سلم التدرج: a failed long verse becomes a ladder of growing two-word steps, each
         // recited and graded, until the whole verse comes back together.
         const ladderWords = expected.split(/\s+/).filter(Boolean);
