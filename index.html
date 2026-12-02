@@ -453,6 +453,10 @@ a { color: inherit; }
 .nav-link:active { transform: scale(.95); color: var(--ink); }
 
 .audio-bar { padding-top: 8px; }
+.sleep-opts { display: flex; flex-direction: column; gap: 8px; margin: 6px 0 2px; }
+.sleep-opt.is-active { border-color: var(--brand); color: var(--brand); font-weight: 800; }
+.sleep-btn svg { width: 15px; height: 15px; }
+.sleep-btn.is-active-sleep { border-color: var(--brand); color: var(--brand); font-weight: 800; }
 .audio-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .audio-status { font-size: 12.5px; color: var(--muted); }
 .audio-error { margin: 8px 0 0; font-size: 13px; color: var(--danger); }
@@ -1576,6 +1580,7 @@ const STR = {
         listen_surah: 'استمع للسورة', listen_page: 'استمع للصفحة', listen_juz: 'استمع للجزء', listen: 'استمع',
         pause: 'إيقاف مؤقت', resume: 'استئناف', resume_rec: 'استئناف التلاوة',
         repeat: 'تكرار', hifz: 'وضع الحفظ', words: 'معاني الكلمات بالإنجليزية',
+        sleep_btn: 'مؤقت النوم', sleep_min: 'دقيقة', sleep_end_surah: 'نهاية السورة', sleep_off: 'إيقاف المؤقت', sleep_set: 'يتوقف الصوت بعد', sleep_set_end: 'يتوقف الصوت عند نهاية السورة', sleep_done: 'توقف الصوت. تصبح على خير', sleep_sheet: 'إيقاف الصوت بعد…', 
         tools: 'أدوات السورة', ayah_copy: 'نسخ', ayah_share: 'مشاركة',
         all_surahs: 'كل السور', surah_word: 'سورة', page_word: 'الصفحة',
         bm_title: 'المواضع المحفوظة',
@@ -1777,6 +1782,7 @@ const STR = {
         listen_surah: 'Listen to the surah', listen_page: 'Listen to the page', listen_juz: 'Listen to the juz', listen: 'Listen',
         pause: 'Pause', resume: 'Resume', resume_rec: 'Resume recitation',
         repeat: 'Repeat', hifz: 'Memorization mode', words: 'Word meanings',
+        sleep_btn: 'Sleep timer', sleep_min: 'min', sleep_end_surah: 'End of surah', sleep_off: 'Turn timer off', sleep_set: 'Audio stops in', sleep_set_end: 'Audio stops at the end of the surah', sleep_done: 'Audio stopped. Good night', sleep_sheet: 'Stop audio after…', 
         tools: 'Surah tools', ayah_copy: 'Copy', ayah_share: 'Share',
         all_surahs: 'All surahs', surah_word: 'Surah', page_word: 'Page',
         bm_title: 'Saved places',
@@ -1978,6 +1984,7 @@ const STR = {
         listen_surah: 'Écouter la sourate', listen_page: 'Écouter la page', listen_juz: 'Écouter le juz', listen: 'Écouter',
         pause: 'Pause', resume: 'Reprendre', resume_rec: 'Reprendre la récitation',
         repeat: 'Répéter', hifz: 'Mode mémorisation', words: 'Sens des mots (anglais)',
+        sleep_btn: 'Minuteur', sleep_min: 'min', sleep_end_surah: 'Fin de la sourate', sleep_off: 'Désactiver', sleep_set: "L'audio s'arrête dans", sleep_set_end: "L'audio s'arrête à la fin de la sourate", sleep_done: "L'audio s'est arrêté. Bonne nuit", sleep_sheet: "Arrêter l'audio après…", 
         save_audio: 'Télécharger la récitation hors ligne', saved_audio: 'Récitation enregistrée hors ligne',
         jump_verse: 'Aller au verset', jump_page: 'Aller à la page', go: 'Aller', find_in_surah: 'Chercher dans la sourate', search: 'Chercher',
         tafsir: 'Tafsir', home_surahs: 'Sourates', home_juz: 'Juz', home_pages: 'Pages', search_placeholder: 'Chercher une sourate…',
@@ -1999,6 +2006,7 @@ const STR = {
         listen_surah: 'Escuchar la sura', listen_page: 'Escuchar la página', listen_juz: 'Escuchar el juz', listen: 'Escuchar',
         pause: 'Pausar', resume: 'Reanudar', resume_rec: 'Reanudar recitación',
         repeat: 'Repetir', hifz: 'Modo memorización', words: 'Significado de palabras (inglés)',
+        sleep_btn: 'Temporizador', sleep_min: 'min', sleep_end_surah: 'Fin de la sura', sleep_off: 'Desactivar', sleep_set: 'El audio se detiene en', sleep_set_end: 'El audio se detiene al final de la sura', sleep_done: 'El audio se detuvo. Buenas noches', sleep_sheet: 'Detener el audio tras…', 
         save_audio: 'Guardar recitación sin conexión', saved_audio: 'Recitación guardada sin conexión',
         jump_verse: 'Ir al versículo', jump_page: 'Ir a la página', go: 'Ir', find_in_surah: 'Buscar en la sura', search: 'Buscar',
         tafsir: 'Tafsir', home_surahs: 'Suras', home_juz: 'Yuz', home_pages: 'Páginas', search_placeholder: 'Buscar una sura…',
@@ -2020,6 +2028,7 @@ const STR = {
         listen_surah: 'سورت سنیں', listen_page: 'صفحہ سنیں', listen_juz: 'پارہ سنیں', listen: 'سنیں',
         pause: 'وقفہ', resume: 'جاری رکھیں', resume_rec: 'تلاوت جاری رکھیں',
         repeat: 'دہرائیں', hifz: 'حفظ موڈ', words: 'کلمات کے معانی (انگریزی)',
+        sleep_btn: 'نیند ٹائمر', sleep_min: 'منٹ', sleep_end_surah: 'سورت کے اختتام پر', sleep_off: 'ٹائمر بند کریں', sleep_set: 'آواز رکے گی', sleep_set_end: 'آواز سورت کے اختتام پر رک جائے گی', sleep_done: 'آواز بند ہو گئی۔ شب بخیر', sleep_sheet: 'آواز بند کریں:…', 
         save_audio: 'تلاوت آف لائن محفوظ کریں', saved_audio: 'تلاوت آف لائن محفوظ ہے',
         jump_verse: 'آیت پر جائیں', jump_page: 'صفحہ پر جائیں', go: 'جائیں', find_in_surah: 'سورت میں تلاش', search: 'تلاش',
         tafsir: 'تفسیر', home_surahs: 'سورتیں', home_juz: 'پارے', home_pages: 'صفحات', search_placeholder: 'سورت تلاش کریں…',
@@ -2041,6 +2050,7 @@ const STR = {
         listen_surah: 'Dengarkan surah', listen_page: 'Dengarkan halaman', listen_juz: 'Dengarkan juz', listen: 'Dengarkan',
         pause: 'Jeda', resume: 'Lanjutkan', resume_rec: 'Lanjutkan tilawah',
         repeat: 'Ulangi', hifz: 'Mode hafalan', words: 'Arti kata (Inggris)',
+        sleep_btn: 'Timer tidur', sleep_min: 'mnt', sleep_end_surah: 'Akhir surah', sleep_off: 'Matikan timer', sleep_set: 'Audio berhenti dalam', sleep_set_end: 'Audio berhenti di akhir surah', sleep_done: 'Audio berhenti. Selamat malam', sleep_sheet: 'Hentikan audio setelah…', 
         save_audio: 'Simpan bacaan offline', saved_audio: 'Bacaan tersimpan offline',
         jump_verse: 'Ke ayat', jump_page: 'Ke halaman', go: 'Buka', find_in_surah: 'Cari dalam surah', search: 'Cari',
         tafsir: 'Tafsir', home_surahs: 'Surah', home_juz: 'Juz', home_pages: 'Halaman', search_placeholder: 'Cari surah…',
@@ -2443,6 +2453,7 @@ const ICONS = {
     search: ['M10.8 4.8a6 6 0 1 0 0 12 6 6 0 0 0 0-12z', 'M20 20l-4.6-4.6'],
     eye: ['M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z', 'M9.5 12a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0'],
     info: ['M12 3.8a8.2 8.2 0 1 0 0 16.4 8.2 8.2 0 0 0 0-16.4z', 'M12 11v5.2', 'M12 7.6h.01'],
+    moon: ['M20.5 13.5A8.5 8.5 0 1 1 10.5 3.5a7 7 0 0 0 10 10z'],
     play: ['M8.5 5.8v12.4c0 .8.9 1.3 1.6.9l9.6-6.2c.6-.4.6-1.4 0-1.8L10.1 4.9c-.7-.4-1.6.1-1.6.9z'],
     pause: ['M9 6v12', 'M15 6v12'],
     tafsir: ['M6.5 3.5h8l3 3V20a.5.5 0 0 1-.5.5H7a.5.5 0 0 1-.5-.5z', 'M9.5 11.5h5', 'M9.5 15.5h5'],
@@ -4381,6 +4392,7 @@ player.addEventListener('ended', () => {
     }
     const next = surah && state.playing !== null ? surah.verses.find((verse) => verse.number === state.playing + 1) : null;
     if (next) play(next.number);
+    else if (sleepState.mode === 'surah' && state.playing !== null) { clearSleep(); fadeAndStop(); }
     else if (state.continuous && surah && state.open !== null && state.open < 114
         && location.hash.replace(/^#\/?/, '') === `surah/${state.open}`) advanceSurah(state.open + 1);
     else { state.playing = null; paintAudio(); }
@@ -4542,6 +4554,105 @@ function stopAudio() {
     paintMini();
 }
 
+/* ---------- sleep timer ---------- */
+// A gentle stop for listening in bed: minutes mode fades the volume out over ~2.5s, "end of surah"
+// lets the current surah finish and stops instead of flowing into the next one. The last choice is
+// remembered (localStorage only); nothing else is stored.
+const SLEEP_KEY = 'quran.sleep.v1';
+const SLEEP_MODES = [15, 30, 45];
+const sleepState = { mode: null, deadline: 0, timeoutId: 0, tickId: 0, fading: false };
+
+function clearSleep() {
+    if (sleepState.timeoutId) clearTimeout(sleepState.timeoutId);
+    if (sleepState.tickId) clearInterval(sleepState.tickId);
+    sleepState.mode = null;
+    sleepState.deadline = 0;
+    sleepState.timeoutId = 0;
+    sleepState.tickId = 0;
+    paintSleepBtn();
+}
+
+function sleepRemainingMin() {
+    return Math.max(1, Math.ceil((sleepState.deadline - Date.now()) / 60000));
+}
+
+function setSleepTimer(mode) {
+    clearSleep();
+    sleepState.mode = mode;
+    try { localStorage.setItem(SLEEP_KEY, JSON.stringify(mode)); } catch (error) { /* storage may be off */ }
+    if (mode === 'surah') {
+        toast(t('sleep_set_end'));
+    } else {
+        sleepState.deadline = Date.now() + mode * 60000;
+        sleepState.timeoutId = setTimeout(() => { clearSleep(); fadeAndStop(); }, mode * 60000);
+        sleepState.tickId = setInterval(paintSleepBtn, 15000);
+        toast(`${t('sleep_set')} ${arabicNumber(mode)} ${t('sleep_min')}`);
+    }
+    paintSleepBtn();
+}
+
+function fadeAndStop() {
+    if (sleepState.fading) return;
+    sleepState.fading = true;
+    const finish = () => {
+        player.volume = 1;
+        stopAudio();
+        paintAudio();
+        sleepState.fading = false;
+        toast(t('sleep_done'));
+    };
+    if (player.paused || !player.src) { finish(); return; }
+    let step = 0;
+    const steps = 12;
+    const fade = setInterval(() => {
+        step += 1;
+        player.volume = Math.max(0, 1 - step / steps);
+        if (step >= steps) { clearInterval(fade); finish(); }
+    }, 200);
+}
+
+function paintSleepBtn() {
+    const button = document.getElementById('sleep-btn');
+    if (!button) return;
+    const label = button.querySelector('[data-sleep-label]');
+    const active = sleepState.mode !== null;
+    button.classList.toggle('is-active-sleep', active);
+    button.setAttribute('aria-pressed', active ? 'true' : 'false');
+    if (label) {
+        label.textContent = !active ? t('sleep_btn')
+            : sleepState.mode === 'surah' ? t('sleep_end_surah')
+            : `${arabicNumber(sleepRemainingMin())} ${t('sleep_min')}`;
+    }
+}
+
+let sleepSheet = null;
+function closeSleepSheet() {
+    if (sleepSheet) { sleepSheet.remove(); sleepSheet = null; }
+}
+function openSleepSheet() {
+    closeSleepSheet();
+    const pick = (mode) => {
+        closeSleepSheet();
+        if (mode === null) { clearSleep(); toast(t('sleep_off')); }
+        else setSleepTimer(mode);
+    };
+    const opt = (mode, label) => h('button', {
+        type: 'button', class: `button button-secondary sleep-opt${sleepState.mode === mode ? ' is-active' : ''}`,
+        onclick: () => pick(mode),
+    }, label);
+    const backdrop = h('div', { class: 'theme-sheet-backdrop', onclick: (event) => { if (event.target === backdrop) closeSleepSheet(); } });
+    backdrop.append(h('div', { class: 'theme-sheet info-sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('sleep_sheet') },
+        h('h2', { text: t('sleep_sheet') }),
+        h('div', { class: 'sleep-opts' },
+            SLEEP_MODES.map((minutes) => opt(minutes, `${arabicNumber(minutes)} ${t('sleep_min')}`)),
+            opt('surah', t('sleep_end_surah'))),
+        sleepState.mode !== null
+            ? h('button', { type: 'button', class: 'button info-close', onclick: () => pick(null) }, t('sleep_off'))
+            : h('button', { type: 'button', class: 'button info-close', onclick: closeSleepSheet }, t('info_close'))));
+    document.body.append(backdrop);
+    sleepSheet = backdrop;
+}
+
 /* ---------- memorisation repeat ---------- */
 
 const repeat = { active: false, from: 1, to: 1, count: 3, current: null, round: 0 };
@@ -4614,6 +4725,7 @@ function paintAudio() {
         }
         const error = bar.querySelector('[data-audio-error]');
         if (error) error.hidden = !state.audioFailed;
+        paintSleepBtn();
     }
     for (const button of document.querySelectorAll('.ayah-play')) {
         if (button.dataset.pageKey || button.dataset.key) continue;
@@ -6937,7 +7049,11 @@ function paintReader(id, surah, failed) {
                 h('button', { type: 'button', class: 'icon-btn', 'aria-label': t('info_surah'), onclick: () => openSurahInfo(chapter) }, icon(ICONS.info)),
                 back())),
         h('div', { class: 'audio-bar', id: 'audio-bar' },
-            h('div', { class: 'audio-row' }, mainPlay),
+            h('div', { class: 'audio-row' }, mainPlay,
+                h('button', {
+                    type: 'button', class: 'button button-secondary sleep-btn', id: 'sleep-btn', 'aria-pressed': 'false',
+                    'aria-label': t('sleep_btn'), onclick: () => openSleepSheet(),
+                }, icon(ICONS.moon), h('span', { 'data-sleep-label': '', text: t('sleep_btn') }))),
             status));
     const toolsPanel = h('div', { class: 'reader-tools', hidden: true },
         h('div', { class: 'audio-row' }, repeatToggle, hifzToggle, wordsToggle),
