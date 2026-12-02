@@ -3160,10 +3160,53 @@ function likelyInAppBrowser() {
     const ua = navigator.userAgent || '';
     return /; wv\)/.test(ua) || /FBAN|FBAV|Instagram|Telegram|WhatsApp|Line\/|Snapchat|TikTok|MicroMessenger|Twitter/i.test(ua);
 }
+const APK_URL = 'https://mostafaheshameg.github.io/apps/apk/quran.apk';
 function unsupportedNote() {
-    return likelyInAppBrowser()
-        ? 'يبدو أنك فتحت التطبيق من متصفح داخل تطبيق آخر، والتنبيهات لا تعمل هناك. افتح التطبيق في متصفح كروم (من قائمة ⋯ اختر «فتح في المتصفح»)، فعّل التنبيهات، وثبّت التطبيق من قائمة كروم ليصلك كل شيء في وقته.'
-        : 'هذا المتصفح لا يدعم تنبيهات الويب. افتح التطبيق في متصفح كروم على هاتفك وفعّل التنبيهات منه.';
+    return 'التنبيهات لا تعمل في هذه النسخة (متصفح داخلي أو نسخة قديمة من التطبيق). ثبّت النسخة الجديدة من تطبيق «القرآن الكريم» من الزر تحت — فيها التنبيهات والأذان بصوت، حتى والتطبيق مقفول.';
+}
+// Inside the Android app (v7+) the shell injects window.AndroidApp with a native scheduler, so the
+// page talks to it instead of Web Push and the in-app-browser warning never applies there.
+function nativeBridge() {
+    return (typeof window !== 'undefined' && window.AndroidApp && typeof window.AndroidApp.schedule === 'function') ? window.AndroidApp : null;
+}
+function nativeToTs(hm, off) { const d = new Date(); d.setDate(d.getDate() + off); const p = String(hm).split(':'); d.setHours(+p[0], +p[1], 0, 0); return d.getTime(); }
+function nativeNextAt(hm) { const t0 = nativeToTs(hm, 0); return t0 > Date.now() ? t0 : nativeToTs(hm, 1); }
+// Mirrors the APK bridge's own schedule format, including its adhan toggles (mh.adhan.v1), so a
+// page-side change replaces exactly what the bridge would have scheduled.
+async function scheduleNativeNotifications() {
+    const A = nativeBridge();
+    if (!A) return false;
+    const prefs = readNotify();
+    const place = readPlace();
+    let adhan = {};
+    try { adhan = JSON.parse(localStorage.getItem('mh.adhan.v1')) || {}; } catch (error) { adhan = {}; }
+    const items = [];
+    if (prefs.enabled && prefs.ayah) items.push({ id: 'mh-ayah', at: nativeNextAt(prefs.ayahTime || '08:00'), title: 'آية اليوم', body: 'آية جديدة بانتظارك. افتح التطبيق واقرأها.', sound: '', repeat: 'daily' });
+    if (prefs.enabled && prefs.wird) items.push({ id: 'mh-wird', at: nativeNextAt(prefs.wirdTime || '21:00'), title: 'وردك اليومي', body: 'لسه مكملتش وردك النهاردة. دقيقتين يفرقوا.', sound: '', repeat: 'daily' });
+    if (prefs.enabled && prefs.kahf) {
+        const k = new Date();
+        const add = (5 - k.getDay() + 7) % 7;
+        let kt = nativeToTs(prefs.kahfTime || '10:00', add);
+        if (kt < Date.now()) kt = nativeToTs(prefs.kahfTime || '10:00', add + 7);
+        items.push({ id: 'mh-kahf', at: kt, title: 'سورة الكهف', body: 'يوم الجمعة: وقت قراءة سورة الكهف.', sound: '' });
+    }
+    const wantPrayer = place && ((prefs.enabled && prefs.prayer) || adhan.master);
+    if (wantPrayer) {
+        const PRAYERS = [['Fajr', 'الفجر'], ['Dhuhr', 'الظهر'], ['Asr', 'العصر'], ['Maghrib', 'المغرب'], ['Isha', 'العشاء']];
+        const stamps = [0, 1].map((off) => { const d = new Date(); d.setDate(d.getDate() + off); return ('0' + d.getDate()).slice(-2) + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + d.getFullYear(); });
+        const results = await Promise.all(stamps.map((s) => fetch(`https://api.aladhan.com/v1/timings/${s}?latitude=${place.lat}&longitude=${place.lon}&method=5`).then((r) => r.json()).then((j) => j && j.data && j.data.timings ? j.data.timings : null).catch(() => null)));
+        results.forEach((tm, day) => {
+            if (!tm) return;
+            PRAYERS.forEach((pr) => {
+                const hm = (tm[pr[0]] || '').replace(/\s*\(.*\)/, '');
+                if (!/^\d{1,2}:\d{2}$/.test(hm)) return;
+                const at = nativeToTs(hm, day);
+                if (prefs.enabled && prefs.prayer) items.push({ id: `mh-pre-${pr[0]}-${day}`, at: at - 900000, title: 'اقترب وقت الصلاة', body: `تبقّى ١٥ دقيقة على أذان ${pr[1]}.`, sound: '' });
+                if (adhan.master && adhan[pr[0]] !== false) items.push({ id: `mh-adhan-${pr[0]}-${day}`, at, title: `أذان ${pr[1]}`, body: `حان الآن وقت صلاة ${pr[1]}${place.label ? ' — ' + place.label : ''}.`, sound: 'adhan' });
+            });
+        });
+    }
+    try { A.schedule(JSON.stringify(items)); return true; } catch (error) { return false; }
 }
 function isIos() {
     return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -3194,6 +3237,7 @@ function notifyPrefsPayload() {
     };
 }
 async function syncSubscription() {
+    if (nativeBridge()) { await scheduleNativeNotifications(); return true; }
     if (!notifySupported()) return false;
     try {
         const reg = await navigator.serviceWorker.ready;
@@ -3210,8 +3254,16 @@ async function syncSubscription() {
     }
 }
 async function enableNotifications() {
+    const A = nativeBridge();
+    if (A) {
+        try { if (typeof A.notifOk === 'function' && !A.notifOk() && typeof A.askNotif === 'function') A.askNotif(); } catch (error) { /* ask best-effort */ }
+        saveNotify({ enabled: true });
+        await scheduleNativeNotifications();
+        toast('فُعّلت التنبيهات على هذا الجهاز');
+        return true;
+    }
     if (!notifySupported()) {
-        toast(likelyInAppBrowser() ? 'التنبيهات لا تعمل داخل المتصفح المدمج. افتح التطبيق في كروم أولًا' : 'التنبيهات غير مدعومة في هذا المتصفح. جرّب كروم');
+        toast('التنبيهات لا تعمل في هذه النسخة. ثبّت النسخة الجديدة من التطبيق من زر التحميل أعلى تنبيهاتك');
         return false;
     }
     if (isIos() && !isInstalled()) {
@@ -3236,6 +3288,11 @@ async function enableNotifications() {
     }
 }
 async function disableNotifications() {
+    if (nativeBridge()) {
+        saveNotify({ enabled: false });
+        await scheduleNativeNotifications();
+        return;
+    }
     try {
         const reg = await navigator.serviceWorker.ready;
         const sub = await reg.pushManager.getSubscription();
@@ -3288,11 +3345,18 @@ function notifyCard() {
         ? 'تنبيه قبل كل صلاة بـ ١٥ دقيقة وعند الأذان، بحسب موقعك المحفوظ'
         : 'تحتاج تحديد موقعك من شاشة الصلاة أولًا';
 
+    const apkRow = h('div', { class: 'setting-row', hidden: true },
+        h('a', { class: 'button', href: APK_URL, text: 'حمّل النسخة الجديدة من التطبيق' }));
     const paint = () => {
         const current = readNotify();
         mainButton.textContent = current.enabled ? t('btn_notify_off') : t('btn_notify_on');
         mainButton.classList.toggle('button-secondary', current.enabled);
-        if (!notifySupported()) {
+        apkRow.hidden = Boolean(nativeBridge()) || notifySupported();
+        if (nativeBridge()) {
+            note.textContent = current.enabled
+                ? 'التنبيهات مفعّلة وتشتغل محليًا على جهازك، حتى لو أقفلت التطبيق.'
+                : 'التنبيهات اختيارية وتشتغل محليًا على جهازك من داخل التطبيق.';
+        } else if (!notifySupported()) {
             note.textContent = unsupportedNote();
         } else if (isIos() && !isInstalled()) {
             note.textContent = 'على آيفون وآيباد تعمل التنبيهات بعد تثبيت التطبيق على الشاشة الرئيسية (مشاركة ← إضافة إلى الشاشة الرئيسية).';
@@ -3319,8 +3383,18 @@ function notifyCard() {
         onclick: async () => {
             testButton.disabled = true;
             try {
+                const A = nativeBridge();
+                if (A) {
+                    if (!readNotify().enabled) { toast('فعّل التنبيهات أولًا'); return; }
+                    try {
+                        if (typeof A.notifOk === 'function' && !A.notifOk() && typeof A.askNotif === 'function') A.askNotif();
+                        A.schedule(JSON.stringify([{ id: 'mh-test', at: Date.now() + 5000, title: 'تنبيه تجريبي', body: 'التنبيهات شغالة من داخل التطبيق.', sound: '' }]));
+                        toast('أُرسل التنبيه التجريبي، يفترض أن يصلك خلال ثوانٍ');
+                    } catch (error) { toast('تعذر إرسال التنبيه التجريبي، حاول بعد قليل'); }
+                    return;
+                }
                 if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
-                    toast(likelyInAppBrowser() ? 'التنبيهات لا تعمل داخل المتصفح المدمج. افتح التطبيق في كروم أولًا' : 'التنبيهات غير مدعومة في هذا المتصفح. جرّب كروم');
+                    toast('التنبيهات لا تعمل في هذه النسخة. ثبّت النسخة الجديدة من التطبيق من زر التحميل أعلى تنبيهاتك');
                     return;
                 }
                 if ('Notification' in window && Notification.permission === 'denied') {
@@ -3351,9 +3425,16 @@ function notifyCard() {
         mkRow(t('notify_prayer'), prayerHint, mkSwitch('prayer')),
         mkRow(t('notify_kahf'), 'يصلك يوم الجمعة في الوقت الذي تختاره', h('div', { class: 'setting-control' }, mkTime('kahfTime'), mkSwitch('kahf'))),
         note,
+        apkRow,
         h('div', { class: 'setting-row' }, mainButton),
         h('div', { class: 'setting-row' }, testButton));
     paint();
+    let bridgeTries = 0;
+    const bridgePoll = setInterval(() => {
+        bridgeTries += 1;
+        if (nativeBridge()) { clearInterval(bridgePoll); paint(); }
+        else if (bridgeTries >= 12 || !card.isConnected) clearInterval(bridgePoll);
+    }, 500);
     return card;
 }
 
