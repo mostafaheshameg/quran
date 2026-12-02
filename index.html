@@ -1420,6 +1420,7 @@ const STR = {
         chain_test: 'اختبر الربط', chain_after: 'بعد:',
         sim_note: 'انتبه: آية أخرى تشبهها كثيرًا، ركّز على الفرق:', sim_searching: 'نبحث عن الآيات المتشابهة…',
         review_session: 'جلسة المراجعة الذكية', review_left: 'تبقّى', review_done: 'أحسنت! أنهيت جلسة المراجعة', review_empty: 'لا آيات تحتاج مراجعة الآن',
+        notify_review: 'تذكير جلسة المراجعة', notify_review_note: 'ينبّهك يوميًا بالآيات التي تخفت في ذاكرتك',
         review_title: 'راجع قبل أن تنسى', review_fading: 'آيات تحتاج مراجعة', review_open: 'ابدأ الجلسة',
         recite_test: 'اختبر تلاوتك', recite_listening: 'أستمع… تلوَ الآية', recite_no_support: 'التعرّف على الصوت غير متوفر في هذا المتصفح، قيّم نفسك بالأزرار', recite_offline: 'التعرّف على الصوت يحتاج اتصالًا بالإنترنت، قيّم نفسك بالأزرار', recite_error: 'تعذّر الاستماع بوضوح، حاول مرة أخرى', recite_result_right: 'تلاوة صحيحة', recite_result_almost: 'قريبة، راجع الكلمات الناقصة', recite_result_wrong: 'تحتاج مراجعة', recite_missed: 'كلمات لم تُسمع:',
         cloze_btn: 'اخفِ كلمة', cloze_reveal: 'اضغط لإظهار الكلمة',
@@ -1548,6 +1549,7 @@ const STR = {
         chain_test: 'Test the link', chain_after: 'After:',
         sim_note: 'Watch out: another verse looks very similar, focus on the difference:', sim_searching: 'Looking for similar verses…',
         review_session: 'Smart review session', review_left: 'Left', review_done: 'Well done! Review session complete', review_empty: 'Nothing needs review right now',
+        notify_review: 'Review session reminder', notify_review_note: 'Daily nudge with the verses fading from your memory',
         review_title: 'Review before you forget', review_fading: 'Verses needing review', review_open: 'Start the session',
         recite_test: 'Test my recitation', recite_listening: 'Listening… recite the verse', recite_no_support: 'Speech recognition is not available in this browser, grade yourself below', recite_offline: 'Speech recognition needs an internet connection, grade yourself below', recite_error: 'Could not hear you clearly, try again', recite_result_right: 'Correct recitation', recite_result_almost: 'Close, review the missed words', recite_result_wrong: 'Needs review', recite_missed: 'Words not heard:',
         cloze_btn: 'Hide a word', cloze_reveal: 'Tap to show the word',
@@ -2661,6 +2663,7 @@ function setMastery(surah, verse, grade) {
     map[key] = { ...prev, g: grade, t: Date.now(), m: grade === 1 ? (prev.m || 0) + 1 : 0 };
     try { localStorage.setItem(MASTERY_KEY, JSON.stringify(map)); } catch (error) { /* storage may be off */ }
     queuePush();
+    scheduleReviewSync();
 }
 function saveMasterySim(surah, verse, sim) {
     const map = readMastery();
@@ -3804,11 +3807,13 @@ function readNotify() {
                 prayer: Boolean(value.prayer),
                 kahf: Boolean(value.kahf),
                 kahfTime: /^\d{2}:\d{2}$/.test(value.kahfTime) ? value.kahfTime : '10:00',
+                review: value.review !== false,
+                reviewTime: /^\d{2}:\d{2}$/.test(value.reviewTime) ? value.reviewTime : '20:00',
                 enabled: Boolean(value.enabled),
             };
         }
     } catch (error) { /* storage may be blocked */ }
-    return { ayah: true, ayahTime: '08:00', wird: true, wirdTime: '21:00', prayer: false, kahf: false, kahfTime: '10:00', enabled: false };
+    return { ayah: true, ayahTime: '08:00', wird: true, wirdTime: '21:00', prayer: false, kahf: false, kahfTime: '10:00', review: true, reviewTime: '20:00', enabled: false };
 }
 const CUSTOM_REMINDERS_KEY = 'quran.reminders.v1';
 function readCustomReminders() {
@@ -3866,6 +3871,10 @@ async function scheduleNativeNotifications() {
         if (kt < Date.now()) kt = nativeToTs(prefs.kahfTime || '10:00', add + 7);
         items.push({ id: 'mh-kahf', at: kt, title: 'سورة الكهف', body: 'يوم الجمعة: وقت قراءة سورة الكهف.', sound: '' });
     }
+    if (prefs.enabled && prefs.review) {
+        const pending = reviewQueue().length;
+        if (pending) items.push({ id: 'mh-review', at: nativeNextAt(prefs.reviewTime || '20:00'), title: 'جلسة المراجعة', body: `آيات تحتاج مراجعة: ${arabicNumber(pending)} — ابدأ جلسة اليوم قبل أن تخفت أكثر.`, sound: '', repeat: 'daily' });
+    }
     const wantPrayer = place && ((prefs.enabled && prefs.prayer) || adhan.master);
     if (wantPrayer) {
         const PRAYERS = [['Fajr', 'الفجر'], ['Dhuhr', 'الظهر'], ['Asr', 'العصر'], ['Maghrib', 'المغرب'], ['Isha', 'العشاء']];
@@ -3906,11 +3915,23 @@ function notifyPrefsPayload() {
         prayer: Boolean(prefs.prayer && place),
         kahf: prefs.kahf,
         kahfTime: prefs.kahfTime,
+        review: prefs.review,
+        reviewTime: prefs.reviewTime,
+        reviewCount: reviewQueue().length,
+        reviewUrl: 'https://mostafaheshameg.github.io/quran/#/review',
         reminders: readCustomReminders().map((item) => ({ id: item.id, time: item.time, title: item.title, url: 'https://mostafaheshameg.github.io/quran/' })),
         tz,
         lat: place ? place.lat : undefined,
         lon: place ? place.lon : undefined,
     };
+}
+// Mastery changes reshape the review queue; keep the scheduled push's count fresh.
+let reviewSyncTimer = null;
+function scheduleReviewSync() {
+    const prefs = readNotify();
+    if (!prefs.enabled || !prefs.review) return;
+    clearTimeout(reviewSyncTimer);
+    reviewSyncTimer = setTimeout(() => { syncSubscription(); }, 1500);
 }
 async function syncSubscription() {
     if (nativeBridge()) { await scheduleNativeNotifications(); return true; }
@@ -4100,6 +4121,7 @@ function notifyCard() {
         mkRow(t('notify_wird'), t('notify_wird_note'), h('div', { class: 'setting-control' }, mkTime('wirdTime'), mkSwitch('wird'))),
         mkRow(t('notify_prayer'), prayerHint, mkSwitch('prayer')),
         mkRow(t('notify_kahf'), t('notify_kahf_note'), h('div', { class: 'setting-control' }, mkTime('kahfTime'), mkSwitch('kahf'))),
+        mkRow(t('notify_review'), t('notify_review_note'), h('div', { class: 'setting-control' }, mkTime('reviewTime'), mkSwitch('review'))),
         note,
         apkRow,
         h('div', { class: 'setting-row' }, mainButton),
