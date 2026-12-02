@@ -415,6 +415,11 @@ a { color: inherit; }
 .reader-head-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
 .reader-head .page-title { font-size: 20px; }
 .head-actions { display: flex; align-items: center; gap: 8px; }
+.info-sheet .info-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 2px; border-bottom: 1px solid var(--line); }
+.info-sheet .info-row:last-of-type { border-bottom: 0; }
+.info-sheet .info-label { color: var(--muted); font-size: 13px; }
+.info-sheet .info-value { font-weight: 700; }
+.info-sheet .info-close { margin-top: 14px; width: 100%; }
 .nav-link {
     display: inline-flex;
     align-items: center;
@@ -1374,6 +1379,7 @@ const STR = {
         notify_ayah: 'آية اليوم', notify_wird: 'تذكير الورد اليومي', notify_prayer: 'مواقيت الصلاة', notify_kahf: 'تذكير سورة الكهف',
         st_settings: 'الإعدادات',        st_settings_note: 'تُحفظ كلها على جهازك',        st_reading: 'القراءة',        st_font: 'حجم خط الآيات',        st_tafsir_sec: 'التفسير',        st_tafsir_btn: 'زر التفسير في السورة',
         search_results: 'نتائج البحث',
+        info_surah: 'عن السورة', info_meaning: 'المعنى', info_rev_order: 'ترتيب النزول', info_rev_place: 'مكان النزول', info_verses: 'عدد الآيات', info_pages: 'الصفحات', info_close: 'إغلاق',
         cont_from_page: 'تابع من صفحة', cont_from_juz: 'تابع من الجزء',
         toast_next_surah: 'يكمل تلقائيًا إلى السورة التالية',
         hifz_show_all: 'إظهار الكل', hifz_hide_all: 'إخفاء الكل',
@@ -1493,6 +1499,7 @@ const STR = {
         notify_ayah: 'Verse of the day', notify_wird: 'Daily wird reminder', notify_prayer: 'Prayer times', notify_kahf: 'Surah Al-Kahf reminder',
         st_settings: 'Settings',        st_settings_note: 'All saved on your device',        st_reading: 'Reading',        st_font: 'Verse font size',        st_tafsir_sec: 'Tafsir',        st_tafsir_btn: 'Tafsir button in the surah',
         search_results: 'Search results',
+        info_surah: 'About this surah', info_meaning: 'Meaning', info_rev_order: 'Revelation order', info_rev_place: 'Revelation place', info_verses: 'Verses', info_pages: 'Pages', info_close: 'Close',
         cont_from_page: 'Continue from page', cont_from_juz: 'Continue from juz',
         toast_next_surah: 'Continuing to the next surah',
         hifz_show_all: 'Reveal all', hifz_hide_all: 'Hide all',
@@ -1907,6 +1914,33 @@ function closeThemeSheet() {
     if (themeSheet) { themeSheet.remove(); themeSheet = null; }
 }
 
+let infoSheet = null;
+function closeSurahInfo() {
+    if (infoSheet) { infoSheet.remove(); infoSheet = null; }
+}
+
+// About-this-surah sheet: only fields the Quran.com chapters endpoint already returns.
+function openSurahInfo(chapter) {
+    closeSurahInfo();
+    const backdrop = h('div', { class: 'theme-sheet-backdrop', onclick: (event) => { if (event.target === backdrop) closeSurahInfo(); } });
+    const row = (label, value) => h('div', { class: 'info-row' },
+        h('span', { class: 'info-label', text: label }),
+        h('span', { class: 'info-value', text: value }));
+    const rows = [
+        chapter.translated_name && chapter.translated_name.name ? row(t('info_meaning'), chapter.translated_name.name) : null,
+        row(t('info_rev_order'), arabicNumber(chapter.revelation_order)),
+        row(t('info_rev_place'), placeLabel(chapter.revelation_place)),
+        row(t('info_verses'), arabicNumber(chapter.verses_count)),
+        Array.isArray(chapter.pages) && chapter.pages.length === 2 ? row(t('info_pages'), `${arabicNumber(chapter.pages[0])} – ${arabicNumber(chapter.pages[1])}`) : null,
+    ];
+    backdrop.append(h('div', { class: 'theme-sheet info-sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('info_surah') },
+        h('h2', { text: `${t('surah_word')} ${chapter.name_arabic}` }),
+        rows,
+        h('button', { type: 'button', class: 'button info-close', onclick: closeSurahInfo }, t('info_close'))));
+    document.body.append(backdrop);
+    infoSheet = backdrop;
+}
+
 function openThemeSheet() {
     closeThemeSheet();
     const backdrop = h('div', { class: 'theme-sheet-backdrop', onclick: (event) => { if (event.target === backdrop) closeThemeSheet(); } });
@@ -2018,6 +2052,7 @@ const ICONS = {
     palette: ['M12 4a8 8 0 1 0 0 16c1.4 0 2-.9 2-1.8 0-.6-.2-1-.5-1.4-.3-.3-.5-.7-.5-1.1 0-.9.8-1.7 1.8-1.7h1.9a3.3 3.3 0 0 0 3.3-3.3C20 6.9 16.4 4 12 4z', 'M7.8 11h.01', 'M10.6 7.8h.01', 'M15.2 8.8h.01'],
     search: ['M10.8 4.8a6 6 0 1 0 0 12 6 6 0 0 0 0-12z', 'M20 20l-4.6-4.6'],
     eye: ['M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z', 'M9.5 12a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0'],
+    info: ['M12 3.8a8.2 8.2 0 1 0 0 16.4 8.2 8.2 0 0 0 0-16.4z', 'M12 11v5.2', 'M12 7.6h.01'],
     play: ['M8.5 5.8v12.4c0 .8.9 1.3 1.6.9l9.6-6.2c.6-.4.6-1.4 0-1.8L10.1 4.9c-.7-.4-1.6.1-1.6.9z'],
     pause: ['M9 6v12', 'M15 6v12'],
     tafsir: ['M6.5 3.5h8l3 3V20a.5.5 0 0 1-.5.5H7a.5.5 0 0 1-.5-.5z', 'M9.5 11.5h5', 'M9.5 15.5h5'],
@@ -4257,7 +4292,9 @@ function paintReader(id, surah, failed) {
             h('div', {},
                 h('h1', { class: 'page-title', text: `${t('surah_word')} ${chapter.name_arabic}` }),
                 h('p', { class: 'page-meta', text: `${versesLabel(chapter.verses_count)} · ${placeLabel(chapter.revelation_place)}` })),
-            h('div', { class: 'head-actions' }, back())),
+            h('div', { class: 'head-actions' },
+                h('button', { type: 'button', class: 'icon-btn', 'aria-label': t('info_surah'), onclick: () => openSurahInfo(chapter) }, icon(ICONS.info)),
+                back())),
         h('div', { class: 'audio-bar', id: 'audio-bar' },
             h('div', { class: 'audio-row' }, mainPlay),
             status));
