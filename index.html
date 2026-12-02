@@ -1151,6 +1151,12 @@ html[data-face="modern"] .avatar-btn { border-radius: 14px; }
 .review-card-text strong { font-size: 14px; }
 .review-card-text p { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); font-weight: 700; }
 .recite-out { display: block; width: 100%; font-size: 12px; font-weight: 700; color: var(--muted); order: 9; }
+.sim-note { display: none; width: 100%; order: 10; font-size: 12.5px; }
+.sim-note:not(:empty) { display: block; margin-top: 6px; padding: 8px 10px; border-radius: var(--radius); background: color-mix(in srgb, #b07d10 8%, var(--bg)); border: 1px solid color-mix(in srgb, #b07d10 30%, var(--line)); }
+.sim-warn { display: block; font-weight: 800; color: #b07d10; margin-bottom: 4px; }
+.sim-text { display: block; font-family: var(--arabic); font-size: 16px; line-height: 2; }
+.sim-diff { background: #b3261e22; color: #b3261e; border-radius: 4px; padding: 0 2px; }
+.sim-open { display: inline-block; margin-top: 4px; font-weight: 700; color: var(--accent); }
 .mastery-counts { display: block; width: 100%; font-size: 12px; font-weight: 700; color: var(--accent); margin-top: 2px; }
 .cloze-btn { display: none; }
 .verses.hifz .cloze-btn { display: inline-flex; }
@@ -1408,6 +1414,7 @@ const STR = {
         search_results: 'نتائج البحث',
         grade_q: 'أتقنتَ الآية؟', grade_solid: 'أتقنتها', grade_almost: 'تقريبًا', grade_again: 'أعدها',
         chain_test: 'اختبر الربط', chain_after: 'بعد:',
+        sim_note: 'انتبه: آية أخرى تشبهها كثيرًا، ركّز على الفرق:', sim_searching: 'نبحث عن الآيات المتشابهة…',
         review_title: 'راجع قبل أن تنسى', review_fading: 'آيات تخفت في الذاكرة', review_open: 'راجعها الآن',
         recite_test: 'اختبر تلاوتك', recite_listening: 'أستمع… تلوَ الآية', recite_no_support: 'التعرّف على الصوت غير متوفر في هذا المتصفح، قيّم نفسك بالأزرار', recite_offline: 'التعرّف على الصوت يحتاج اتصالًا بالإنترنت، قيّم نفسك بالأزرار', recite_error: 'تعذّر الاستماع بوضوح، حاول مرة أخرى', recite_result_right: 'تلاوة صحيحة', recite_result_almost: 'قريبة، راجع الكلمات الناقصة', recite_result_wrong: 'تحتاج مراجعة', recite_missed: 'كلمات لم تُسمع:',
         cloze_btn: 'اخفِ كلمة', cloze_reveal: 'اضغط لإظهار الكلمة',
@@ -1534,6 +1541,7 @@ const STR = {
         search_results: 'Search results',
         grade_q: 'Mastered this verse?', grade_solid: 'Solid', grade_almost: 'Almost', grade_again: 'Review',
         chain_test: 'Test the link', chain_after: 'After:',
+        sim_note: 'Watch out: another verse looks very similar, focus on the difference:', sim_searching: 'Looking for similar verses…',
         review_title: 'Review before you forget', review_fading: 'Verses fading from memory', review_open: 'Review now',
         recite_test: 'Test my recitation', recite_listening: 'Listening… recite the verse', recite_no_support: 'Speech recognition is not available in this browser, grade yourself below', recite_offline: 'Speech recognition needs an internet connection, grade yourself below', recite_error: 'Could not hear you clearly, try again', recite_result_right: 'Correct recitation', recite_result_almost: 'Close, review the missed words', recite_result_wrong: 'Needs review', recite_missed: 'Words not heard:',
         cloze_btn: 'Hide a word', cloze_reveal: 'Tap to show the word',
@@ -2637,9 +2645,42 @@ function reviewFading() {
 }
 function setMastery(surah, verse, grade) {
     const map = readMastery();
-    map[`${surah}:${verse}`] = { g: grade, t: Date.now() };
+    const key = `${surah}:${verse}`;
+    const prev = map[key] && typeof map[key] === 'object' ? map[key] : {};
+    map[key] = { ...prev, g: grade, t: Date.now(), m: grade === 1 ? (prev.m || 0) + 1 : 0 };
     try { localStorage.setItem(MASTERY_KEY, JSON.stringify(map)); } catch (error) { /* storage may be off */ }
     queuePush();
+}
+function saveMasterySim(surah, verse, sim) {
+    const map = readMastery();
+    const key = `${surah}:${verse}`;
+    const prev = map[key] && typeof map[key] === 'object' ? map[key] : null;
+    if (!prev) return;
+    map[key] = { ...prev, sim };
+    try { localStorage.setItem(MASTERY_KEY, JSON.stringify(map)); } catch (error) { /* storage may be off */ }
+    queuePush();
+}
+// المتشابه اللفظي: find the verse elsewhere in the Quran that looks most like this one,
+// so a memorizer who keeps failing it sees the exact pair they are mixing up.
+async function findConfusable(currentSurah, verse) {
+    const words = verse.text.split(/\s+/).filter(Boolean);
+    if (words.length < 3) return null;
+    const mid = words.slice(Math.max(0, Math.floor(words.length / 2) - 1), Math.floor(words.length / 2) + 2).join(' ');
+    const search = await searchVerses(mid);
+    const mine = new Set(recitationWords(verse.text));
+    if (!mine.size) return null;
+    let best = null, bestScore = 0;
+    for (const result of search.results || []) {
+        const [s, v] = String(result.verse_key || '').split(':').map(Number);
+        const text = String(result.text || '').replace(/<[^>]+>/g, '');
+        if (!s || !v || !text || (s === currentSurah && v === verse.number)) continue;
+        const theirs = new Set(recitationWords(text));
+        if (!theirs.size) continue;
+        const overlap = [...mine].filter((w) => theirs.has(w)).length;
+        const score = overlap / Math.max(mine.size, theirs.size);
+        if (score > bestScore) { bestScore = score; best = { surah: s, number: v, text }; }
+    }
+    return bestScore >= 0.5 ? best : null;
 }
 
 // Recitation check: browser SpeechRecognition (free, on-device/server per browser; needs internet in Chrome).
@@ -2707,7 +2748,40 @@ function testRecitation(surahId, verse, btn, out, applyGrade, chain) {
 // chain (surah reader only): show the tail of the previous verse, recite the start of this one.
 function buildGradeRow(surahId, verse, row, onGrade, chain) {
     const reciteOut = h('span', { class: 'recite-out' });
-    const apply = (g) => { row.dataset.grade = String(g); if (onGrade) onGrade(g); };
+    const simNote = h('div', { class: 'sim-note' });
+    const showSim = (entry) => {
+        simNote.replaceChildren();
+        const sim = entry && entry.sim;
+        if (!sim || (entry.m || 0) < 2) return;
+        const myWords = new Set(recitationWords(verse.text));
+        const textSpan = h('span', { class: 'sim-text' });
+        sim.text.split(/\s+/).filter(Boolean).forEach((tok, i) => {
+            if (i) textSpan.append(' ');
+            const norm = recitationWords(tok)[0] || tok;
+            textSpan.append(myWords.has(norm) ? tok : h('span', { class: 'sim-diff', text: tok }));
+        });
+        simNote.append(
+            h('span', { class: 'sim-warn', text: t('sim_note') }),
+            textSpan,
+            h('a', { class: 'sim-open', href: `#/surah/${sim.surah}` }, `${surahNameOf(state.chapters, sim.surah)} · ${t('bm_verse')} ${arabicNumber(sim.number)}`));
+    };
+    const onWrong = () => {
+        const entry = readMastery()[`${surahId}:${verse.number}`];
+        if (!entry || (entry.m || 0) < 2) return;
+        if (entry.sim) { showSim(entry); return; }
+        simNote.textContent = t('sim_searching');
+        findConfusable(surahId, verse).then((sim) => {
+            if (!sim) { simNote.replaceChildren(); return; }
+            saveMasterySim(surahId, verse.number, sim);
+            showSim({ ...entry, sim });
+        }).catch(() => { simNote.replaceChildren(); });
+    };
+    const apply = (g) => {
+        row.dataset.grade = String(g);
+        if (onGrade) onGrade(g);
+        if (g === 1) onWrong(); else simNote.replaceChildren();
+    };
+    showSim(readMastery()[`${surahId}:${verse.number}`]);
     return h('div', { class: 'grade-row' },
         chain ? h('button', { type: 'button', class: 'grade-btn chain-btn',
             onclick: (event) => {
@@ -2720,6 +2794,7 @@ function buildGradeRow(surahId, verse, row, onGrade, chain) {
                 testRecitation(surahId, verse, event.currentTarget, reciteOut, apply);
             } }, t('recite_test')),
         reciteOut,
+        simNote,
         h('span', { class: 'grade-q', text: t('grade_q') }),
         [[3, 'grade_solid'], [2, 'grade_almost'], [1, 'grade_again']].map(([g, key]) => h('button', {
             type: 'button', class: `grade-btn g${g}`,
