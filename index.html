@@ -427,6 +427,14 @@ a { color: inherit; }
 .info-sheet .info-label { color: var(--muted); font-size: 13px; }
 .info-sheet .info-value { font-weight: 700; }
 .info-sheet .info-close { margin-top: 14px; width: 100%; }
+/* Verse echoes sheet */
+.echo-item { padding: 10px 2px; border-top: 1px solid var(--line); }
+.echo-item:first-of-type { border-top: 0; }
+.echo-item-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.echo-ref { font-size: 13px; font-weight: 700; color: var(--accent); text-decoration: none; }
+.echo-kind { flex: none; padding: 2px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 800; border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent); color: var(--gold); }
+.echo-phrase { margin: 4px 0 0; font-family: var(--arabic); direction: rtl; text-align: right; font-size: 19px; line-height: 2; color: var(--gold); }
+.echo-note { margin: 10px 2px 0; font-size: 12px; color: var(--muted); }
 .nav-link {
     display: inline-flex;
     align-items: center;
@@ -1555,7 +1563,8 @@ const STR = {
         repeat: 'تكرار', hifz: 'وضع الحفظ', words: 'معاني الكلمات بالإنجليزية',
         tools: 'أدوات السورة', ayah_copy: 'نسخ', ayah_share: 'مشاركة',
         all_surahs: 'كل السور', surah_word: 'سورة', page_word: 'الصفحة',
-        bm_title: 'المواضع المحفوظة', bm_verse: 'الآية', bm_delete: 'حذف', trans_none: 'بدون ترجمة',
+        bm_title: 'المواضع المحفوظة',
+        echo_title: 'لمسة التشابه', echo_open: 'مطلع مطابق', echo_end: 'ختام مطابق', echo_none: 'لا توجد آية محفوظة على جهازك تشترك مع هذه الآية في مطلع أو ختام مطابق.', echo_cov: 'المقارنة تتم على جهازك، في نصوص السور التي حفظها متصفحك.',  bm_verse: 'الآية', bm_delete: 'حذف', trans_none: 'بدون ترجمة',
         hint_verse: 'اضغط رقم الآية لتحفظ موضعك، أو «استمع» لسماعها.',
         hint_page: 'اسحب يمينًا للصفحة التالية ويسارًا للسابقة. اضغط رقم الآية لتحفظ موضعك، أو «استمع» لسماعها.',
         hint_juz: 'اضغط رقم الآية لتحفظ موضعك، أو «استمع» لسماعها. التلاوة تكمل تلقائيًا إلى آخر الجزء.',
@@ -1755,7 +1764,8 @@ const STR = {
         repeat: 'Repeat', hifz: 'Memorization mode', words: 'Word meanings',
         tools: 'Surah tools', ayah_copy: 'Copy', ayah_share: 'Share',
         all_surahs: 'All surahs', surah_word: 'Surah', page_word: 'Page',
-        bm_title: 'Saved places', bm_verse: 'Verse', bm_delete: 'Delete', trans_none: 'No translation',
+        bm_title: 'Saved places',
+        echo_title: 'Verse echoes', echo_open: 'Same opening', echo_end: 'Same ending', echo_none: 'No verse saved on this device shares its exact opening or ending.', echo_cov: 'Compared on your device, across the surah texts your browser has saved.',  bm_verse: 'Verse', bm_delete: 'Delete', trans_none: 'No translation',
         hint_verse: 'Tap a verse number to save your place, or "Listen" to hear it.',
         hint_page: 'Swipe to turn pages. Tap a verse number to save your place, or "Listen" to hear it.',
         hint_juz: 'Tap a verse number to save your place, or "Listen" to hear it. Recitation continues to the end of the juz.',
@@ -1966,6 +1976,7 @@ const STR = {
         notify_ayah: 'Verset du jour', notify_wird: 'Rappel du wird quotidien', notify_prayer: 'Heures de prière', notify_kahf: 'Rappel de sourate Al-Kahf',
         st_settings: 'Paramètres',        st_settings_note: 'Tout est enregistré sur votre appareil',        st_reading: 'Lecture',        st_font: 'Taille de la police des versets',        st_tafsir_sec: 'Tafsir',        st_tafsir_btn: 'Bouton tafsir dans la sourate',
         search_results: 'Résultats de recherche',
+        echo_title: 'Échos du verset', echo_open: 'Début identique', echo_end: 'Fin identique', echo_none: 'Aucun verset enregistré sur cet appareil ne partage exactement son début ou sa fin.', echo_cov: 'Comparaison faite sur votre appareil, parmi les textes des sourates enregistrés.', 
     },
     es: {
         a11y_skip: 'Saltar al contenido', a11y_theme_sheet: 'Elegir tema', a11y_theme: 'Cambiar tema', a11y_account: 'Cuenta', a11y_brand: 'Corán, inicio', a11y_nav: 'Navegación', a11y_speed: 'Velocidad de recitación', a11y_time: 'Hora del recordatorio', a11y_title: 'Título del recordatorio', a11y_stop: 'Detener recitación', a11y_del_reminder: 'Eliminar recordatorio', a11y_save_place: 'Guardar posición en el versículo', a11y_listen_verse: 'Escuchar versículo', a11y_tafsir_verse: 'Tafsir del versículo', a11y_copy_verse: 'Copiar versículo', a11y_share_verse: 'Compartir versículo', a11y_page_num: 'Número de página', ph_reminder: 'ej. Adhkar de la mañana', fin_title: 'Fin de la sura', fin_note: 'Que Alá acepte tu lectura', fin_times: 'Veces completada', fin_toast: 'Sura completada, que Alá la acepte', dw_title: 'Wird de hoy', dw_goal: 'Meta de hoy', dw_of: 'de', dw_done: 'Wird de hoy completado, que Alá lo acepte', dw_toast: 'Wird de hoy completado, que Alá lo acepte', dawn_kicker: 'Luz del amanecer',
@@ -1986,6 +1997,7 @@ const STR = {
         notify_ayah: 'Versículo del día', notify_wird: 'Recordatorio del wird diario', notify_prayer: 'Horarios de oración', notify_kahf: 'Recordatorio de sura Al-Kahf',
         st_settings: 'Ajustes',        st_settings_note: 'Todo se guarda en tu dispositivo',        st_reading: 'Lectura',        st_font: 'Tamaño de letra de los versículos',        st_tafsir_sec: 'Tafsir',        st_tafsir_btn: 'Botón de tafsir en la sura',
         search_results: 'Resultados de búsqueda',
+        echo_title: 'Ecos del versículo', echo_open: 'Comienzo idéntico', echo_end: 'Final idéntico', echo_none: 'Ningún versículo guardado en este dispositivo comparte su comienzo o final exacto.', echo_cov: 'La comparación se hace en tu dispositivo, entre los textos de suras guardados.', 
     },
     ur: {
         a11y_skip: 'مواد پر جائیں', a11y_theme_sheet: 'تھیم منتخب کریں', a11y_theme: 'تھیم تبدیل کریں', a11y_account: 'اکاؤنٹ', a11y_brand: 'قرآن کریم، ہوم', a11y_nav: 'نیویگیشن', a11y_speed: 'تلاوت کی رفتار', a11y_time: 'یاد دہانی کا وقت', a11y_title: 'یاد دہانی کا عنوان', a11y_stop: 'تلاوت بند کریں', a11y_del_reminder: 'یاد دہانی حذف کریں', a11y_save_place: 'آیت پر مقام محفوظ کریں', a11y_listen_verse: 'آیت سنیں', a11y_tafsir_verse: 'آیت کی تفسیر', a11y_copy_verse: 'آیت نقل کریں', a11y_share_verse: 'آیت شیئر کریں', a11y_page_num: 'صفحہ نمبر', ph_reminder: 'مثلاً: صبح کے اذکار', fin_title: 'سورہ کا اختتام', fin_note: 'اللہ آپ کی تلاوت قبول فرمائے', fin_times: 'مکمل کرنے کی تعداد', fin_toast: 'سورہ مکمل ہوا، اللہ قبول فرمائے', dw_title: 'آج کا ورد', dw_goal: 'آج کا ہدف', dw_of: 'میں سے', dw_done: 'آج کا ورد مکمل، اللہ قبول فرمائے', dw_toast: 'آج کا ورد مکمل، اللہ قبول فرمائے', dawn_kicker: 'صبح کی روشنی',
@@ -2006,6 +2018,7 @@ const STR = {
         notify_ayah: 'آیتِ روز', notify_wird: 'روزانہ ورد کی یاد دہانی', notify_prayer: 'نماز کے اوقات', notify_kahf: 'سورۃ الکہف کی یاد دہانی',
         st_settings: 'ترتیبات',        st_settings_note: 'سب کچھ آپ کے ڈیوائس پر محفوظ ہوتا ہے',        st_reading: 'مطالعہ',        st_font: 'آیات کے فونٹ کا سائز',        st_tafsir_sec: 'تفسیر',        st_tafsir_btn: 'سورہ میں تفسیر کا بٹن',
         search_results: 'تلاش کے نتائج',
+        echo_title: 'آیت کی مشابہت', echo_open: 'ایک جیسا آغاز', echo_end: 'ایک جیسا اختتام', echo_none: 'آپ کے ڈیوائس پر محفوظ کوئی آیت اس آیت کا عین آغاز یا اختتام نہیں بانٹتی۔', echo_cov: 'موازنہ آپ کے ڈیوائس پر محفوظ سورتوں کے متون میں ہوتا ہے۔', 
     },
     id: {
         a11y_skip: 'Lewati ke konten', a11y_theme_sheet: 'Pilih tema', a11y_theme: 'Ganti tema', a11y_account: 'Akun', a11y_brand: 'Quran, beranda', a11y_nav: 'Navigasi', a11y_speed: 'Kecepatan bacaan', a11y_time: 'Waktu pengingat', a11y_title: 'Judul pengingat', a11y_stop: 'Hentikan bacaan', a11y_del_reminder: 'Hapus pengingat', a11y_save_place: 'Simpan posisi di ayat', a11y_listen_verse: 'Dengarkan ayat', a11y_tafsir_verse: 'Tafsir ayat', a11y_copy_verse: 'Salin ayat', a11y_share_verse: 'Bagikan ayat', a11y_page_num: 'Nomor halaman', ph_reminder: 'mis. Zikir pagi', fin_title: 'Akhir surah', fin_note: 'Semoga Allah menerima bacaanmu', fin_times: 'Kali diselesaikan', fin_toast: 'Surah selesai, semoga Allah menerimanya', dw_title: 'Wirid hari ini', dw_goal: 'Target hari ini', dw_of: 'dari', dw_done: 'Wirid hari ini selesai, semoga Allah menerimanya', dw_toast: 'Wirid hari ini selesai, semoga Allah menerimanya', dawn_kicker: 'Cahaya fajar',
@@ -2026,6 +2039,7 @@ const STR = {
         notify_ayah: 'Ayat hari ini', notify_wird: 'Pengingat wirid harian', notify_prayer: 'Waktu sholat', notify_kahf: 'Pengingat surah Al-Kahf',
         st_settings: 'Pengaturan',        st_settings_note: 'Semua tersimpan di perangkat Anda',        st_reading: 'Membaca',        st_font: 'Ukuran huruf ayat',        st_tafsir_sec: 'Tafsir',        st_tafsir_btn: 'Tombol tafsir dalam surah',
         search_results: 'Hasil pencarian',
+        echo_title: 'Kemiripan ayat', echo_open: 'Pembuka identik', echo_end: 'Penutup identik', echo_none: 'Tidak ada ayat tersimpan di perangkat ini yang memiliki pembuka atau penutup yang sama persis.', echo_cov: 'Perbandingan dilakukan di perangkat Anda, pada teks surah yang tersimpan.', 
     },
     tr: {
         tab_surahs: 'Sureler', tab_prayer: 'Namaz', tab_continue: 'Sürdür', tab_account: 'Hesabım', tab_signin: 'Giriş yap',
@@ -6671,6 +6685,96 @@ async function showReader(id, targetVerse) {
     paintReader(id, surah, failed);
 }
 
+/* ---------- verse echoes (لمسة التشابه) ---------- */
+// Long-press an ayah in the reader: show ayat already saved on this device that share its exact
+// opening or closing phrase. Everything is computed locally from the service worker's cached API
+// text (and the open surah) — no network, and no guessing: the shared run must be the same words,
+// in the same order, at the very start or the very end, exactly as the API returned them.
+let echoSheet = null;
+let echoCorpus = null;
+function closeEchoSheet() {
+    if (echoSheet) { echoSheet.remove(); echoSheet = null; }
+}
+
+async function loadEchoCorpus(currentId, currentSurah) {
+    const map = echoCorpus || new Map();
+    if (currentSurah && Array.isArray(currentSurah.verses)) {
+        for (const verse of currentSurah.verses) {
+            if (verse && verse.key && verse.text) map.set(verse.key, { surah: currentId, number: verse.number, text: verse.text });
+        }
+    }
+    if (echoCorpus) return map;
+    if ('caches' in window) {
+        try {
+            // The service worker's data cache holds API verse responses for every surah read or
+            // downloaded on this device; reading it is fully local.
+            const cache = await caches.open('quran-data');
+            const requests = await cache.keys();
+            for (const request of requests) {
+                if (request.url.indexOf('/quran/verses/uthmani?chapter_number=') === -1) continue;
+                try {
+                    const body = await (await cache.match(request)).json();
+                    for (const item of (body && body.verses) || []) {
+                        const key = String(item && item.verse_key ? item.verse_key : '');
+                        const text = trimVerse(item && item.text_uthmani);
+                        if (!key || !text || map.has(key)) continue;
+                        const parts = key.split(':');
+                        const surah = Number(parts[0]);
+                        const number = Number(parts[1]);
+                        if (Number.isFinite(surah) && Number.isFinite(number)) map.set(key, { surah, number, text });
+                    }
+                } catch (error) { /* one unreadable cached entry is skipped */ }
+            }
+        } catch (error) { /* cache unavailable: the open surah alone is searched */ }
+    }
+    echoCorpus = map;
+    return map;
+}
+
+function findEchoes(corpus, selfKey, selfText) {
+    const selfWords = trimVerse(selfText).split(/\s+/).filter(Boolean);
+    const matches = [];
+    for (const [key, item] of corpus) {
+        if (key === selfKey) continue;
+        const words = trimVerse(item.text).split(/\s+/).filter(Boolean);
+        if (!words.length || !selfWords.length) continue;
+        let prefix = 0;
+        while (prefix < words.length && prefix < selfWords.length && words[prefix] === selfWords[prefix]) prefix += 1;
+        let suffix = 0;
+        while (suffix < words.length - prefix && suffix < selfWords.length - prefix && words[words.length - 1 - suffix] === selfWords[selfWords.length - 1 - suffix]) suffix += 1;
+        const best = prefix >= suffix
+            ? { kind: 'open', count: prefix, phrase: selfWords.slice(0, prefix).join(' ') }
+            : { kind: 'end', count: suffix, phrase: selfWords.slice(selfWords.length - suffix).join(' ') };
+        if (best.count >= 3) matches.push({ item, kind: best.kind, count: best.count, phrase: best.phrase });
+    }
+    matches.sort((a, b) => (b.count - a.count) || (b.phrase.length - a.phrase.length) || (a.item.surah - b.item.surah) || (a.item.number - b.item.number));
+    return matches.slice(0, 3);
+}
+
+async function openEchoSheet(surahId, verse, surah) {
+    closeEchoSheet();
+    const list = h('div', {}, h('p', { class: 'echo-note', text: t('loading') }));
+    const backdrop = h('div', { class: 'theme-sheet-backdrop', onclick: (event) => { if (event.target === backdrop) closeEchoSheet(); } });
+    backdrop.append(h('div', { class: 'theme-sheet info-sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('echo_title') },
+        h('h2', { text: t('echo_title') }),
+        list));
+    document.body.append(backdrop);
+    echoSheet = backdrop;
+    const corpus = await loadEchoCorpus(surahId, surah);
+    if (echoSheet !== backdrop) return; // closed or replaced while reading the cache
+    const matches = findEchoes(corpus, verse.key, verse.text);
+    const rows = matches.map((match) => h('div', { class: 'echo-item' },
+        h('div', { class: 'echo-item-head' },
+            h('a', { class: 'echo-ref', href: `#/surah/${match.item.surah}/${match.item.number}`, onclick: () => closeEchoSheet() },
+                `${surahNameOf(state.chapters, match.item.surah)} · ${t('bm_verse')} ${arabicNumber(match.item.number)}`),
+            h('span', { class: 'echo-kind', text: t(match.kind === 'open' ? 'echo_open' : 'echo_end') })),
+        h('p', { class: 'echo-phrase', text: match.phrase })));
+    list.replaceChildren(
+        ...(rows.length ? rows : [h('p', { class: 'echo-note', text: t('echo_none') })]),
+        h('p', { class: 'echo-note', text: t('echo_cov') }),
+        h('button', { type: 'button', class: 'button info-close', onclick: closeEchoSheet }, t('info_close')));
+}
+
 function paintReader(id, surah, failed) {
     const view = h('div', { class: 'view reader' });
     renderTabBar('home');
@@ -7015,6 +7119,56 @@ function paintReader(id, surah, failed) {
     view.append(hifzHint);
     view.append(drillPanel);
     view.append(verses);
+
+    // لمسة التشابه: a long press on an ayah opens its echo sheet. The press timer is cancelled by
+    // movement (so scrolling never fires it), and the synthetic click that follows the press is
+    // swallowed once so hifz reveal does not toggle behind the sheet.
+    let echoFired = false;
+    let echoTimer = 0;
+    let echoTouch = null;
+    const echoVerseAt = (event) => {
+        if (event.target && event.target.closest && event.target.closest('button, a, input, select')) return null;
+        const row = event.target && event.target.closest ? event.target.closest('.ayah') : null;
+        if (!row || !verses.contains(row)) return null;
+        const number = Number(row.dataset.num);
+        const verse = surah.verses.find((item) => item.number === number);
+        return verse || null;
+    };
+    const echoCancel = () => { if (echoTimer) { clearTimeout(echoTimer); echoTimer = 0; } echoTouch = null; };
+    verses.addEventListener('pointerdown', (event) => {
+        if (event.pointerType === 'mouse' && event.button !== 0) return;
+        const verse = echoVerseAt(event);
+        if (!verse) return;
+        echoCancel();
+        echoTouch = { x: event.clientX, y: event.clientY, verse };
+        echoTimer = setTimeout(() => {
+            echoTimer = 0;
+            echoFired = true;
+            try { const selection = window.getSelection(); if (selection) selection.removeAllRanges(); } catch (error) { /* selection may be unsupported */ }
+            openEchoSheet(id, verse, surah);
+        }, 550);
+    });
+    verses.addEventListener('pointermove', (event) => {
+        if (!echoTimer || !echoTouch) return;
+        if (Math.abs(event.clientX - echoTouch.x) > 12 || Math.abs(event.clientY - echoTouch.y) > 12) echoCancel();
+    }, { passive: true });
+    verses.addEventListener('pointerup', echoCancel);
+    verses.addEventListener('pointercancel', echoCancel);
+    verses.addEventListener('contextmenu', (event) => {
+        const verse = echoVerseAt(event);
+        if (!verse) return;
+        event.preventDefault();
+        echoCancel();
+        if (echoFired) return; // the press timer already opened it
+        if (event.pointerType && event.pointerType !== 'mouse') echoFired = true;
+        openEchoSheet(id, verse, surah);
+    });
+    verses.addEventListener('click', (event) => {
+        if (!echoFired) return;
+        echoFired = false;
+        event.preventDefault();
+        event.stopPropagation();
+    }, true);
 
     // Reaching the end of a surah records a completion on this device and celebrates the first one.
     const finCountLine = h('p', { class: 'finish-count' });
@@ -9013,6 +9167,7 @@ async function downloadAll(onProgress) {
     };
     await Promise.all([worker(), worker(), worker()]);
     if (!failed) {
+        echoCorpus = null;
         try { localStorage.setItem(OFFLINE_KEY, JSON.stringify({ at: Date.now() })); } catch (error) { /* storage may be blocked */ }
     }
     return failed;
