@@ -3,7 +3,7 @@
 // App shell and Quran data are cached separately: the shell updates with the app, the data keeps every
 // surah and recitation a reader has already opened so the app works with no connection.
 
-const VERSION = 'quran-v29';
+const VERSION = 'quran-v30';
 const SHELL = `${VERSION}-shell`;
 const DATA = `${VERSION}-data`;
 const SHELL_FILES = [
@@ -11,6 +11,10 @@ const SHELL_FILES = [
     './index.html',
     './manifest.webmanifest',
     './icon.svg',
+    './icon-192.png',
+    './icon-512.png',
+    './icon-maskable-512.png',
+    './badge-96.png',
 ];
 
 self.addEventListener('install', (event) => {
@@ -99,8 +103,8 @@ self.addEventListener('push', (event) => {
     event.waitUntil(self.registration.showNotification(title, {
         body: typeof data.body === 'string' ? data.body : '',
         tag: typeof data.tag === 'string' ? data.tag : 'quran',
-        icon: './icon.svg',
-        badge: './icon.svg',
+        icon: './icon-192.png',
+        badge: './badge-96.png',
         dir: 'rtl',
         lang: 'ar',
         data: { url: typeof data.url === 'string' ? data.url : './' },
