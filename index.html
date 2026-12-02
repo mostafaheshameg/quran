@@ -1171,6 +1171,11 @@ html[data-face="modern"] .avatar-btn { border-radius: 14px; }
 .plan-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .plan-chips[hidden] { display: none; }
 .plan-chip { font-size: 12px !important; padding: 6px 12px !important; }
+.harvest-btn { width: 100%; margin-top: 10px; padding: 10px; border-radius: 999px; border: 1px solid #b07d10; background: color-mix(in srgb, #b07d10 12%, var(--bg)); color: #b07d10; font: inherit; font-weight: 800; font-size: 13.5px; cursor: pointer; }
+.tree-card { cursor: pointer; }
+.hifz-tree svg { display: block; width: 100%; height: auto; margin: 6px 0 2px; }
+.hifz-tree-big svg { max-height: 46vh; }
+.tree-stats { font-weight: 700; }
 .recite-out { display: block; width: 100%; font-size: 12px; font-weight: 700; color: var(--muted); order: 9; }
 .sim-note { display: none; width: 100%; order: 10; font-size: 12.5px; }
 .sim-note:not(:empty) { display: block; margin-top: 6px; padding: 8px 10px; border-radius: var(--radius); background: color-mix(in srgb, #b07d10 8%, var(--bg)); border: 1px solid color-mix(in srgb, #b07d10 30%, var(--line)); }
@@ -1475,6 +1480,8 @@ const STR = {
         meter_title: 'مؤشر الإتقان', meter_of: 'من', meter_week: 'هذا الأسبوع',
         plan_btn: 'خطّط لختمة الحفظ', plan_active: 'ختمة الحفظ', plan_change: 'غيّر', plan_stop: 'إيقاف الخطة', plan_eta: 'الإتمام المتوقع', plan_done: 'أتممتَ حفظ القرآن كاملًا، تقبّل الله', plan_one: 'آية', plan_many: 'آيات', plan_daily: 'يوميًا',
         pray_review_title: 'راجعها في صلاتك', pray_review_hint: 'اقرأها في سنّتك أو قيامك لتثبيتها في الذاكرة', pray_review_verses: 'الآيات', pray_review_open: 'افتحها',
+        harvest_btn: 'شارك حصيلة أسبوعك',
+        tree_title: 'شجرة الحفظ', tree_hint: 'كل آية تتقنها ورقة، وكل سورة تكملها ثمرة. شجرتك تنمو معك.', tree_empty: 'احفظ أول آية لتنبت شجرتك',
         review_title: 'راجع قبل أن تنسى', review_fading: 'آيات تحتاج مراجعة', review_open: 'ابدأ الجلسة',
         recite_test: 'اختبر تلاوتك', recite_listening: 'أستمع… تلوَ الآية', recite_no_support: 'التعرّف على الصوت غير متوفر في هذا المتصفح، قيّم نفسك بالأزرار', recite_offline: 'التعرّف على الصوت يحتاج اتصالًا بالإنترنت، قيّم نفسك بالأزرار', recite_error: 'تعذّر الاستماع بوضوح، حاول مرة أخرى', recite_result_right: 'تلاوة صحيحة', recite_result_almost: 'قريبة، راجع الكلمات الناقصة', recite_result_wrong: 'تحتاج مراجعة', recite_missed: 'كلمات لم تُسمع:',
         cloze_btn: 'اخفِ كلمة', cloze_reveal: 'اضغط لإظهار الكلمة',
@@ -1613,6 +1620,8 @@ const STR = {
         meter_title: 'Mastery meter', meter_of: 'of', meter_week: 'This week',
         plan_btn: 'Plan your hifz khatma', plan_active: 'Hifz khatma', plan_change: 'Change', plan_stop: 'Stop the plan', plan_eta: 'Projected completion', plan_done: 'You have memorized the entire Quran', plan_one: 'verse', plan_many: 'verses', plan_daily: 'daily',
         pray_review_title: 'Review it in prayer', pray_review_hint: 'Recite it in your sunnah or qiyam to lock it into memory', pray_review_verses: 'verses', pray_review_open: 'Open',
+        harvest_btn: 'Share your weekly harvest',
+        tree_title: 'Memorization tree', tree_hint: 'Every mastered verse is a leaf; every completed surah is a fruit. Your tree grows with you.', tree_empty: 'Memorize your first verse and your tree will sprout',
         review_title: 'Review before you forget', review_fading: 'Verses needing review', review_open: 'Start the session',
         recite_test: 'Test my recitation', recite_listening: 'Listening… recite the verse', recite_no_support: 'Speech recognition is not available in this browser, grade yourself below', recite_offline: 'Speech recognition needs an internet connection, grade yourself below', recite_error: 'Could not hear you clearly, try again', recite_result_right: 'Correct recitation', recite_result_almost: 'Close, review the missed words', recite_result_wrong: 'Needs review', recite_missed: 'Words not heard:',
         cloze_btn: 'Hide a word', cloze_reveal: 'Tap to show the word',
@@ -2753,6 +2762,94 @@ function hifzGoal(chapters) {
 }
 // Whole-mushaf mastery meter: effectively-solid verses out of all 6,236, plus this
 // week's newly solid verses (graded solid within 7 days). From the mastery map we keep.
+// Memorization tree: leaves are solid verses, fruits are fully solid surahs.
+function hifzTreeStats() {
+    const solidBySurah = new Map();
+    for (const [key, raw] of Object.entries(readMastery())) {
+        const entry = masteryEntry(raw);
+        if (effectiveGrade(entry) !== 3) continue;
+        const cid = Number(key.split(':')[0]);
+        solidBySurah.set(cid, (solidBySurah.get(cid) || 0) + 1);
+    }
+    let leaves = 0, fruits = 0;
+    for (const [cid, count] of solidBySurah) {
+        leaves += count;
+        if (count >= VERSE_COUNTS[cid - 1]) fruits += 1;
+    }
+    return { leaves, fruits };
+}
+function treeStatsLine(stats) {
+    if (!stats.leaves) return t('tree_empty');
+    if (state.uiLang === 'en') {
+        const leaves = `${stats.leaves} ${stats.leaves === 1 ? 'leaf' : 'leaves'}`;
+        const fruits = stats.fruits ? ` · ${stats.fruits} ${stats.fruits === 1 ? 'fruit' : 'fruits'}` : '';
+        return leaves + fruits;
+    }
+    const n = stats.leaves;
+    const leaves = n === 1 ? 'ورقة واحدة' : n === 2 ? 'ورقتان' : n <= 10 ? `${arabicNumber(n)} أوراق` : `${arabicNumber(n)} ورقة`;
+    const f = stats.fruits;
+    const fruits = !f ? '' : f === 1 ? ' · ثمرة واحدة' : f === 2 ? ' · ثمرتان' : f <= 10 ? ` · ${arabicNumber(f)} ثمار` : ` · ${arabicNumber(f)} ثمرة`;
+    return leaves + fruits;
+}
+// Deterministic golden-angle canopy, so the same progress always draws the same tree.
+function buildTreeSVG(stats, big) {
+    const W = 360, H = big ? 420 : 190;
+    const cx = 180, groundY = H - 24;
+    const ground = `<ellipse cx="${cx}" cy="${groundY + 4}" rx="${big ? 70 : 46}" ry="${big ? 8 : 5}" fill="rgba(216,183,106,.35)"/>`;
+    const trunk = `<path d="M${cx} ${groundY} C ${cx - 14} ${groundY - H * 0.22} ${cx + 12} ${groundY - H * 0.4} ${cx} ${big ? 130 : 85}" stroke="#14504f" stroke-width="${big ? 9 : 6}" fill="none" stroke-linecap="round"/>`;
+    if (!stats.leaves) {
+        const sprout = `<path d="M180 ${groundY} C 178 ${groundY - 18} 182 ${groundY - 26} 180 ${groundY - 34}" stroke="#14504f" stroke-width="4" fill="none" stroke-linecap="round"/>` +
+            `<ellipse cx="171" cy="${groundY - 30}" rx="9" ry="3.6" transform="rotate(-32 171 ${groundY - 30})" fill="#3d8b62"/>` +
+            `<ellipse cx="189" cy="${groundY - 37}" rx="9" ry="3.6" transform="rotate(32 189 ${groundY - 37})" fill="#57a773"/>`;
+        return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-hidden="true">${ground}${sprout}</svg>`;
+    }
+    const cap = big ? 320 : 130;
+    const n = Math.min(stats.leaves, cap);
+    const rxMax = big ? 130 : 76;
+    const rx = rxMax * (0.45 + 0.55 * Math.sqrt(n / cap));
+    const cy = (big ? 110 : 66) + rx * 0.2;
+    const shades = ['#2f6b4f', '#3d8b62', '#57a773', '#1e4d3a'];
+    const scale = big ? 1 : 0.72;
+    let leaves = '';
+    for (let i = 0; i < n; i++) {
+        const a = i * 2.399963;
+        const r = Math.sqrt((i + 0.5) / n);
+        const x = cx + Math.cos(a) * r * rx;
+        const y = cy + Math.sin(a) * r * rx * 0.72;
+        const deg = Math.round((a * 180 / Math.PI) % 360);
+        leaves += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(6 * scale).toFixed(1)}" ry="${(2.6 * scale).toFixed(1)}" transform="rotate(${deg} ${x.toFixed(1)} ${y.toFixed(1)})" fill="${shades[i % 4]}"/>`;
+    }
+    let fruits = '';
+    const f = Math.min(stats.fruits, 12);
+    for (let i = 0; i < f; i++) {
+        const a = i * 2.399963 + 1.2;
+        const r = 0.35 + 0.55 * ((i * 0.37) % 1);
+        const x = cx + Math.cos(a) * r * rx;
+        const y = cy + Math.sin(a) * r * rx * 0.72;
+        fruits += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${big ? 6 : 4}" fill="#d8b76a" stroke="#a8823d" stroke-width="1"/>`;
+    }
+    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-hidden="true">${ground}${trunk}${leaves}${fruits}</svg>`;
+}
+let treeSheet = null;
+function closeTreeSheet() {
+    if (treeSheet) { treeSheet.remove(); treeSheet = null; }
+}
+function openTreeSheet() {
+    closeTreeSheet();
+    const stats = hifzTreeStats();
+    const treeBox = h('div', { class: 'hifz-tree hifz-tree-big' });
+    treeBox.innerHTML = buildTreeSVG(stats, true);
+    const backdrop = h('div', { class: 'theme-sheet-backdrop', onclick: (event) => { if (event.target === backdrop) closeTreeSheet(); } });
+    backdrop.append(h('div', { class: 'theme-sheet tree-sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('tree_title') },
+        h('h2', { text: t('tree_title') }),
+        treeBox,
+        h('p', { class: 'tree-stats', text: treeStatsLine(stats) }),
+        h('p', { text: t('tree_hint') }),
+        h('button', { type: 'button', class: 'button info-close', onclick: closeTreeSheet }, t('info_close'))));
+    document.body.append(backdrop);
+    treeSheet = backdrop;
+}
+
 function masteryMeterStats() {
     const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
     let solid = 0, week = 0;
@@ -4598,7 +4695,8 @@ function paintHome(chapters) {
                     plan ? h('span', { class: 'plan-label', text: `${t('plan_active')} · ${arabicNumber(plan.pace)} ${plan.pace === 1 ? t('plan_one') : t('plan_many')} ${t('plan_daily')}` }) : null,
                     plan ? h('span', { class: 'plan-eta', text: planEta() }) : null,
                     h('button', { type: 'button', class: 'plan-toggle', onclick: () => { planChips.hidden = !planChips.hidden; } }, t(plan ? 'plan_change' : 'plan_btn'))),
-                planChips];
+                planChips,
+                meter.solid ? h('button', { type: 'button', class: 'harvest-btn', onclick: () => shareWeeklyHarvest() }, t('harvest_btn')) : null];
         })()));
     const reviewCount = reviewQueue().length;
     const forecastCount = reviewForecast(3);
@@ -4631,6 +4729,16 @@ function paintHome(chapters) {
                 h('p', { text: t('pray_review_hint') })),
             h('a', { class: 'button button-secondary', href: `#/surah/${prayPick.surah}/${prayPick.from}` }, t('pray_review_open'))));
     }
+    const treeStats = hifzTreeStats();
+    const treeMini = h('div', { class: 'hifz-tree' });
+    treeMini.innerHTML = buildTreeSVG(treeStats, false);
+    view.append(h('div', { class: 'review-card tree-card', role: 'button', tabindex: '0',
+        onclick: () => openTreeSheet(),
+        onkeydown: (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openTreeSheet(); } } },
+        h('div', { class: 'review-card-text' },
+            h('strong', { text: t('tree_title') }),
+            treeMini,
+            h('p', { text: treeStatsLine(treeStats) }))));
     loadDailyVerse().then((daily) => {
         if (!daily) throw new Error('daily');
         heroAyah.textContent = daily.text;
@@ -5948,6 +6056,78 @@ async function shareMasteryCert(chapter, total) {
     const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
     if (!blob) { toast(t('toast_card_fail')); return; }
     const file = new File([blob], `mastery-${chapter.id}.png`, { type: 'image/png' });
+    try {
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file] });
+            return;
+        }
+    } catch (error) {
+        if (error && error.name === 'AbortError') return;
+    }
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = file.name;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+    toast(t('toast_card_dl'));
+}
+
+// Weekly harvest card: a shareable summary of this week's memorization, in the same
+// canvas identity as the verse cards and the mastery certificate. Card text is Arabic.
+async function shareWeeklyHarvest() {
+    const meter = masteryMeterStats();
+    const plan = readHifzPlan();
+    const canvas = document.createElement('canvas');
+    canvas.width = 1080;
+    canvas.height = 1080;
+    const ctx = canvas.getContext('2d');
+    const bg = ctx.createLinearGradient(0, 0, 1080, 1080);
+    bg.addColorStop(0, '#14504f');
+    bg.addColorStop(1, '#0a2e2d');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, 1080, 1080);
+    ctx.strokeStyle = 'rgba(216,183,106,.45)';
+    ctx.lineWidth = 6;
+    for (const rot of [0, Math.PI / 4]) {
+        ctx.save();
+        ctx.translate(540, 540);
+        ctx.rotate(rot);
+        ctx.strokeRect(-300, -300, 600, 600);
+        ctx.restore();
+    }
+    ctx.strokeStyle = 'rgba(216,183,106,.8)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(540, 540, 385, 0, Math.PI * 2);
+    ctx.stroke();
+    try { await document.fonts.load('64px "Amiri Quran"'); } catch (error) { /* fall back to a system Arabic font */ }
+    ctx.textAlign = 'center';
+    ctx.direction = 'rtl';
+    ctx.fillStyle = 'rgba(216,183,106,.9)';
+    ctx.font = '30px "Amiri Quran", "Noto Naskh Arabic", serif';
+    ctx.fillText('۞', 540, 150);
+    ctx.fillStyle = '#f6edd8';
+    ctx.font = '72px "Amiri Quran", "Noto Naskh Arabic", serif';
+    ctx.fillText('حصيلة الأسبوع', 540, 350);
+    ctx.font = '170px "Noto Naskh Arabic", serif';
+    ctx.fillText(arabicNumber(meter.week), 540, 555);
+    ctx.font = '44px "Amiri Quran", "Noto Naskh Arabic", serif';
+    ctx.fillText(`${meter.week === 1 ? 'آية' : 'آيات'} أُتقنتَ هذا الأسبوع`, 540, 645);
+    ctx.font = '40px "Amiri Quran", "Noto Naskh Arabic", serif';
+    ctx.fillText(`مؤشر الإتقان · ${arabicNumber(meter.solid)} من ${arabicNumber(meter.total)}`, 540, 730);
+    if (plan) {
+        ctx.font = '38px "Amiri Quran", "Noto Naskh Arabic", serif';
+        ctx.fillText(`ختمة الحفظ · ${arabicNumber(plan.pace)} ${plan.pace === 1 ? 'آية' : 'آيات'} يوميًا`, 540, 800);
+    }
+    ctx.font = '36px "Amiri Quran", "Noto Naskh Arabic", serif';
+    ctx.fillStyle = 'rgba(246,237,216,.85)';
+    ctx.fillText(hijriToday(), 540, 880);
+    ctx.font = '34px "Amiri Quran", "Noto Naskh Arabic", serif';
+    ctx.fillStyle = 'rgba(216,183,106,.9)';
+    ctx.fillText('القرآن الكريم', 540, 955);
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+    if (!blob) { toast(t('toast_card_fail')); return; }
+    const file = new File([blob], 'week-harvest.png', { type: 'image/png' });
     try {
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
             await navigator.share({ files: [file] });
