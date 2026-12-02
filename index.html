@@ -1492,6 +1492,18 @@ html[data-face="modern"] .avatar-btn { border-radius: 14px; }
 .mini-btn { border: 0; background: none; color: var(--brand); cursor: pointer; width: 44px; height: 44px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; }
 .mini-btn svg { width: 19px; height: 19px; }
 .mini-btn.mini-main { background: var(--brand); color: var(--bg); }
+
+/* v110: every tap target at least 40px tall. Visuals unchanged; the switch keeps its 30px pill
+   via a transparent border + background-clip, and the range input only gains hit height. */
+.appbar-brand, .hero-share-btn, .wird-day, .mode-chip, .seg button { min-height: 40px; }
+.wird-day { min-width: 40px; }
+.map-link { min-height: 40px; }
+.translation-select { min-height: 40px; }
+.plan-toggle { min-height: 40px; display: inline-flex; align-items: center; }
+.site-foot a { display: inline-flex; align-items: center; min-height: 40px; }
+.setting-range { height: 40px; }
+.switch { height: 40px; width: 60px; }
+.switch::after { top: 7px; inset-inline-start: 7px; }
 </style>
 </head>
 <body>
