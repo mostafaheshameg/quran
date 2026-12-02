@@ -4802,6 +4802,19 @@ function paintJuz(n, juz, failed) {
                 h('span', { class: 'play-ic', 'data-ic-pause': '', hidden: true }, icon(ICONS.pause)),
                 h('span', { 'data-play-label': '', text: t('listen_juz') })),
             speedSelect(),
+            h('button', {
+                type: 'button', class: 'button button-secondary', 'data-juz-hifz': '', 'aria-pressed': 'false',
+                onclick: (event) => {
+                    const on = verses.classList.toggle('hifz');
+                    const btn = event.currentTarget;
+                    btn.classList.toggle('is-playing', on);
+                    btn.setAttribute('aria-pressed', String(on));
+                    juzHifzHint.hidden = !on;
+                    juzHifzAllBtn.textContent = t('hifz_show_all');
+                    if (!on) for (const item of verses.querySelectorAll('.ayah.revealed')) item.classList.remove('revealed');
+                    try { localStorage.setItem(HIFZ_KEY, on ? '1' : '0'); } catch (error) { /* storage may be blocked */ }
+                },
+            }, t('hifz')),
             h('span', { class: 'audio-status', 'data-status': '', role: 'status', text: `${t('audio_voice')} ${reciterName()}` })),
         h('p', { class: 'audio-error', 'data-audio-error': '', hidden: true, role: 'alert', text: t('audio_error') }));
     view.append(audioBar);
@@ -4809,6 +4822,13 @@ function paintJuz(n, juz, failed) {
 
     const tafsirOn = readSettings().tafsir;
     const verses = h('div', { class: 'verses' });
+    const juzHifzAllBtn = h('button', { type: 'button', class: 'hifz-all-btn', onclick: () => {
+        const rows = [...verses.querySelectorAll('.ayah')];
+        const reveal = rows.some((row) => !row.classList.contains('revealed'));
+        for (const row of rows) row.classList.toggle('revealed', reveal);
+        juzHifzAllBtn.textContent = reveal ? t('hifz_hide_all') : t('hifz_show_all');
+    } }, t('hifz_show_all'));
+    const juzHifzHint = h('p', { class: 'hifz-hint', hidden: true }, icon(ICONS.eye), h('span', { text: t('hifz_hint') }), juzHifzAllBtn);
     let lastSurah = null;
     for (const verse of juz.verses) {
         if (verse.surah !== lastSurah) {
@@ -4833,7 +4853,13 @@ function paintJuz(n, juz, failed) {
             'aria-label': `نسخ الآية ${arabicNumber(verse.number)}`,
             onclick: () => copyVerse({ id: verse.surah, name_arabic: surahNameOf(juz.chapters, verse.surah) }, verse),
         }, icon(ICONS.copy), h('span', { text: t('ayah_copy') }));
-        const row = h('div', { class: 'ayah', 'data-num': verse.number, 'data-key': verse.key },
+        const row = h('div', { class: 'ayah', 'data-num': verse.number, 'data-key': verse.key,
+            onclick: (event) => {
+                if (!verses.classList.contains('hifz')) return;
+                if (event.target.closest('button') || event.target.closest('a')) return;
+                row.classList.toggle('revealed');
+            },
+        },
             h('div', { class: 'ayah-top' },
                 h('p', { class: 'ayah-text' }, verse.text,
                     h('button', {
@@ -4865,7 +4891,16 @@ function paintJuz(n, juz, failed) {
             tafsirOn ? tafsirPanel : null);
         verses.append(row);
     }
+    view.append(juzHifzHint);
     view.append(verses);
+    let juzHifzOn = false;
+    try { juzHifzOn = localStorage.getItem(HIFZ_KEY) === '1'; } catch (error) { /* storage may be blocked */ }
+    if (juzHifzOn) {
+        verses.classList.add('hifz');
+        juzHifzHint.hidden = false;
+        const hifzBtn = view.querySelector('[data-juz-hifz]');
+        if (hifzBtn) { hifzBtn.classList.add('is-playing'); hifzBtn.setAttribute('aria-pressed', 'true'); }
+    }
     { const ad = adSlot('end'); if (ad) view.append(ad); }
     view.append(h('nav', { class: 'nav nav-bottom' }, h('a', { class: 'nav-link', href: '#/' }, t('all_surahs')), h('span', { class: 'nav-pages' }, prev(), next())));
     view.append(h('footer', { class: 'page-foot' },
@@ -5195,7 +5230,7 @@ function wirdCard(chapters) {
         // Plans start right here on home: pick a duration, the daily portion follows the reading place.
         let days = 30;
         const chipRow = h('div', { class: 'wird-days' });
-        const chips = [30, 60, 90, 120].map((value) => h('button', {
+        const chips = [30, 60, 120, 240, 365].map((value) => h('button', {
             type: 'button', class: value === days ? 'wird-day is-active' : 'wird-day', 'aria-pressed': String(value === days),
             onclick: (event) => {
                 days = value;
@@ -5305,7 +5340,7 @@ function khatmaProfileSection(chapters) {
                 h('div', { class: 'wird-progress' }, h('span', { style: `width: ${pct}%` }))));
     }
     const daysSelect = h('select', { class: 'translation-select', 'aria-label': 'مدة الختمة' },
-        [30, 60, 90, 120].map((value) => h('option', { value: String(value), text: `${arabicNumber(value)} ${daysWord(value)}` })));
+        [30, 60, 120, 240, 365].map((value) => h('option', { value: String(value), text: `${arabicNumber(value)} ${daysWord(value)}` })));
     const startSelect = h('select', { class: 'translation-select', 'aria-label': 'نقطة البداية' },
         state.last
             ? [h('option', { value: 'current', text: `${t('khat_from_current')} ${surahNameOf(chapters, state.last.surah)} · ${t('bm_verse')} ${arabicNumber(state.last.verse)}` }), h('option', { value: 'start', text: t('khat_from_start') })]
