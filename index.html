@@ -1156,6 +1156,8 @@ html[data-face="modern"] .avatar-btn { border-radius: 14px; }
 .review-card-text strong { font-size: 14px; }
 .review-card-text p { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); font-weight: 700; }
 .review-forecast { color: #b07d10 !important; font-weight: 800 !important; }
+.review-card { flex-wrap: wrap; }
+.review-card-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; flex: 1 1 100%; }
 .goal-card { background: color-mix(in srgb, var(--accent) 10%, var(--bg)); border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); }
 .mastery-meter { margin: 0 0 12px; padding: 12px 16px; border-radius: var(--radius); border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line)); background: var(--bg); }
 .meter-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
@@ -1520,6 +1522,7 @@ const STR = {
         map_title: 'خريطة المصحف', map_open: 'الخريطة', map_hint: 'كل مربع سورة؛ يمتلئ كلما أتقنتَ آياتها، والإطار الذهبي سورة مكتملة.', map_counts: 'مكتملة: {done} · بدأتَها: {started}',
         tree_title: 'شجرة الحفظ', tree_hint: 'كل آية تتقنها ورقة، وكل سورة تكملها ثمرة. شجرتك تنمو معك.', tree_empty: 'احفظ أول آية لتنبت شجرتك',
         review_title: 'راجع قبل أن تنسى', review_fading: 'آيات تحتاج مراجعة', review_open: 'ابدأ الجلسة',
+        review_listen: 'استمع للمراجعة', review_listen_stop: 'أوقف الجلسة',
         recite_test: 'اختبر تلاوتك', recite_listening: 'أستمع… تلوَ الآية', recite_no_support: 'التعرّف على الصوت غير متوفر في هذا المتصفح، قيّم نفسك بالأزرار', recite_offline: 'التعرّف على الصوت يحتاج اتصالًا بالإنترنت، قيّم نفسك بالأزرار', recite_error: 'تعذّر الاستماع بوضوح، حاول مرة أخرى', recite_result_right: 'تلاوة صحيحة', recite_result_almost: 'قريبة، راجع الكلمات الناقصة', recite_result_wrong: 'تحتاج مراجعة', recite_missed: 'كلمات لم تُسمع:',
         cloze_btn: 'اخفِ كلمة', cloze_reveal: 'اضغط لإظهار الكلمة',
         recent_searches: 'بحثت سابقًا عن',
@@ -1669,6 +1672,7 @@ const STR = {
         map_title: 'Mushaf map', map_open: 'Map', map_hint: 'Each square is a surah; it fills as you master its verses, and a gold frame means complete.', map_counts: 'Complete: {done} · Started: {started}',
         tree_title: 'Memorization tree', tree_hint: 'Every mastered verse is a leaf; every completed surah is a fruit. Your tree grows with you.', tree_empty: 'Memorize your first verse and your tree will sprout',
         review_title: 'Review before you forget', review_fading: 'Verses needing review', review_open: 'Start the session',
+        review_listen: 'Listen to the review', review_listen_stop: 'Stop the session',
         recite_test: 'Test my recitation', recite_listening: 'Listening… recite the verse', recite_no_support: 'Speech recognition is not available in this browser, grade yourself below', recite_offline: 'Speech recognition needs an internet connection, grade yourself below', recite_error: 'Could not hear you clearly, try again', recite_result_right: 'Correct recitation', recite_result_almost: 'Close, review the missed words', recite_result_wrong: 'Needs review', recite_missed: 'Words not heard:',
         cloze_btn: 'Hide a word', cloze_reveal: 'Tap to show the word',
         recent_searches: 'Recent searches',
@@ -3412,6 +3416,7 @@ function readListened() {
     } catch (error) { return new Set(); }
 }
 function currentPlayingKey() {
+    if (state.reviewPlaying) return state.reviewPlaying;
     if (state.pagePlaying) return state.pagePlaying;
     if (state.juzPlaying) return state.juzPlaying;
     if (state.open !== null && state.playing !== null) return `${state.open}:${state.playing}`;
@@ -3513,6 +3518,16 @@ player.playbackRate = state.speed;
 player.addEventListener('ended', () => {
     markListened(currentPlayingKey());
     state.paused = false;
+    if (state.reviewPlaying) {
+        state.reviewPlaying = null;
+        if (state.reviewSession && state.reviewSession.length) {
+            state.reviewSession.shift();
+            if (state.reviewSession.length) { playReviewNext(); return; }
+        }
+        state.reviewSession = null;
+        paintReviewSessionBtn();
+        return;
+    }
     if (state.page && state.pagePlaying) {
         const pageIndex = state.page.verses.findIndex((verse) => verse.key === state.pagePlaying);
         const pageNext = pageIndex >= 0 ? state.page.verses[pageIndex + 1] : null;
@@ -3597,8 +3612,61 @@ player.addEventListener('error', () => {
     paintAudio();
 });
 
+// Audio review session: the due review queue played back-to-back in urgency order,
+// one API call per verse for its audio, capped so a long queue stays a session.
+const REVIEW_SESSION_MAX = 20;
+function stopReviewSession() {
+    if (!state.reviewSession && !state.reviewPlaying) return;
+    state.reviewSession = null;
+    state.reviewPlaying = null;
+    player.pause();
+    paintReviewSessionBtn();
+}
+async function playReviewSession() {
+    if (state.reviewSession || state.reviewPlaying) { stopReviewSession(); return; }
+    const queue = reviewQueue().slice(0, REVIEW_SESSION_MAX);
+    if (!queue.length) return;
+    player.pause();
+    state.playing = null; state.pagePlaying = null; state.juzPlaying = null;
+    state.reviewTotal = queue.length;
+    state.reviewSession = queue.map((item) => `${item.surah}:${item.number}`);
+    await playReviewNext();
+}
+async function playReviewNext() {
+    const key = state.reviewSession && state.reviewSession[0];
+    if (!key) { stopReviewSession(); return; }
+    try {
+        const body = await getJson(`https://api.quran.com/api/v4/recitations/${state.reciter}/by_ayah/${encodeURIComponent(key)}`);
+        const file = body && body.audio_files && body.audio_files[0];
+        if (!file || !file.url) throw new Error('audio');
+        player.src = file.url.indexOf('http') === 0 ? file.url : `https://verses.quran.com/${file.url}`;
+        state.paused = false;
+        state.reviewPlaying = key;
+        await player.play();
+    } catch (error) {
+        if (!state.reviewSession) return;
+        state.reviewSession.shift();
+        if (state.reviewSession.length) { await playReviewNext(); return; }
+        stopReviewSession();
+        return;
+    }
+    paintReviewSessionBtn();
+}
+function paintReviewSessionBtn() {
+    const btn = document.querySelector('.review-session-btn');
+    if (!btn) return;
+    if (state.reviewSession && state.reviewSession.length) {
+        const total = state.reviewTotal || state.reviewSession.length;
+        const done = total - state.reviewSession.length + (state.reviewPlaying ? 1 : 0);
+        btn.textContent = `${t('review_listen_stop')} · ${arabicNumber(done)}/${arabicNumber(total)}`;
+    } else {
+        btn.textContent = t('review_listen');
+    }
+}
+
 async function play(number, internal) {
     if (!internal && repeat.active) stopRepeat();
+    if (!internal) stopReviewSession();
     const surah = state.open === null ? null : state.surahs.get(state.open);
     const verse = surah ? surah.verses.find((item) => item.number === number) : null;
     if (!verse) return;
@@ -3952,6 +4020,7 @@ async function showPage(n) {
 
 async function playPage(key) {
     if (!state.page) return;
+    stopReviewSession();
     const verse = state.page.verses.find((item) => item.key === key);
     if (!verse) return;
     if (state.pagePlaying === key) {
@@ -4935,7 +5004,9 @@ function paintHome(chapters) {
                 h('strong', { text: t('review_title') }),
                 reviewCount ? h('p', { text: `${t('review_fading')}: ${arabicNumber(reviewCount)}` }) : null,
                 forecastCount ? h('p', { class: 'review-forecast', text: `${t('review_forecast')}: ${arabicNumber(forecastCount)}` }) : null),
-            h('a', { class: 'button button-secondary', href: '#/review' }, t('review_open'))));
+            h('div', { class: 'review-card-actions' },
+                h('a', { class: 'button button-secondary', href: '#/review' }, t('review_open')),
+                reviewCount ? h('button', { type: 'button', class: 'button button-secondary review-session-btn', onclick: () => playReviewSession() }, t('review_listen')) : null)));
     }
     const simCount = Object.values(readMastery()).filter((e) => e && e.sim && e.sim.text).length;
     if (simCount) {
@@ -5906,6 +5977,7 @@ async function showJuz(n) {
 
 async function playJuz(key) {
     if (!state.juz) return;
+    stopReviewSession();
     const verse = state.juz.verses.find((item) => item.key === key);
     if (!verse) return;
     if (state.juzPlaying === key) {
