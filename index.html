@@ -1441,7 +1441,7 @@ const STR = {
         err_sync_offline: 'لا يوجد اتصال الآن — المزامنة تحتاج إنترنت. جرّب عندما تعود الشبكة.', err_signin: 'لم يكتمل تسجيل الدخول. جرّب مرة أخرى.',
         signin_btn: 'تسجيل الدخول أو إنشاء حساب', signin_sub: 'سجّل بحساب جوجل أو بالبريد لحفظ مواضعك وإعداداتك ومواظبتك ومزامنتها على كل أجهزتك.',
         name_first: 'اكتب اسمك أولًا.', local_sub: 'أو أنشئ ملفًا محليًا على هذا الجهاز فقط: اسمك ولونك وعدد أيام مواظبتك ومواضعك المحفوظة.',
-        name_label: 'الاسم', color_label: 'اللون', create_profile: 'إنشاء الملف',
+        name_ph: 'اسمك', name_label: 'الاسم', color_label: 'اللون', create_profile: 'إنشاء الملف',
         chip_streak: 'متتالية', chip_bm: 'مواضع محفوظة', streak_title: 'المواظبة — آخر ١٥ أسبوعًا', last_reading: 'آخر قراءة',
         del_profile: 'حذف الملف المحلي', local_file: 'الملف المحلي:', local_note: 'إزالته من هذا الجهاز؛ تبقى إعداداتك ومواضع قراءتك',
         footer_terms: 'الشروط والخصوصية',
@@ -1562,7 +1562,7 @@ const STR = {
         err_sync_offline: 'No connection now — syncing needs internet. Try when the network is back.', err_signin: 'Sign-in did not complete. Try again.',
         signin_btn: 'Sign in or create an account', signin_sub: 'Sign in with Google or email to save your places, settings and streak and sync them across your devices.',
         name_first: 'Write your name first.', local_sub: 'Or create a local profile on this device only: your name, color, streak days and saved places.',
-        name_label: 'Name', color_label: 'Color', create_profile: 'Create profile',
+        name_ph: 'Your name', name_label: 'Name', color_label: 'Color', create_profile: 'Create profile',
         chip_streak: 'in a row', chip_bm: 'saved places', streak_title: 'Streak — last 15 weeks', last_reading: 'Last reading',
         del_profile: 'Delete local profile', local_file: 'Local profile:', local_note: 'Removes it from this device; your settings and reading places stay',
         footer_terms: 'Terms and privacy',
@@ -5768,7 +5768,7 @@ function paintProfile() {
     }
 
     if (!profile && !google) {
-        const nameInput = h('input', { type: 'text', class: 'name-input', placeholder: 'اسمك', 'aria-label': 'اسمك', maxlength: '30' });
+        const nameInput = h('input', { type: 'text', class: 'name-input', placeholder: t('name_ph'), 'aria-label': t('name_ph'), maxlength: '30' });
         let picked = AVATAR_COLORS[0];
         const picker = h('div', { class: 'avatar-pick' }, AVATAR_COLORS.map((color, index) => h('button', {
             type: 'button',
