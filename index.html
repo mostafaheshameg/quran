@@ -1149,7 +1149,7 @@ html[data-face="modern"] .avatar-btn { border-radius: 14px; }
 .verses.hifz .ayah[data-whisper] .ayah-num { animation: whisper-pulse 3.2s ease-in-out infinite; }
 @keyframes whisper-pulse { 0%, 100% { box-shadow: 0 0 0 2px #1e7b4f88; } 50% { box-shadow: 0 0 0 6px #b07d1066; } }
 @media (prefers-reduced-motion: reduce) { .verses.hifz .ayah[data-whisper] .ayah-num { animation: none; box-shadow: 0 0 0 2px #1e7b4f88, 0 0 0 5px #b07d1055; } }
-.whisper-card { background: color-mix(in srgb, var(--brand) 8%, var(--bg)); border-color: color-mix(in srgb, var(--brand) 30%, var(--line)); }
+.whisper-card, .travel-card { background: color-mix(in srgb, var(--brand) 8%, var(--bg)); border-color: color-mix(in srgb, var(--brand) 30%, var(--line)); }
 .chain-btn { color: #7a4fa3; border-color: #7a4fa355; }
 .recite-btn { color: var(--accent); border-color: var(--accent); }
 .review-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin: 10px 0; }
@@ -1533,6 +1533,7 @@ const STR = {
         act_read: 'قراءة', act_listen: 'استماع', act_hifz: 'حفظ', act_none: 'لا نشاط مسجّل', act_pick: 'اضغط يومًا لعرض تفاصيله',
         weekcard_title: 'بطاقة الأسبوع', weekcard_practiced: 'آيات تدرّبت عليها', weekcard_solid: 'أتقنتَ منها', weekcard_listened: 'آيات سمعتها', weekcard_share: 'شارك بطاقتك',
         whisper_title: 'همسة تثبيت', whisper_open: 'اقرأها بصوتك', whisper_done: 'ثبتَت من جديد',
+        travel_title: 'رفيق السفر', travel_btn: 'جهّز حفظك بلا إنترنت', travel_ready_btn: 'الحزمة جاهزة', travel_packing: 'يُجهَّز', travel_ready: 'جاهزة بلا إنترنت', travel_count: 'في الحزمة', travel_partial: 'اكتمل جزء منها',
         bridge_done: 'أتممتَ', bridge_next: 'الآن', bridge_skip: 'تابع الآن',
         listen_title: 'رفيق الاستماع', listen_heard: 'استمعتَ إلى', listen_empty: 'استمع لأي آية حتى نهايتها لتبدأ ختمة استماعك',
         mode_q: 'كيف تلوْتَها؟', mode_recall: 'من ذاكرتي', mode_follow: 'باتباع النص', mode_recall_done: 'سُجّلت: تسميع من الذاكرة', mode_follow_done: 'سُجّلت تتبعًا — تُحسب إتقانًا كاملًا حين تتلوها من ذاكرتك',
@@ -1697,6 +1698,7 @@ const STR = {
         act_read: 'reading', act_listen: 'listening', act_hifz: 'memorization', act_none: 'no recorded activity', act_pick: 'Tap a day for its details',
         weekcard_title: 'Your week', weekcard_practiced: 'Verses practiced', weekcard_solid: 'mastered', weekcard_listened: 'Verses heard', weekcard_share: 'Share your card',
         whisper_title: 'A quiet whisper', whisper_open: 'Recite it aloud', whisper_done: 'settled anew',
+        travel_title: 'Travel companion', travel_btn: 'Pack my hifz offline', travel_ready_btn: 'Pack ready', travel_packing: 'Packing', travel_ready: 'Ready offline', travel_count: 'In the pack', travel_partial: 'Partially packed',
         bridge_done: 'You finished', bridge_next: 'Next', bridge_skip: 'Continue now',
         listen_title: 'Listening companion', listen_heard: 'Listened to', listen_empty: 'Play any verse to its end to start your listening khatma',
         mode_q: 'How did you recite it?', mode_recall: 'From memory', mode_follow: 'Reading along', mode_recall_done: 'Saved: recalled from memory', mode_follow_done: 'Saved as reading along — it counts as fully mastered once you recite it from memory',
@@ -4575,6 +4577,91 @@ function audioSaveButton(id, surah) {
     }, icon(ICONS.download), saved ? t('saved_audio') : t('save_audio') + audioSizeLabel(id, state.reciter));
 }
 
+/* ---------- travel pack ---------- */
+// رفيق السفر: one tap packs the whole memorization set — every surah holding at least one
+// graded verse — as text plus the current reciter's audio, so a trip never interrupts hifz.
+const TRAVEL_KEY = 'quran.travel.v1';
+function travelSet() {
+    const ids = new Set();
+    for (const [key, raw] of Object.entries(readMastery())) {
+        if (!masteryEntry(raw).g) continue;
+        const s = Number(key.split(':')[0]);
+        if (s >= 1 && s <= 114) ids.add(s);
+    }
+    return [...ids].sort((a, b) => a - b);
+}
+function readTravel() {
+    try {
+        const value = JSON.parse(localStorage.getItem(TRAVEL_KEY));
+        if (value && typeof value === 'object') return value;
+    } catch (error) { /* storage may be off */ }
+    return null;
+}
+async function packTravel(statusEl, button) {
+    const ids = travelSet();
+    if (!ids.length) { toast(t('toast_no_rec')); return; }
+    const totalMb = ids.reduce((sum, id) => sum + (surahAudioMb(id, state.reciter) || 0), 0);
+    if (totalMb >= 50 && !window.confirm(`${t('dl_confirm1')} ${formatMb(totalMb)} ${t('dl_confirm2')}`)) return;
+    button.disabled = true;
+    let packed = 0;
+    let failedSurah = 0;
+    const paint = () => { statusEl.textContent = `${t('travel_packing')} ${arabicNumber(packed)} / ${arabicNumber(ids.length)}`; };
+    paint();
+    for (const id of ids) {
+        if (isAudioSaved(state.reciter, id)) { packed += 1; paint(); continue; }
+        try {
+            const surah = await loadSurah(id); // the text itself lands in the SW data cache
+            const urls = (surah.verses || []).map((verse) => verse.audio).filter(Boolean);
+            let failed = 0;
+            const queue = urls.slice();
+            const grab = async (url) => {
+                try {
+                    const response = await fetch(url);
+                    if (!response.ok) throw new Error('audio');
+                    await response.blob();
+                } catch (error) { failed += 1; }
+            };
+            const worker = async () => { while (queue.length) await grab(queue.shift()); };
+            await Promise.all([worker(), worker(), worker(), worker()]);
+            if (failed) failedSurah += 1;
+            else markAudioSaved(state.reciter, id);
+        } catch (error) { failedSurah += 1; }
+        packed += 1;
+        paint();
+    }
+    button.disabled = false;
+    if (failedSurah) {
+        statusEl.textContent = `${t('travel_partial')}: ${arabicNumber(ids.length - failedSurah)} / ${arabicNumber(ids.length)}`;
+        toast(t('toast_audio_partial'));
+        return;
+    }
+    try { localStorage.setItem(TRAVEL_KEY, JSON.stringify({ t: Date.now(), reciter: state.reciter, surahs: ids.length })); } catch (error) { /* storage may be off */ }
+    toast(t('toast_audio_saved'));
+    showHome();
+}
+function travelSurahWord(n) {
+    if (state.uiLang === 'en') return n === 1 ? 'surah' : 'surahs';
+    return n === 1 ? 'سورة' : n === 2 ? 'سورتان' : n <= 10 ? 'سور' : 'سورة';
+}
+function travelCard() {
+    const ids = travelSet();
+    if (!ids.length) return null;
+    const packed = readTravel();
+    const reciterName = (RECITERS.find((r) => r.id === state.reciter) || {}).name || '';
+    const packedName = packed ? ((RECITERS.find((r) => r.id === packed.reciter) || {}).name || '') : '';
+    const statusEl = h('p', { text: packed
+        ? `${t('travel_ready')}: ${arabicNumber(packed.surahs)} ${travelSurahWord(packed.surahs)} · ${packedName}`
+        : `${t('travel_count')}: ${arabicNumber(ids.length)} ${travelSurahWord(ids.length)} · ${reciterName}` });
+    const allSaved = ids.every((id) => isAudioSaved(state.reciter, id));
+    return h('div', { class: 'review-card travel-card' },
+        h('div', { class: 'review-card-text' },
+            h('strong', { text: t('travel_title') }),
+            statusEl),
+        h('button', { type: 'button', class: 'button button-secondary', disabled: allSaved,
+            onclick: (event) => packTravel(statusEl, event.currentTarget) },
+            icon(ICONS.download), allSaved ? t('travel_ready_btn') : t('travel_btn')));
+}
+
 /* ---------- notifications ---------- */
 
 const NOTIFY_KEY = 'quran.notify.v1';
@@ -5309,6 +5396,8 @@ function paintHome(chapters) {
                 h('button', { type: 'button', class: 'button button-secondary', onclick: () => shareWeeklyCard() }, t('weekcard_share'))));
         }
     }
+    const travel = travelCard();
+    if (travel) view.append(travel);
     loadDailyVerse().then((daily) => {
         if (!daily) throw new Error('daily');
         heroAyah.textContent = daily.text;
