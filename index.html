@@ -246,6 +246,11 @@
 .reminder-row .reminder-title { flex: 1; font-weight: 700; }
 .reminder-row .reminder-time { color: var(--muted); font-size: 13px; direction: ltr; }
 .reminder-del { border: 0; background: none; color: var(--danger, #b3261e); cursor: pointer; font: inherit; padding: 4px 8px; min-height: 30px; }
+.finish-card { margin: 18px 0 6px; padding: 22px 18px; border: 1px solid var(--gold); border-radius: 18px; background: var(--gold-soft); text-align: center; }
+.finish-title { margin: 0 0 6px; font-size: 19px; font-weight: 800; }
+.finish-note { margin: 0 0 10px; font-size: 14px; color: var(--muted); }
+.finish-count { margin: 0 0 14px; font-size: 13px; font-weight: 700; color: var(--gold); }
+.finish-actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
 .reminder-add { display: flex; gap: 8px; flex-wrap: wrap; padding: 12px 16px; border-top: 1px solid var(--line); }
 .reminder-add .name-input { flex: 1; min-width: 120px; }
 .confetti { position: fixed; inset: 0; pointer-events: none; z-index: 200; overflow: hidden; }
@@ -1536,7 +1541,7 @@ const UI_LANGS = {
 const RTL_UI_LANGS = new Set(['ar', 'ur', 'fa']);
 const STR = {
     ar: {
-        a11y_skip: 'تخطَّ إلى المحتوى', a11y_theme_sheet: 'اختيار المظهر', a11y_theme: 'تغيير المظهر', a11y_account: 'حساب', a11y_brand: 'القرآن الكريم — الرئيسية', a11y_nav: 'التنقل', a11y_speed: 'سرعة التلاوة', a11y_time: 'وقت التنبيه', a11y_title: 'عنوان التنبيه', a11y_stop: 'إيقاف التلاوة', a11y_del_reminder: 'احذف تنبيه', a11y_save_place: 'احفظ موضعك عند الآية', a11y_listen_verse: 'استمع للآية', a11y_tafsir_verse: 'تفسير الآية', a11y_copy_verse: 'نسخ الآية', a11y_share_verse: 'مشاركة الآية', a11y_page_num: 'رقم الصفحة', ph_reminder: 'مثل: أذكار الصباح',
+        a11y_skip: 'تخطَّ إلى المحتوى', a11y_theme_sheet: 'اختيار المظهر', a11y_theme: 'تغيير المظهر', a11y_account: 'حساب', a11y_brand: 'القرآن الكريم — الرئيسية', a11y_nav: 'التنقل', a11y_speed: 'سرعة التلاوة', a11y_time: 'وقت التنبيه', a11y_title: 'عنوان التنبيه', a11y_stop: 'إيقاف التلاوة', a11y_del_reminder: 'احذف تنبيه', a11y_save_place: 'احفظ موضعك عند الآية', a11y_listen_verse: 'استمع للآية', a11y_tafsir_verse: 'تفسير الآية', a11y_copy_verse: 'نسخ الآية', a11y_share_verse: 'مشاركة الآية', a11y_page_num: 'رقم الصفحة', ph_reminder: 'مثل: أذكار الصباح', fin_title: 'خاتمة السورة', fin_note: 'تقبل الله منك قراءتك', fin_times: 'عدد مرات الإتمام', fin_toast: 'أتممت السورة، تقبل الله منك',
         tab_surahs: 'السور', tab_prayer: 'الصلاة', tab_continue: 'متابعة', tab_account: 'حسابي', tab_signin: 'تسجيل دخول',
         listen_surah: 'استمع للسورة', listen_page: 'استمع للصفحة', listen_juz: 'استمع للجزء', listen: 'استمع',
         pause: 'إيقاف مؤقت', resume: 'استئناف', resume_rec: 'استئناف التلاوة',
@@ -1736,7 +1741,7 @@ const STR = {
         btn_retry: 'أعد المحاولة', btn_myloc: 'استخدم موقعي', btn_clear: 'مسح', btn_confirm_again: 'اضغط مرة أخرى للتأكيد', btn_reset_all: 'مسح كل بيانات التطبيق',
     },
     en: {
-        a11y_skip: 'Skip to content', a11y_theme_sheet: 'Choose a theme', a11y_theme: 'Change theme', a11y_account: 'Account', a11y_brand: 'Quran, home', a11y_nav: 'Navigation', a11y_speed: 'Recitation speed', a11y_time: 'Reminder time', a11y_title: 'Reminder title', a11y_stop: 'Stop recitation', a11y_del_reminder: 'Delete reminder', a11y_save_place: 'Save your place at verse', a11y_listen_verse: 'Listen to verse', a11y_tafsir_verse: 'Verse tafsir', a11y_copy_verse: 'Copy verse', a11y_share_verse: 'Share verse', a11y_page_num: 'Page number', ph_reminder: 'e.g. Morning adhkar',
+        a11y_skip: 'Skip to content', a11y_theme_sheet: 'Choose a theme', a11y_theme: 'Change theme', a11y_account: 'Account', a11y_brand: 'Quran, home', a11y_nav: 'Navigation', a11y_speed: 'Recitation speed', a11y_time: 'Reminder time', a11y_title: 'Reminder title', a11y_stop: 'Stop recitation', a11y_del_reminder: 'Delete reminder', a11y_save_place: 'Save your place at verse', a11y_listen_verse: 'Listen to verse', a11y_tafsir_verse: 'Verse tafsir', a11y_copy_verse: 'Copy verse', a11y_share_verse: 'Share verse', a11y_page_num: 'Page number', ph_reminder: 'e.g. Morning adhkar', fin_title: 'End of the surah', fin_note: 'May Allah accept your reading', fin_times: 'Times completed', fin_toast: 'Surah completed, may Allah accept it',
         tab_surahs: 'Surahs', tab_prayer: 'Prayer', tab_continue: 'Continue', tab_account: 'My account', tab_signin: 'Sign in',
         listen_surah: 'Listen to the surah', listen_page: 'Listen to the page', listen_juz: 'Listen to the juz', listen: 'Listen',
         pause: 'Pause', resume: 'Resume', resume_rec: 'Resume recitation',
@@ -1936,7 +1941,7 @@ const STR = {
         btn_retry: 'Try again', btn_myloc: 'Use my location', btn_clear: 'Clear', btn_confirm_again: 'Tap again to confirm', btn_reset_all: 'Erase all app data',
     },
     fr: {
-        a11y_skip: 'Aller au contenu', a11y_theme_sheet: 'Choisir un thème', a11y_theme: 'Changer de thème', a11y_account: 'Compte', a11y_brand: 'Coran, accueil', a11y_nav: 'Navigation', a11y_speed: 'Vitesse de récitation', a11y_time: 'Heure du rappel', a11y_title: 'Titre du rappel', a11y_stop: 'Arrêter la récitation', a11y_del_reminder: 'Supprimer le rappel', a11y_save_place: 'Enregistrer la position au verset', a11y_listen_verse: 'Écouter le verset', a11y_tafsir_verse: 'Tafsir du verset', a11y_copy_verse: 'Copier le verset', a11y_share_verse: 'Partager le verset', a11y_page_num: 'Numéro de page', ph_reminder: 'ex. Adhkar du matin',
+        a11y_skip: 'Aller au contenu', a11y_theme_sheet: 'Choisir un thème', a11y_theme: 'Changer de thème', a11y_account: 'Compte', a11y_brand: 'Coran, accueil', a11y_nav: 'Navigation', a11y_speed: 'Vitesse de récitation', a11y_time: 'Heure du rappel', a11y_title: 'Titre du rappel', a11y_stop: 'Arrêter la récitation', a11y_del_reminder: 'Supprimer le rappel', a11y_save_place: 'Enregistrer la position au verset', a11y_listen_verse: 'Écouter le verset', a11y_tafsir_verse: 'Tafsir du verset', a11y_copy_verse: 'Copier le verset', a11y_share_verse: 'Partager le verset', a11y_page_num: 'Numéro de page', ph_reminder: 'ex. Adhkar du matin', fin_title: 'Fin de la sourate', fin_note: "Qu'Allah accepte ta lecture", fin_times: 'Fois terminée', fin_toast: "Sourate terminée, qu'Allah l'accepte",
         tab_surahs: 'Sourates', tab_prayer: 'Prière', tab_continue: 'Reprendre', tab_account: 'Mon compte', tab_signin: 'Connexion',
         listen_surah: 'Écouter la sourate', listen_page: 'Écouter la page', listen_juz: 'Écouter le juz', listen: 'Écouter',
         pause: 'Pause', resume: 'Reprendre', resume_rec: 'Reprendre la récitation',
@@ -1956,7 +1961,7 @@ const STR = {
         search_results: 'Résultats de recherche',
     },
     es: {
-        a11y_skip: 'Saltar al contenido', a11y_theme_sheet: 'Elegir tema', a11y_theme: 'Cambiar tema', a11y_account: 'Cuenta', a11y_brand: 'Corán, inicio', a11y_nav: 'Navegación', a11y_speed: 'Velocidad de recitación', a11y_time: 'Hora del recordatorio', a11y_title: 'Título del recordatorio', a11y_stop: 'Detener recitación', a11y_del_reminder: 'Eliminar recordatorio', a11y_save_place: 'Guardar posición en el versículo', a11y_listen_verse: 'Escuchar versículo', a11y_tafsir_verse: 'Tafsir del versículo', a11y_copy_verse: 'Copiar versículo', a11y_share_verse: 'Compartir versículo', a11y_page_num: 'Número de página', ph_reminder: 'ej. Adhkar de la mañana',
+        a11y_skip: 'Saltar al contenido', a11y_theme_sheet: 'Elegir tema', a11y_theme: 'Cambiar tema', a11y_account: 'Cuenta', a11y_brand: 'Corán, inicio', a11y_nav: 'Navegación', a11y_speed: 'Velocidad de recitación', a11y_time: 'Hora del recordatorio', a11y_title: 'Título del recordatorio', a11y_stop: 'Detener recitación', a11y_del_reminder: 'Eliminar recordatorio', a11y_save_place: 'Guardar posición en el versículo', a11y_listen_verse: 'Escuchar versículo', a11y_tafsir_verse: 'Tafsir del versículo', a11y_copy_verse: 'Copiar versículo', a11y_share_verse: 'Compartir versículo', a11y_page_num: 'Número de página', ph_reminder: 'ej. Adhkar de la mañana', fin_title: 'Fin de la sura', fin_note: 'Que Alá acepte tu lectura', fin_times: 'Veces completada', fin_toast: 'Sura completada, que Alá la acepte',
         tab_surahs: 'Suras', tab_prayer: 'Oración', tab_continue: 'Continuar', tab_account: 'Mi cuenta', tab_signin: 'Iniciar sesión',
         listen_surah: 'Escuchar la sura', listen_page: 'Escuchar la página', listen_juz: 'Escuchar el juz', listen: 'Escuchar',
         pause: 'Pausar', resume: 'Reanudar', resume_rec: 'Reanudar recitación',
@@ -1976,7 +1981,7 @@ const STR = {
         search_results: 'Resultados de búsqueda',
     },
     ur: {
-        a11y_skip: 'مواد پر جائیں', a11y_theme_sheet: 'تھیم منتخب کریں', a11y_theme: 'تھیم تبدیل کریں', a11y_account: 'اکاؤنٹ', a11y_brand: 'قرآن کریم، ہوم', a11y_nav: 'نیویگیشن', a11y_speed: 'تلاوت کی رفتار', a11y_time: 'یاد دہانی کا وقت', a11y_title: 'یاد دہانی کا عنوان', a11y_stop: 'تلاوت بند کریں', a11y_del_reminder: 'یاد دہانی حذف کریں', a11y_save_place: 'آیت پر مقام محفوظ کریں', a11y_listen_verse: 'آیت سنیں', a11y_tafsir_verse: 'آیت کی تفسیر', a11y_copy_verse: 'آیت نقل کریں', a11y_share_verse: 'آیت شیئر کریں', a11y_page_num: 'صفحہ نمبر', ph_reminder: 'مثلاً: صبح کے اذکار',
+        a11y_skip: 'مواد پر جائیں', a11y_theme_sheet: 'تھیم منتخب کریں', a11y_theme: 'تھیم تبدیل کریں', a11y_account: 'اکاؤنٹ', a11y_brand: 'قرآن کریم، ہوم', a11y_nav: 'نیویگیشن', a11y_speed: 'تلاوت کی رفتار', a11y_time: 'یاد دہانی کا وقت', a11y_title: 'یاد دہانی کا عنوان', a11y_stop: 'تلاوت بند کریں', a11y_del_reminder: 'یاد دہانی حذف کریں', a11y_save_place: 'آیت پر مقام محفوظ کریں', a11y_listen_verse: 'آیت سنیں', a11y_tafsir_verse: 'آیت کی تفسیر', a11y_copy_verse: 'آیت نقل کریں', a11y_share_verse: 'آیت شیئر کریں', a11y_page_num: 'صفحہ نمبر', ph_reminder: 'مثلاً: صبح کے اذکار', fin_title: 'سورہ کا اختتام', fin_note: 'اللہ آپ کی تلاوت قبول فرمائے', fin_times: 'مکمل کرنے کی تعداد', fin_toast: 'سورہ مکمل ہوا، اللہ قبول فرمائے',
         tab_surahs: 'سورتیں', tab_prayer: 'نماز', tab_continue: 'جاری رکھیں', tab_account: 'میرا اکاؤنٹ', tab_signin: 'لاگ اِن',
         listen_surah: 'سورت سنیں', listen_page: 'صفحہ سنیں', listen_juz: 'پارہ سنیں', listen: 'سنیں',
         pause: 'وقفہ', resume: 'جاری رکھیں', resume_rec: 'تلاوت جاری رکھیں',
@@ -1996,7 +2001,7 @@ const STR = {
         search_results: 'تلاش کے نتائج',
     },
     id: {
-        a11y_skip: 'Lewati ke konten', a11y_theme_sheet: 'Pilih tema', a11y_theme: 'Ganti tema', a11y_account: 'Akun', a11y_brand: 'Quran, beranda', a11y_nav: 'Navigasi', a11y_speed: 'Kecepatan bacaan', a11y_time: 'Waktu pengingat', a11y_title: 'Judul pengingat', a11y_stop: 'Hentikan bacaan', a11y_del_reminder: 'Hapus pengingat', a11y_save_place: 'Simpan posisi di ayat', a11y_listen_verse: 'Dengarkan ayat', a11y_tafsir_verse: 'Tafsir ayat', a11y_copy_verse: 'Salin ayat', a11y_share_verse: 'Bagikan ayat', a11y_page_num: 'Nomor halaman', ph_reminder: 'mis. Zikir pagi',
+        a11y_skip: 'Lewati ke konten', a11y_theme_sheet: 'Pilih tema', a11y_theme: 'Ganti tema', a11y_account: 'Akun', a11y_brand: 'Quran, beranda', a11y_nav: 'Navigasi', a11y_speed: 'Kecepatan bacaan', a11y_time: 'Waktu pengingat', a11y_title: 'Judul pengingat', a11y_stop: 'Hentikan bacaan', a11y_del_reminder: 'Hapus pengingat', a11y_save_place: 'Simpan posisi di ayat', a11y_listen_verse: 'Dengarkan ayat', a11y_tafsir_verse: 'Tafsir ayat', a11y_copy_verse: 'Salin ayat', a11y_share_verse: 'Bagikan ayat', a11y_page_num: 'Nomor halaman', ph_reminder: 'mis. Zikir pagi', fin_title: 'Akhir surah', fin_note: 'Semoga Allah menerima bacaanmu', fin_times: 'Kali diselesaikan', fin_toast: 'Surah selesai, semoga Allah menerimanya',
         tab_surahs: 'Surah', tab_prayer: 'Sholat', tab_continue: 'Lanjutkan', tab_account: 'Akun saya', tab_signin: 'Masuk',
         listen_surah: 'Dengarkan surah', listen_page: 'Dengarkan halaman', listen_juz: 'Dengarkan juz', listen: 'Dengarkan',
         pause: 'Jeda', resume: 'Lanjutkan', resume_rec: 'Lanjutkan tilawah',
@@ -2203,6 +2208,7 @@ function transLabel(item) {
     return mb ? `${item.label} (${formatMb(mb)})` : item.label;
 }
 const LAST_KEY = 'quran.last-read.v1';
+const COMPLETED_KEY = 'quran.completed.v1';
 const RECENT_KEY = 'quran.recent-read.v1';
 const MASTERY_KEY = 'quran.mastery.v1';
 const HIFZ_KEY = 'quran.hifz.v1';
@@ -4091,6 +4097,7 @@ function applyWords(row, verse, on) {
 
 let wordPop = null;
 let readerScrollHandler = null;
+let finishObserver = null;
 function hideWordPop() {
     if (wordPop) { wordPop.remove(); wordPop = null; }
     for (const el of document.querySelectorAll('.ayah-text .w.sel')) el.classList.remove('sel');
@@ -6975,6 +6982,54 @@ function paintReader(id, surah, failed) {
     view.append(hifzHint);
     view.append(drillPanel);
     view.append(verses);
+
+    // Reaching the end of a surah records a completion on this device and celebrates the first one.
+    const finCountLine = h('p', { class: 'finish-count' });
+    const paintFinCount = (n) => { finCountLine.textContent = n > 0 ? `${t('fin_times')}: ${arabicNumber(n)}` : ''; };
+    let completedMap = {};
+    try { completedMap = JSON.parse(localStorage.getItem(COMPLETED_KEY)) || {}; } catch (error) { completedMap = {}; }
+    if (!completedMap || typeof completedMap !== 'object') completedMap = {};
+    paintFinCount(Number(completedMap[id]) || 0);
+    const finishCard = h('section', { class: 'finish-card' },
+        h('p', { class: 'finish-title', text: `${t('fin_title')} · ${chapter.name_arabic}` }),
+        h('p', { class: 'finish-note', text: t('fin_note') }),
+        finCountLine,
+        h('div', { class: 'finish-actions' },
+            id < 114 ? h('a', { class: 'nav-link', href: `#/surah/${id + 1}` }, t('next_surah')) : null,
+            h('a', { class: 'nav-link', href: '#/' }, t('all_surahs'))));
+    view.append(finishCard);
+    // A resume jump can land on the last verse, so a completion only counts after the
+    // reader actually scrolls, taps, or keys through to the end themselves.
+    let finRecorded = false;
+    let finArmed = false;
+    const recordFinish = () => {
+        if (finRecorded || !finArmed) return;
+        const rect = finishCard.getBoundingClientRect();
+        if (rect.top > window.innerHeight * 0.6 || rect.bottom < 0) return;
+        finRecorded = true;
+        if (finishObserver) { finishObserver.disconnect(); finishObserver = null; }
+        completedMap = { ...completedMap, [id]: (Number(completedMap[id]) || 0) + 1 };
+        try { localStorage.setItem(COMPLETED_KEY, JSON.stringify(completedMap)); } catch (error) { /* storage may be blocked */ }
+        markActivity();
+        paintFinCount(completedMap[id]);
+        celebrate(t('fin_toast'));
+    };
+    if (finishObserver) { finishObserver.disconnect(); finishObserver = null; }
+    finishObserver = new IntersectionObserver((entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) recordFinish();
+    }, { threshold: 0.6 });
+    finishObserver.observe(finishCard);
+    const armFinish = () => {
+        if (finArmed || state.open !== id) return;
+        finArmed = true;
+        recordFinish();
+        window.removeEventListener('wheel', armFinish);
+        window.removeEventListener('touchmove', armFinish);
+        window.removeEventListener('keydown', armFinish);
+    };
+    window.addEventListener('wheel', armFinish, { passive: true });
+    window.addEventListener('touchmove', armFinish, { passive: true });
+    window.addEventListener('keydown', armFinish);
     // A memorization session spans surahs: restore the mode the reader left on.
     let hifzWasOn = false;
     try { hifzWasOn = localStorage.getItem(HIFZ_KEY) === '1'; } catch (error) { /* storage may be blocked */ }
