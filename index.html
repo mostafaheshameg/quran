@@ -12,6 +12,7 @@
 <meta name="copyright" content="© 2026 Mostafa Hesham, all rights reserved">
 <meta name="theme-color" content="#0f3d3e">
 <meta name="color-scheme" content="light dark">
+<link rel="preload" href="./amiri-quran.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://api.quran.com" crossorigin>
 <link rel="preconnect" href="https://verses.quran.com" crossorigin>
 <link rel="manifest" href="manifest.webmanifest">
@@ -782,6 +783,12 @@ html[dir='rtl'] .result-arrow { display: inline-block; transform: scaleX(-1); }
 .setting-label { font-size: 14.5px; font-weight: 600; }
 .setting-note { margin: 2px 0 0; font-size: 12px; color: var(--muted); font-weight: 400; }
 .setting-control { flex: 0 1 auto; min-width: 0; display: flex; align-items: center; gap: 8px; }
+@media (max-width: 360px) {
+    .setting-row { flex-wrap: wrap; }
+    .setting-row > .setting-control { flex: 1 1 100%; justify-content: flex-end; }
+    .setting-range { width: 110px; }
+    .time-input { width: 116px; }
+}
 .setting-control .translation-select { width: 100%; max-width: 100%; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .bookmark-link { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; text-decoration: none; color: inherit; }
 .bookmark-del { min-height: 36px; padding: 0 14px; }
@@ -7104,17 +7111,25 @@ function paintReader(id, surah, failed) {
         const now = Date.now();
         if (now - lastAutoSave > 600) {
             lastAutoSave = now;
-            let current = null;
-            for (const row of verses.querySelectorAll('.ayah')) {
-                if (row.getBoundingClientRect().top <= 140) current = row;
-                else break;
-            }
-            if (current) {
-                const num = Number(current.dataset.num);
-                if (Number.isInteger(num) && (!state.last || state.last.surah !== id || state.last.verse !== num)) saveLast(id, num);
-            }
+            saveCurrentVerse();
         }
     };
+    const saveCurrentVerse = () => {
+        let current = null;
+        for (const row of verses.querySelectorAll('.ayah')) {
+            if (row.getBoundingClientRect().top <= 140) current = row;
+            else break;
+        }
+        if (current) {
+            const num = Number(current.dataset.num);
+            if (Number.isInteger(num) && (!state.last || state.last.surah !== id || state.last.verse !== num)) saveLast(id, num);
+        }
+    };
+    const flushOnHide = () => {
+        if (document.visibilityState === 'hidden' && state.open === id) saveCurrentVerse();
+    };
+    document.addEventListener('visibilitychange', flushOnHide);
+    window.addEventListener('pagehide', flushOnHide);
     window.addEventListener('scroll', readerScrollHandler, { passive: true });
     readerScrollHandler();
     if (state.scrollToVerse) {
