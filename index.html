@@ -980,6 +980,9 @@ html[dir='rtl'] .result-arrow { display: inline-block; transform: scaleX(-1); }
 .wird-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .wird-title { font-size: 14.5px; font-weight: 800; }
 .wird-meta { font-size: 12px; color: var(--muted); }
+.wird-days { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 4px; }
+.wird-day { padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.wird-day.is-active { background: var(--brand); border-color: var(--brand); color: var(--on-brand); }
 .wird-head .wird-meta { white-space: nowrap; }
 .wird-empty .wird-meta { font-size: 13px; line-height: 1.8; white-space: normal; }
 .wird-range { margin: 8px 0 0; font-family: var(--arabic); font-size: 17.5px; line-height: 1.9; }
@@ -1430,7 +1433,7 @@ const STR = {
         qibla_note: 'الاتجاه محسوب من موقعك نحو الكعبة المشرفة. وجّه هاتفك نحو السهم عند الصلاة.',
         loc_fail: 'تعذّر تحديد الموقع', place_calc: 'المواقيت محسوبة لـ', default_place: 'المحلة الكبرى (موقع افتراضي)',
         khat_done_toast: 'تمّت الختمة بحمد الله. تقبّل الله منك قراءتك.', wird_done_toast: 'ما شاء الله، أتممت وردك اليوم.',
-        khat_plan: 'خطة الختمة', khat_meta: 'حدّد مدة من حسابك، ويحسب لك التطبيق وردك اليومي من موضع قراءتك.', khat_start_yours: 'ابدأ خطتك',
+        khat_plan: 'خطة الختمة', khat_meta: 'اختر المدة، ويحسب لك التطبيق وردك اليومي من موضع قراءتك.', khat_custom: 'خيارات البداية في حسابك', toast_khat_started: 'بدأت خطتك، وردك اليومي جاهز', khat_start_yours: 'ابدأ خطتك',
         khat_done: 'تمّت الختمة بحمد الله', khat_done_note: 'وصلت إلى خاتمة المصحف. يمكنك بدء خطة جديدة من حسابك.',
         khat_from: 'من سورة', khat_to: 'إلى سورة', wird_done_title: 'ورد اليوم منجز، تقبّل الله', wird_today: 'وردك اليوم',
         khat_review: 'راجع ورد اليوم', khat_read: 'اقرأ الورد', khat_end: 'إنهاء الخطة', khat_daily: 'الورد اليومي:',
@@ -1551,7 +1554,7 @@ const STR = {
         qibla_note: 'The direction is calculated from your location toward the Kaaba. Point your phone toward the arrow when praying.',
         loc_fail: 'Could not determine your location', place_calc: 'Times calculated for', default_place: 'El-Mahalla El-Kubra (default location)',
         khat_done_toast: 'Khatma complete, praise be to God. May God accept your reading.', wird_done_toast: 'MashaAllah, you finished your daily portion.',
-        khat_plan: 'Khatma plan', khat_meta: 'Choose a duration in your account and the app computes your daily portion from your reading place.', khat_start_yours: 'Start your plan',
+        khat_plan: 'Khatma plan', khat_meta: 'Pick a duration and the app computes your daily portion from your reading place.', khat_custom: 'Starting-point options in your profile', toast_khat_started: 'Plan started, your daily portion is ready', khat_start_yours: 'Start your plan',
         khat_done: 'Khatma complete, praise be to God', khat_done_note: 'You reached the end of the Quran. You can start a new plan from your account.',
         khat_from: 'From surah', khat_to: 'to surah', wird_done_title: "Today's portion done, may God accept it", wird_today: 'Your daily portion',
         khat_review: "Review today's portion", khat_read: 'Read the portion', khat_end: 'End the plan', khat_daily: 'Daily portion:',
@@ -5189,12 +5192,32 @@ function celebrate(message) {
 function wirdCard(chapters) {
     const plan = readKhatma();
     if (!plan) {
+        // Plans start right here on home: pick a duration, the daily portion follows the reading place.
+        let days = 30;
+        const chipRow = h('div', { class: 'wird-days' });
+        const chips = [30, 60, 90, 120].map((value) => h('button', {
+            type: 'button', class: value === days ? 'wird-day is-active' : 'wird-day', 'aria-pressed': String(value === days),
+            onclick: (event) => {
+                days = value;
+                for (const chip of chipRow.querySelectorAll('.wird-day')) { chip.classList.remove('is-active'); chip.setAttribute('aria-pressed', 'false'); }
+                event.currentTarget.classList.add('is-active');
+                event.currentTarget.setAttribute('aria-pressed', 'true');
+            },
+        }, `${arabicNumber(value)} ${daysWord(value)}`));
+        chipRow.append(...chips);
         return h('div', { class: 'wird wird-empty' },
             h('div', { class: 'wird-head' },
                 h('span', { class: 'wird-title' }, icon(ICONS.star), ' ' + t('khat_plan'))),
             h('p', { class: 'wird-meta', text: t('khat_meta') }),
+            chipRow,
             h('div', { class: 'wird-actions' },
-                h('a', { class: 'button button-secondary', href: '#/profile', style: 'text-decoration: none' }, t('khat_start_yours'))));
+                h('button', { type: 'button', class: 'button', onclick: () => {
+                    const start = state.last ? posOf(state.last.surah, state.last.verse) : 1;
+                    saveKhatma({ start, days, date: todayStamp() });
+                    toast(t('toast_khat_started'));
+                    showHome();
+                } }, t('khat_start')),
+                h('a', { class: 'button button-secondary', href: '#/profile', style: 'text-decoration: none' }, t('khat_custom'))));
     }
     const status = khatmaStatus(plan);
     const pct = Math.round(status.progress * 100);
