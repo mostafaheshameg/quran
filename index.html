@@ -1172,6 +1172,14 @@ html[data-face="modern"] .avatar-btn { border-radius: 14px; }
 .drill-num { display: inline-flex; align-items: center; justify-content: center; min-width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--gold); color: var(--gold); font-size: 13px; margin-inline-start: 6px; vertical-align: middle; }
 .drill-ask { margin: 0 0 6px; font-size: 13px; font-weight: 700; color: var(--accent); }
 .drill-actions { display: flex; gap: 8px; margin-top: 10px; }
+.sim-drill-btn { display: inline-block; margin-top: 4px; margin-inline-start: 10px; padding: 3px 12px; border-radius: 999px; border: 1px solid #7a4fa3; background: color-mix(in srgb, #7a4fa3 10%, var(--bg)); color: #7a4fa3; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; }
+.pair-drill { width: 100%; order: 11; margin-top: 8px; padding: 10px 12px; border-radius: var(--radius); border: 1px dashed #7a4fa3; background: color-mix(in srgb, #7a4fa3 6%, var(--bg)); }
+.pair-drill[hidden] { display: none; }
+.pair-target { margin: 0 0 6px; font-size: 13.5px; font-weight: 800; color: var(--accent); }
+.pair-progress { margin: 0 0 8px; font-size: 12px; font-weight: 700; color: #7a4fa3; }
+.pair-test { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 8px; }
+.pair-self { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pair-done { margin: 0 0 8px; font-size: 13.5px; font-weight: 800; color: var(--accent); }
 .mastery-counts { display: block; width: 100%; font-size: 12px; font-weight: 700; color: var(--accent); margin-top: 2px; }
 .cloze-btn { display: none; }
 .verses.hifz .cloze-btn { display: inline-flex; }
@@ -1434,6 +1442,7 @@ const STR = {
         notify_review: 'تذكير جلسة المراجعة', notify_review_note: 'ينبّهك يوميًا بالآيات التي تخفت في ذاكرتك',
         cert_ready: 'أكملت إتقان السورة! شارك شهادتك',
         drill_btn: 'اختبار الترتيب', drill_round: 'التمرين', drill_recite_prev: 'سمِّع الآية التي قبلها من الذاكرة:', drill_next: 'آية أخرى', drill_done_btn: 'إنهاء التمرين',
+        drill_pair_btn: 'درّبني على الفرق', drill_pair: 'تدريب المتشابهات', drill_pair_recite: 'سمِّع من الذاكرة:', drill_pair_progress: 'التقدّم', drill_pair_next: 'التالي', drill_pair_done: 'أحسنت! أتقنتَ الفرق بين الآيتين',
         review_title: 'راجع قبل أن تنسى', review_fading: 'آيات تحتاج مراجعة', review_open: 'ابدأ الجلسة',
         recite_test: 'اختبر تلاوتك', recite_listening: 'أستمع… تلوَ الآية', recite_no_support: 'التعرّف على الصوت غير متوفر في هذا المتصفح، قيّم نفسك بالأزرار', recite_offline: 'التعرّف على الصوت يحتاج اتصالًا بالإنترنت، قيّم نفسك بالأزرار', recite_error: 'تعذّر الاستماع بوضوح، حاول مرة أخرى', recite_result_right: 'تلاوة صحيحة', recite_result_almost: 'قريبة، راجع الكلمات الناقصة', recite_result_wrong: 'تحتاج مراجعة', recite_missed: 'كلمات لم تُسمع:',
         cloze_btn: 'اخفِ كلمة', cloze_reveal: 'اضغط لإظهار الكلمة',
@@ -1565,6 +1574,7 @@ const STR = {
         notify_review: 'Review session reminder', notify_review_note: 'Daily nudge with the verses fading from your memory',
         cert_ready: 'Surah mastered! Share your certificate',
         drill_btn: 'Order drill', drill_round: 'Round', drill_recite_prev: 'Recite the verse before it from memory:', drill_next: 'Another verse', drill_done_btn: 'End drill',
+        drill_pair_btn: 'Drill the difference', drill_pair: 'Pair drill', drill_pair_recite: 'Recite from memory:', drill_pair_progress: 'Progress', drill_pair_next: 'Next', drill_pair_done: 'Well done! You can tell the two verses apart',
         review_title: 'Review before you forget', review_fading: 'Verses needing review', review_open: 'Start the session',
         recite_test: 'Test my recitation', recite_listening: 'Listening… recite the verse', recite_no_support: 'Speech recognition is not available in this browser, grade yourself below', recite_offline: 'Speech recognition needs an internet connection, grade yourself below', recite_error: 'Could not hear you clearly, try again', recite_result_right: 'Correct recitation', recite_result_almost: 'Close, review the missed words', recite_result_wrong: 'Needs review', recite_missed: 'Words not heard:',
         cloze_btn: 'Hide a word', cloze_reveal: 'Tap to show the word',
@@ -2793,6 +2803,8 @@ function buildGradeRow(surahId, verse, row, onGrade, chain) {
             h('span', { class: 'sim-warn', text: t('sim_note') }),
             textSpan,
             h('a', { class: 'sim-open', href: `#/surah/${sim.surah}` }, `${surahNameOf(state.chapters, sim.surah)} · ${t('bm_verse')} ${arabicNumber(sim.number)}`));
+        if (sim.text) simNote.append(h('button', { type: 'button', class: 'sim-drill-btn',
+            onclick: (event) => { event.stopPropagation(); openPairDrill(sim); } }, t('drill_pair_btn')));
     };
     const onWrong = () => {
         const entry = readMastery()[`${surahId}:${verse.number}`];
@@ -2811,6 +2823,62 @@ function buildGradeRow(surahId, verse, row, onGrade, chain) {
         if (g === 1) onWrong(); else simNote.replaceChildren();
     };
     showSim(readMastery()[`${surahId}:${verse.number}`]);
+    const drillBox = h('div', { class: 'pair-drill', hidden: true });
+    // Confusable-pair drill: alternate the two look-alike verses, reciting each from memory,
+    // until BOTH are graded solid twice in a row. Verse B's text is the API string cached by v59.
+    const openPairDrill = (sim) => {
+        const pair = [
+            { surah: surahId, number: verse.number, text: verse.text, key: 'a' },
+            { surah: sim.surah, number: sim.number, text: sim.text, key: 'b' },
+        ];
+        const hits = { a: 0, b: 0 };
+        let round = 0;
+        const close = () => { drillBox.hidden = true; drillBox.replaceChildren(); };
+        const progressText = () => `${t('drill_pair_progress')}: ${arabicNumber(Math.min(2, hits.a) + Math.min(2, hits.b))} / ${arabicNumber(4)}`;
+        const win = () => {
+            drillBox.replaceChildren(
+                h('p', { class: 'drill-title', text: t('drill_pair') }),
+                h('p', { class: 'pair-done', text: t('drill_pair_done') }),
+                h('div', { class: 'drill-actions' },
+                    h('button', { type: 'button', class: 'button button-secondary', onclick: close }, t('drill_done_btn'))));
+        };
+        const renderRound = () => {
+            if (hits.a >= 2 && hits.b >= 2) { win(); return; }
+            round += 1;
+            const target = pair[(round - 1) % 2];
+            const reciteOut = h('span', { class: 'recite-out' });
+            const graded = (g) => {
+                if (g === 3) hits[target.key] = Math.min(2, hits[target.key] + 1); else hits[target.key] = 0;
+                if (target.key === 'a') apply(g);
+                const note = g === 3 ? t('recite_result_right') : g === 2 ? t('recite_result_almost') : t('recite_result_wrong');
+                drillBox.replaceChildren(
+                    h('p', { class: 'drill-title', text: `${t('drill_pair')} · ${t('drill_round')} ${arabicNumber(round)}` }),
+                    h('p', { class: 'pair-progress', text: `${note} · ${progressText()}` }),
+                    h('div', { class: 'drill-actions' },
+                        h('button', { type: 'button', class: 'button button-secondary', onclick: renderRound }, t('drill_pair_next')),
+                        h('button', { type: 'button', class: 'button button-secondary', onclick: close }, t('drill_done_btn'))));
+            };
+            drillBox.replaceChildren(
+                h('p', { class: 'drill-title', text: `${t('drill_pair')} · ${t('drill_round')} ${arabicNumber(round)}` }),
+                h('p', { class: 'pair-target', text: `${t('drill_pair_recite')} ${surahNameOf(state.chapters, target.surah)} · ${t('bm_verse')} ${arabicNumber(target.number)}` }),
+                h('p', { class: 'pair-progress', text: progressText() }),
+                h('div', { class: 'pair-test' },
+                    h('button', { type: 'button', class: 'grade-btn recite-btn',
+                        onclick: (event) => { event.stopPropagation(); testRecitation(target.surah, { number: target.number, text: target.text }, event.currentTarget, reciteOut, graded); } }, t('recite_test')),
+                    reciteOut),
+                h('div', { class: 'pair-self' },
+                    h('span', { class: 'grade-q', text: t('grade_q') }),
+                    [[3, 'grade_solid'], [2, 'grade_almost'], [1, 'grade_again']].map(([g, key]) => h('button', {
+                        type: 'button', class: `grade-btn g${g}`,
+                        onclick: (event) => { event.stopPropagation(); setMastery(target.surah, target.number, g); graded(g); },
+                    }, t(key)))),
+                h('div', { class: 'drill-actions' },
+                    h('button', { type: 'button', class: 'button button-secondary', onclick: close }, t('drill_done_btn'))));
+        };
+        drillBox.hidden = false;
+        renderRound();
+        drillBox.scrollIntoView({ block: 'nearest' });
+    };
     return h('div', { class: 'grade-row' },
         chain ? h('button', { type: 'button', class: 'grade-btn chain-btn',
             onclick: (event) => {
@@ -2824,6 +2892,7 @@ function buildGradeRow(surahId, verse, row, onGrade, chain) {
             } }, t('recite_test')),
         reciteOut,
         simNote,
+        drillBox,
         h('span', { class: 'grade-q', text: t('grade_q') }),
         [[3, 'grade_solid'], [2, 'grade_almost'], [1, 'grade_again']].map(([g, key]) => h('button', {
             type: 'button', class: `grade-btn g${g}`,
