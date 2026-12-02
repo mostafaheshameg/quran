@@ -1523,7 +1523,7 @@ const STR = {
         tree_title: 'شجرة الحفظ', tree_hint: 'كل آية تتقنها ورقة، وكل سورة تكملها ثمرة. شجرتك تنمو معك.', tree_empty: 'احفظ أول آية لتنبت شجرتك',
         review_title: 'راجع قبل أن تنسى', review_fading: 'آيات تحتاج مراجعة', review_open: 'ابدأ الجلسة',
         review_listen: 'استمع للمراجعة', review_listen_stop: 'أوقف الجلسة',
-        recite_test: 'اختبر تلاوتك', recite_listening: 'أستمع… تلوَ الآية', recite_no_support: 'التعرّف على الصوت غير متوفر في هذا المتصفح، قيّم نفسك بالأزرار', recite_offline: 'التعرّف على الصوت يحتاج اتصالًا بالإنترنت، قيّم نفسك بالأزرار', recite_error: 'تعذّر الاستماع بوضوح، حاول مرة أخرى', recite_result_right: 'تلاوة صحيحة', recite_result_almost: 'قريبة، راجع الكلمات الناقصة', recite_result_wrong: 'تحتاج مراجعة', recite_missed: 'كلمات لم تُسمع:',
+        recite_test: 'اختبر تلاوتك', recite_stop: 'أوقف وقيّمني', recite_listening: 'أستمع… تلوَ الآية', recite_no_support: 'التعرّف على الصوت غير متوفر في هذا المتصفح، قيّم نفسك بالأزرار', recite_offline: 'التعرّف على الصوت يحتاج اتصالًا بالإنترنت، قيّم نفسك بالأزرار', recite_error: 'تعذّر الاستماع بوضوح، حاول مرة أخرى', recite_result_right: 'تلاوة صحيحة', recite_result_almost: 'قريبة، راجع الكلمات الناقصة', recite_result_wrong: 'تحتاج مراجعة', recite_missed: 'كلمات لم تُسمع:',
         cloze_btn: 'اخفِ كلمة', cloze_reveal: 'اضغط لإظهار الكلمة',
         recent_searches: 'بحثت سابقًا عن',
         info_surah: 'عن السورة', info_meaning: 'المعنى', info_rev_order: 'ترتيب النزول', info_rev_place: 'مكان النزول', info_verses: 'عدد الآيات', info_pages: 'الصفحات', info_close: 'إغلاق',
@@ -1673,7 +1673,7 @@ const STR = {
         tree_title: 'Memorization tree', tree_hint: 'Every mastered verse is a leaf; every completed surah is a fruit. Your tree grows with you.', tree_empty: 'Memorize your first verse and your tree will sprout',
         review_title: 'Review before you forget', review_fading: 'Verses needing review', review_open: 'Start the session',
         review_listen: 'Listen to the review', review_listen_stop: 'Stop the session',
-        recite_test: 'Test my recitation', recite_listening: 'Listening… recite the verse', recite_no_support: 'Speech recognition is not available in this browser, grade yourself below', recite_offline: 'Speech recognition needs an internet connection, grade yourself below', recite_error: 'Could not hear you clearly, try again', recite_result_right: 'Correct recitation', recite_result_almost: 'Close, review the missed words', recite_result_wrong: 'Needs review', recite_missed: 'Words not heard:',
+        recite_test: 'Test my recitation', recite_stop: 'Stop and grade me', recite_listening: 'Listening… recite the verse', recite_no_support: 'Speech recognition is not available in this browser, grade yourself below', recite_offline: 'Speech recognition needs an internet connection, grade yourself below', recite_error: 'Could not hear you clearly, try again', recite_result_right: 'Correct recitation', recite_result_almost: 'Close, review the missed words', recite_result_wrong: 'Needs review', recite_missed: 'Words not heard:',
         cloze_btn: 'Hide a word', cloze_reveal: 'Tap to show the word',
         recent_searches: 'Recent searches',
         info_surah: 'About this surah', info_meaning: 'Meaning', info_rev_order: 'Revelation order', info_rev_place: 'Revelation place', info_verses: 'Verses', info_pages: 'Pages', info_close: 'Close',
@@ -3019,15 +3019,40 @@ async function findConfusable(currentSurah, verse) {
 
 // Recitation check: browser SpeechRecognition (free, on-device/server per browser; needs internet in Chrome).
 // Audio is never stored: we only keep the transcript long enough to diff it against the verse.
+// Small superscript alef and seatless hamzas are pronounced letters, so they become alef
+// before diacritics are stripped. A few famous Uthmani spellings (الصلاة، الزكاة…) differ
+// from recognizer orthography at the letter level; the token map bridges them.
+const RECITE_SPECIAL = { 'الصلواه': 'الصلاه', 'الزكواه': 'الزكاه', 'الحيواه': 'الحياه', 'الغدواه': 'الغداه', 'الرباوا': 'الربا' };
 function recitationWords(text) {
     return text
-        .replace(/[\u064B-\u0652\u0670\u0640\u06D6-\u06ED\u08F0-\u08FF]/g, '')
-        .replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627')
+        .normalize('NFKC')
+        .replace(/\u0670/g, '\u0627')
+        .replace(/[\u0654\u0655]/g, '\u0627')
+        .replace(/[\u0617-\u061A\u0640\u064B-\u065F\u06D6-\u06ED\u08D3-\u08FF]/g, '')
+        .replace(/[\u0623\u0625\u0622\u0671\u0672\u0673]/g, '\u0627')
+        .replace(/\u0624/g, '\u0648')
+        .replace(/\u0626/g, '\u064A')
+        .replace(/\u0621/g, '')
         .replace(/\u0649/g, '\u064A')
         .replace(/\u0629/g, '\u0647')
-        .replace(/[\u00AB\u00BB"\u201C\u201D(),.:;!?\u060C\u061B\u061F]/g, ' ')
+        .replace(/\u0627+/g, '\u0627')
+        .replace(/[\u00AB\u00BB"\u201C\u201D(),.:;!?\u0600-\u061F]/g, ' ')
         .split(/\s+/)
-        .filter(Boolean);
+        .filter(Boolean)
+        .map((word) => RECITE_SPECIAL[word] || word.replace(/\u064A\u0627$/, '\u064A'));
+}
+// Uthmani orthography carries small alefs that modern spelling writes or drops by convention
+// (الرحمان/الرحمن، هاذا/هذا، لاكن/لكن): allow a one-alef difference on words long enough
+// that it cannot merge distinct words (قال/قل stays distinct).
+function reciteWordEq(a, b) {
+    if (a === b) return true;
+    const long = a.length > b.length ? a : b;
+    const short = a.length > b.length ? b : a;
+    if (long.length < 4 || long.length !== short.length + 1) return false;
+    for (let k = 0; k < long.length; k += 1) {
+        if (long[k] === '\u0627' && long.slice(0, k) + long.slice(k + 1) === short) return true;
+    }
+    return false;
 }
 function compareRecitation(verseText, heardText) {
     const verseWords = recitationWords(verseText);
@@ -3036,13 +3061,13 @@ function compareRecitation(verseText, heardText) {
     const dp = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
     for (let i = n - 1; i >= 0; i -= 1) {
         for (let j = m - 1; j >= 0; j -= 1) {
-            dp[i][j] = verseWords[i] === heardWords[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+            dp[i][j] = reciteWordEq(verseWords[i], heardWords[j]) ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
         }
     }
     let i = 0, j = 0, matched = 0;
     const matchedIdx = new Set();
     while (i < n && j < m) {
-        if (verseWords[i] === heardWords[j]) { matched += 1; matchedIdx.add(i); i += 1; j += 1; }
+        if (reciteWordEq(verseWords[i], heardWords[j])) { matched += 1; matchedIdx.add(i); i += 1; j += 1; }
         else if (dp[i + 1][j] >= dp[i][j + 1]) i += 1;
         else j += 1;
     }
@@ -3050,32 +3075,80 @@ function compareRecitation(verseText, heardText) {
     const missed = original.filter((word, idx) => !matchedIdx.has(idx));
     return { pct: n ? Math.round((matched / n) * 100) : 0, missed };
 }
+// One live session at a time; the same button toggles stop-and-grade while listening.
+let reciteStop = null;
 function testRecitation(surahId, verse, btn, out, applyGrade, chain) {
+    if (reciteStop) { reciteStop(); return; }
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRec) { toast(t('recite_no_support')); return; }
     if (navigator.onLine === false) { toast(t('recite_offline')); return; }
     const rec = new SpeechRec();
     rec.lang = 'ar-SA';
-    rec.interimResults = false;
+    rec.interimResults = true;
+    rec.continuous = true;
     rec.maxAlternatives = 3;
     const idleLabel = btn.textContent;
-    btn.disabled = true;
-    btn.textContent = t('recite_listening');
-    out.textContent = '';
-    let heard = false;
-    rec.onresult = (event) => {
-        heard = true;
-        const transcript = [...event.results[0]].map((alt) => alt.transcript).join(' ');
-        const { pct, missed } = compareRecitation(chain ? chain.expected : verse.text, transcript);
+    btn.disabled = false;
+    btn.textContent = t('recite_stop');
+    out.textContent = t('recite_listening');
+    const finals = [];
+    let lastHeardAt = Date.now();
+    const startedAt = Date.now();
+    let finished = false;
+    const finish = () => {
+        if (finished) return;
+        finished = true;
+        reciteStop = null;
+        clearInterval(silenceTimer);
+        try { rec.stop(); } catch (error) { /* already stopped */ }
+        btn.disabled = false;
+        btn.textContent = idleLabel;
+        const candidates = [];
+        const topLine = [];
+        for (const seg of finals) {
+            topLine.push(seg[0] || '');
+            for (const alt of seg) candidates.push(alt);
+        }
+        if (topLine.length) candidates.push(topLine.join(' '));
+        if (!candidates.some((cand) => cand && cand.trim())) { out.textContent = t('recite_error'); return; }
+        const expected = chain ? chain.expected : verse.text;
+        let best = null;
+        for (const cand of candidates) {
+            if (!cand || !cand.trim()) continue;
+            const res = compareRecitation(expected, cand);
+            if (!best || res.pct > best.pct) best = res;
+        }
+        const { pct, missed } = best;
         const grade = pct >= 85 ? 3 : pct >= 60 ? 2 : 1;
         setMastery(surahId, verse.number, grade, 'recall');
         applyGrade(grade);
         const label = grade === 3 ? t('recite_result_right') : grade === 2 ? t('recite_result_almost') : t('recite_result_wrong');
         out.textContent = (chain ? `${t('chain_after')} ${chain.prompt} ← ` : '') + `${label} · ${arabicNumber(pct)}%` + (missed.length ? ` — ${t('recite_missed')} ${missed.join('، ')}` : '');
     };
-    rec.onerror = () => { if (!heard) out.textContent = t('recite_error'); };
-    rec.onend = () => { btn.disabled = false; btn.textContent = idleLabel; };
-    try { rec.start(); } catch (error) { btn.disabled = false; btn.textContent = idleLabel; out.textContent = t('recite_error'); }
+    reciteStop = finish;
+    rec.onresult = (event) => {
+        lastHeardAt = Date.now();
+        let interim = '';
+        for (let i = event.resultIndex; i < event.results.length; i += 1) {
+            const res = event.results[i];
+            if (res.isFinal) finals.push([...res].map((alt) => alt.transcript));
+            else if (res[0]) interim += res[0].transcript;
+        }
+        if (interim) out.textContent = `${t('recite_listening')} ${interim}`;
+    };
+    rec.onerror = (event) => {
+        if (finished) return;
+        if (event && event.error === 'no-speech') return;
+        finish();
+    };
+    rec.onend = () => { if (!finished) finish(); };
+    const silenceTimer = setInterval(() => {
+        if (finished) { clearInterval(silenceTimer); return; }
+        const quiet = Date.now() - lastHeardAt;
+        const total = Date.now() - startedAt;
+        if ((finals.length && quiet > 3500) || total > 90000) finish();
+    }, 500);
+    try { rec.start(); } catch (error) { finish(); }
 }
 
 // Shared self-grade + mic-test row, used by the surah, page and juz views.
