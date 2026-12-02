@@ -1146,6 +1146,9 @@ html[data-face="modern"] .avatar-btn { border-radius: 14px; }
 .ayah[data-grade="2"] .ayah-num { box-shadow: 0 0 0 2px #b07d1088; }
 .ayah[data-grade="1"] .ayah-num { box-shadow: 0 0 0 2px #b3261e88; }
 .recite-btn { color: var(--accent); border-color: var(--accent); }
+.review-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-radius: var(--radius); background: color-mix(in srgb, #b07d10 10%, var(--bg)); border: 1px solid color-mix(in srgb, #b07d10 35%, var(--line)); margin: 0 0 12px; }
+.review-card-text strong { font-size: 14px; }
+.review-card-text p { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); font-weight: 700; }
 .recite-out { display: block; width: 100%; font-size: 12px; font-weight: 700; color: var(--muted); order: 9; }
 .mastery-counts { display: block; width: 100%; font-size: 12px; font-weight: 700; color: var(--accent); margin-top: 2px; }
 .cloze-btn { display: none; }
@@ -1403,6 +1406,7 @@ const STR = {
         st_settings: 'الإعدادات',        st_settings_note: 'تُحفظ كلها على جهازك',        st_reading: 'القراءة',        st_font: 'حجم خط الآيات',        st_tafsir_sec: 'التفسير',        st_tafsir_btn: 'زر التفسير في السورة',
         search_results: 'نتائج البحث',
         grade_q: 'أتقنتَ الآية؟', grade_solid: 'أتقنتها', grade_almost: 'تقريبًا', grade_again: 'أعدها',
+        review_title: 'راجع قبل أن تنسى', review_fading: 'آيات تخفت في الذاكرة', review_open: 'راجعها الآن',
         recite_test: 'اختبر تلاوتك', recite_listening: 'أستمع… تلوَ الآية', recite_no_support: 'التعرّف على الصوت غير متوفر في هذا المتصفح، قيّم نفسك بالأزرار', recite_offline: 'التعرّف على الصوت يحتاج اتصالًا بالإنترنت، قيّم نفسك بالأزرار', recite_error: 'تعذّر الاستماع بوضوح، حاول مرة أخرى', recite_result_right: 'تلاوة صحيحة', recite_result_almost: 'قريبة، راجع الكلمات الناقصة', recite_result_wrong: 'تحتاج مراجعة', recite_missed: 'كلمات لم تُسمع:',
         cloze_btn: 'اخفِ كلمة', cloze_reveal: 'اضغط لإظهار الكلمة',
         recent_searches: 'بحثت سابقًا عن',
@@ -1527,6 +1531,7 @@ const STR = {
         st_settings: 'Settings',        st_settings_note: 'All saved on your device',        st_reading: 'Reading',        st_font: 'Verse font size',        st_tafsir_sec: 'Tafsir',        st_tafsir_btn: 'Tafsir button in the surah',
         search_results: 'Search results',
         grade_q: 'Mastered this verse?', grade_solid: 'Solid', grade_almost: 'Almost', grade_again: 'Review',
+        review_title: 'Review before you forget', review_fading: 'Verses fading from memory', review_open: 'Review now',
         recite_test: 'Test my recitation', recite_listening: 'Listening… recite the verse', recite_no_support: 'Speech recognition is not available in this browser, grade yourself below', recite_offline: 'Speech recognition needs an internet connection, grade yourself below', recite_error: 'Could not hear you clearly, try again', recite_result_right: 'Correct recitation', recite_result_almost: 'Close, review the missed words', recite_result_wrong: 'Needs review', recite_missed: 'Words not heard:',
         cloze_btn: 'Hide a word', cloze_reveal: 'Tap to show the word',
         recent_searches: 'Recent searches',
@@ -2604,9 +2609,32 @@ function readMastery() {
     } catch (error) { /* storage may be off */ }
     return {};
 }
+const MASTERY_DECAY_MS = 30 * 24 * 60 * 60 * 1000; // ذاكرة النسيان: an unreviewed verse fades one level every 30 days
+function masteryEntry(raw) {
+    if (raw && typeof raw === 'object' && raw.g) return raw;
+    return { g: raw, t: Date.now() }; // migrate plain-number entries, treated as fresh
+}
+function effectiveGrade(raw) {
+    const entry = masteryEntry(raw);
+    if (!entry.g) return 0;
+    const steps = Math.floor((Date.now() - (entry.t || 0)) / MASTERY_DECAY_MS);
+    return Math.max(1, entry.g - steps);
+}
+function reviewFading() {
+    const map = readMastery();
+    let count = 0, firstSurah = null;
+    for (const key of Object.keys(map)) {
+        const entry = masteryEntry(map[key]);
+        if (entry.g && effectiveGrade(map[key]) < entry.g) {
+            count += 1;
+            if (!firstSurah) firstSurah = Number(key.split(':')[0]);
+        }
+    }
+    return { count, firstSurah };
+}
 function setMastery(surah, verse, grade) {
     const map = readMastery();
-    map[`${surah}:${verse}`] = grade;
+    map[`${surah}:${verse}`] = { g: grade, t: Date.now() };
     try { localStorage.setItem(MASTERY_KEY, JSON.stringify(map)); } catch (error) { /* storage may be off */ }
     queuePush();
 }
@@ -2669,6 +2697,24 @@ function testRecitation(surahId, verse, btn, out, applyGrade) {
     rec.onerror = () => { if (!heard) out.textContent = t('recite_error'); };
     rec.onend = () => { btn.disabled = false; btn.textContent = t('recite_test'); };
     try { rec.start(); } catch (error) { btn.disabled = false; btn.textContent = t('recite_test'); out.textContent = t('recite_error'); }
+}
+
+// Shared self-grade + mic-test row, used by the surah, page and juz views.
+function buildGradeRow(surahId, verse, row, onGrade) {
+    const reciteOut = h('span', { class: 'recite-out' });
+    const apply = (g) => { row.dataset.grade = String(g); if (onGrade) onGrade(g); };
+    return h('div', { class: 'grade-row' },
+        h('button', { type: 'button', class: 'grade-btn recite-btn',
+            onclick: (event) => {
+                event.stopPropagation();
+                testRecitation(surahId, verse, event.currentTarget, reciteOut, apply);
+            } }, t('recite_test')),
+        reciteOut,
+        h('span', { class: 'grade-q', text: t('grade_q') }),
+        [[3, 'grade_solid'], [2, 'grade_almost'], [1, 'grade_again']].map(([g, key]) => h('button', {
+            type: 'button', class: `grade-btn g${g}`,
+            onclick: (event) => { event.stopPropagation(); setMastery(surahId, verse.number, g); apply(g); },
+        }, t(key))));
 }
 
 const RECENT_SEARCHES_KEY = 'quran.recent-searches.v1';
@@ -3454,6 +3500,7 @@ function paintPage(n, page, failed) {
         pageHifzAllBtn.textContent = reveal ? t('hifz_hide_all') : t('hifz_show_all');
     } }, t('hifz_show_all'));
     const pageHifzHint = h('p', { class: 'hifz-hint', hidden: true }, icon(ICONS.eye), h('span', { text: t('hifz_hint') }), pageHifzAllBtn);
+    const pageMastery = readMastery();
     let lastSurah = null;
     for (const verse of page.verses) {
         if (verse.surah !== lastSurah) {
@@ -3518,6 +3565,9 @@ function paintPage(n, page, failed) {
                         onclick: (event) => { event.stopPropagation(); toggleCloze(row, verse); },
                     }, icon(ICONS.eye), h('span', { text: t('cloze_btn') })))),
             rowTafsir);
+        row.insertBefore(buildGradeRow(verse.surah, verse, row), rowTafsir);
+        const pageGrade = effectiveGrade(pageMastery[`${verse.surah}:${verse.number}`]);
+        if (pageGrade) row.dataset.grade = String(pageGrade);
         verses.append(row);
     }
     view.append(pageHifzHint);
@@ -4185,6 +4235,14 @@ function paintHome(chapters) {
     }
     view.append(hero);
     view.append(wirdCard(chapters));
+    const fading = reviewFading();
+    if (fading.count) {
+        view.append(h('div', { class: 'review-card' },
+            h('div', { class: 'review-card-text' },
+                h('strong', { text: t('review_title') }),
+                h('p', { text: `${t('review_fading')}: ${arabicNumber(fading.count)}` })),
+            h('a', { class: 'button button-secondary', href: `#/surah/${fading.firstSurah}` }, t('review_open'))));
+    }
     view.append(homePrayerCard());
     loadDailyVerse().then((daily) => {
         if (!daily) throw new Error('daily');
@@ -4575,7 +4633,7 @@ function paintReader(id, surah, failed) {
     const paintMasteryCounts = () => {
         let solid = 0, almost = 0, again = 0;
         for (const verse of surah.verses) {
-            const g = masteryMap[`${id}:${verse.number}`];
+            const g = effectiveGrade(masteryMap[`${id}:${verse.number}`]);
             if (g === 3) solid += 1;
             else if (g === 2) almost += 1;
             else if (g === 1) again += 1;
@@ -4650,35 +4708,9 @@ function paintReader(id, surah, failed) {
                 shareButton,
                 clozeButton,
                 tafsirButton)),
-            h('div', { class: 'grade-row' },
-                (() => {
-                    const reciteOut = h('span', { class: 'recite-out' });
-                    return [
-                        h('button', { type: 'button', class: 'grade-btn recite-btn',
-                            onclick: (event) => {
-                                event.stopPropagation();
-                                testRecitation(id, verse, event.currentTarget, reciteOut, (g) => {
-                                    masteryMap[`${id}:${verse.number}`] = g;
-                                    row.dataset.grade = String(g);
-                                    paintMasteryCounts();
-                                });
-                            } }, t('recite_test')),
-                        reciteOut,
-                    ];
-                })(),
-                h('span', { class: 'grade-q', text: t('grade_q') }),
-                [[3, 'grade_solid'], [2, 'grade_almost'], [1, 'grade_again']].map(([g, key]) => h('button', {
-                    type: 'button', class: `grade-btn g${g}`,
-                    onclick: (event) => {
-                        event.stopPropagation();
-                        setMastery(id, verse.number, g);
-                        masteryMap[`${id}:${verse.number}`] = g;
-                        row.dataset.grade = String(g);
-                        paintMasteryCounts();
-                    },
-                }, t(key)))),
             tafsirOn ? tafsirPanel : null);
-        if (masteryMap[`${id}:${verse.number}`]) row.dataset.grade = String(masteryMap[`${id}:${verse.number}`]);
+        row.insertBefore(buildGradeRow(id, verse, row, (g) => { masteryMap[`${id}:${verse.number}`] = { g, t: Date.now() }; paintMasteryCounts(); }), tafsirPanel);
+        if (effectiveGrade(masteryMap[`${id}:${verse.number}`])) row.dataset.grade = String(effectiveGrade(masteryMap[`${id}:${verse.number}`]));
         verses.append(row);
     }
     view.append(hifzHint);
@@ -5010,6 +5042,7 @@ function paintJuz(n, juz, failed) {
         juzHifzAllBtn.textContent = reveal ? t('hifz_hide_all') : t('hifz_show_all');
     } }, t('hifz_show_all'));
     const juzHifzHint = h('p', { class: 'hifz-hint', hidden: true }, icon(ICONS.eye), h('span', { text: t('hifz_hint') }), juzHifzAllBtn);
+    const juzMastery = readMastery();
     let lastSurah = null;
     for (const verse of juz.verses) {
         if (verse.surah !== lastSurah) {
@@ -5076,6 +5109,9 @@ function paintJuz(n, juz, failed) {
                     clozeButton,
                     tafsirButton)),
             tafsirOn ? tafsirPanel : null);
+        row.insertBefore(buildGradeRow(verse.surah, verse, row), tafsirPanel);
+        const juzGrade = effectiveGrade(juzMastery[`${verse.surah}:${verse.number}`]);
+        if (juzGrade) row.dataset.grade = String(juzGrade);
         verses.append(row);
     }
     view.append(juzHifzHint);
