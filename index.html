@@ -1163,6 +1163,15 @@ html[data-face="modern"] .avatar-btn { border-radius: 14px; }
 .sim-open { display: inline-block; margin-top: 4px; font-weight: 700; color: var(--accent); }
 .cert-btn { width: 100%; padding: 10px; border-radius: 999px; border: 1px solid #b07d10; background: color-mix(in srgb, #b07d10 12%, var(--bg)); color: #b07d10; font: inherit; font-weight: 800; font-size: 13.5px; cursor: pointer; }
 .cert-btn[hidden] { display: none; }
+.drill-btn { width: 100%; padding: 10px; border-radius: 999px; border: 1px solid #7a4fa3; background: color-mix(in srgb, #7a4fa3 12%, var(--bg)); color: #7a4fa3; font: inherit; font-weight: 800; font-size: 13.5px; cursor: pointer; }
+.drill-panel { margin: 0 0 10px; padding: 12px 14px; border-radius: var(--radius); border: 1px dashed #7a4fa3; background: color-mix(in srgb, #7a4fa3 6%, var(--bg)); }
+.drill-panel[hidden] { display: none; }
+.drill-panel .grade-row { display: flex; }
+.drill-title { margin: 0 0 8px; font-size: 13px; font-weight: 800; color: #7a4fa3; }
+.drill-verse { margin: 0 0 8px; direction: rtl; font-family: var(--arabic); font-size: calc(var(--ayah-size, 26px) * 0.8); line-height: 2; }
+.drill-num { display: inline-flex; align-items: center; justify-content: center; min-width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--gold); color: var(--gold); font-size: 13px; margin-inline-start: 6px; vertical-align: middle; }
+.drill-ask { margin: 0 0 6px; font-size: 13px; font-weight: 700; color: var(--accent); }
+.drill-actions { display: flex; gap: 8px; margin-top: 10px; }
 .mastery-counts { display: block; width: 100%; font-size: 12px; font-weight: 700; color: var(--accent); margin-top: 2px; }
 .cloze-btn { display: none; }
 .verses.hifz .cloze-btn { display: inline-flex; }
@@ -1424,6 +1433,7 @@ const STR = {
         review_session: 'جلسة المراجعة الذكية', review_left: 'تبقّى', review_done: 'أحسنت! أنهيت جلسة المراجعة', review_empty: 'لا آيات تحتاج مراجعة الآن',
         notify_review: 'تذكير جلسة المراجعة', notify_review_note: 'ينبّهك يوميًا بالآيات التي تخفت في ذاكرتك',
         cert_ready: 'أكملت إتقان السورة! شارك شهادتك',
+        drill_btn: 'اختبار الترتيب', drill_round: 'التمرين', drill_recite_prev: 'سمِّع الآية التي قبلها من الذاكرة:', drill_next: 'آية أخرى', drill_done_btn: 'إنهاء التمرين',
         review_title: 'راجع قبل أن تنسى', review_fading: 'آيات تحتاج مراجعة', review_open: 'ابدأ الجلسة',
         recite_test: 'اختبر تلاوتك', recite_listening: 'أستمع… تلوَ الآية', recite_no_support: 'التعرّف على الصوت غير متوفر في هذا المتصفح، قيّم نفسك بالأزرار', recite_offline: 'التعرّف على الصوت يحتاج اتصالًا بالإنترنت، قيّم نفسك بالأزرار', recite_error: 'تعذّر الاستماع بوضوح، حاول مرة أخرى', recite_result_right: 'تلاوة صحيحة', recite_result_almost: 'قريبة، راجع الكلمات الناقصة', recite_result_wrong: 'تحتاج مراجعة', recite_missed: 'كلمات لم تُسمع:',
         cloze_btn: 'اخفِ كلمة', cloze_reveal: 'اضغط لإظهار الكلمة',
@@ -1554,6 +1564,7 @@ const STR = {
         review_session: 'Smart review session', review_left: 'Left', review_done: 'Well done! Review session complete', review_empty: 'Nothing needs review right now',
         notify_review: 'Review session reminder', notify_review_note: 'Daily nudge with the verses fading from your memory',
         cert_ready: 'Surah mastered! Share your certificate',
+        drill_btn: 'Order drill', drill_round: 'Round', drill_recite_prev: 'Recite the verse before it from memory:', drill_next: 'Another verse', drill_done_btn: 'End drill',
         review_title: 'Review before you forget', review_fading: 'Verses needing review', review_open: 'Start the session',
         recite_test: 'Test my recitation', recite_listening: 'Listening… recite the verse', recite_no_support: 'Speech recognition is not available in this browser, grade yourself below', recite_offline: 'Speech recognition needs an internet connection, grade yourself below', recite_error: 'Could not hear you clearly, try again', recite_result_right: 'Correct recitation', recite_result_almost: 'Close, review the missed words', recite_result_wrong: 'Needs review', recite_missed: 'Words not heard:',
         cloze_btn: 'Hide a word', cloze_reveal: 'Tap to show the word',
@@ -4689,7 +4700,9 @@ function paintReader(id, surah, failed) {
     } }, t('hifz_show_all'));
     const certBtn = h('button', { type: 'button', class: 'cert-btn', hidden: true,
         onclick: () => shareMasteryCert({ id, name_arabic: surahNameOf(state.chapters, id) }, surah.verses.length) }, t('cert_ready'));
-    const hifzHint = h('p', { class: 'hifz-hint', hidden: true }, icon(ICONS.eye), h('span', { text: t('hifz_hint') }), masteryCounts, hifzAllBtn, certBtn);
+    const drillPanel = h('div', { class: 'drill-panel', hidden: true });
+    const drillBtn = h('button', { type: 'button', class: 'drill-btn', onclick: () => startDrill() }, t('drill_btn'));
+    const hifzHint = h('p', { class: 'hifz-hint', hidden: true }, icon(ICONS.eye), h('span', { text: t('hifz_hint') }), masteryCounts, hifzAllBtn, drillBtn, certBtn);
     const hifzToggle = h('button', {
         type: 'button', class: 'button button-secondary', 'aria-pressed': 'false',
         onclick: () => {
@@ -4697,6 +4710,7 @@ function paintReader(id, surah, failed) {
             hifzToggle.classList.toggle('is-playing', on);
             hifzToggle.setAttribute('aria-pressed', String(on));
             hifzHint.hidden = !on;
+            if (!on) drillPanel.hidden = true;
             hifzAllBtn.textContent = t('hifz_show_all');
             if (!on) for (const row of verses.querySelectorAll('.ayah.revealed')) row.classList.remove('revealed');
             try { localStorage.setItem(HIFZ_KEY, on ? '1' : '0'); } catch (error) { /* storage may be blocked */ }
@@ -4835,6 +4849,40 @@ function paintReader(id, surah, failed) {
             : `${t('grade_solid')} ${arabicNumber(solid)} · ${t('grade_almost')} ${arabicNumber(almost)} · ${t('grade_again')} ${arabicNumber(again)}`;
     };
     paintMasteryCounts();
+    // Shuffled backward drill: show a random verse (mastered ones first), recite the one
+    // before it from memory. Verse text always comes from the fetched surah object.
+    const drillState = { round: 0, shown: 0 };
+    const nextDrill = () => {
+        const solidShown = surah.verses.filter((verse) => verse.number > 1 && effectiveGrade(masteryMap[`${id}:${verse.number}`]) === 3);
+        const pool = (solidShown.length ? solidShown : surah.verses.filter((verse) => verse.number > 1)).map((verse) => verse.number);
+        if (!pool.length) return;
+        let n = pool[Math.floor(Math.random() * pool.length)];
+        for (let guard = 0; pool.length > 1 && n === drillState.shown && guard < 6; guard += 1) n = pool[Math.floor(Math.random() * pool.length)];
+        drillState.shown = n;
+        drillState.round += 1;
+        const shownVerse = surah.verses.find((verse) => verse.number === n);
+        const prevVerse = surah.verses.find((verse) => verse.number === n - 1);
+        drillPanel.replaceChildren(
+            h('p', { class: 'drill-title', text: `${t('drill_btn')} · ${t('drill_round')} ${arabicNumber(drillState.round)}` }),
+            h('p', { class: 'drill-verse' }, shownVerse.text, h('span', { class: 'drill-num', text: arabicNumber(n) })),
+            h('p', { class: 'drill-ask', text: t('drill_recite_prev') }),
+            buildGradeRow(id, prevVerse, drillPanel, (g) => {
+                masteryMap[`${id}:${prevVerse.number}`] = { g, t: Date.now() };
+                const prevRow = verses.querySelector(`.ayah[data-num="${prevVerse.number}"]`);
+                if (prevRow) prevRow.dataset.grade = String(g);
+                paintMasteryCounts();
+            }),
+            h('div', { class: 'drill-actions' },
+                h('button', { type: 'button', class: 'button button-secondary', onclick: () => nextDrill() }, t('drill_next')),
+                h('button', { type: 'button', class: 'button button-secondary', onclick: () => { drillPanel.hidden = true; } }, t('drill_done_btn'))));
+    };
+    const startDrill = () => {
+        drillState.round = 0;
+        drillState.shown = 0;
+        drillPanel.hidden = false;
+        nextDrill();
+        drillPanel.scrollIntoView({ block: 'nearest' });
+    };
     for (const verse of surah.verses) {
         const tafsirPanel = tafsirOn ? h('div', { class: 'tafsir', hidden: true }) : null;
         const tafsirButton = tafsirOn ? h('button', {
@@ -4912,6 +4960,7 @@ function paintReader(id, surah, failed) {
         verses.append(row);
     }
     view.append(hifzHint);
+    view.append(drillPanel);
     view.append(verses);
     // A memorization session spans surahs: restore the mode the reader left on.
     let hifzWasOn = false;
