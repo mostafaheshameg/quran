@@ -1164,6 +1164,13 @@ html[data-face="modern"] .avatar-btn { border-radius: 14px; }
 .meter-bar { height: 6px; border-radius: 999px; background: color-mix(in srgb, var(--accent) 15%, var(--bg)); overflow: hidden; }
 .meter-fill { height: 100%; border-radius: 999px; background: var(--accent); transition: width .4s ease; }
 .meter-week { margin: 8px 0 0; font-size: 12px; font-weight: 800; color: var(--accent); }
+.plan-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); }
+.plan-label { font-size: 12.5px; font-weight: 800; color: var(--accent); }
+.plan-eta { font-size: 12px; font-weight: 700; color: var(--muted); }
+.plan-toggle { margin-inline-start: auto; border: none; background: none; color: var(--accent); font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; text-decoration: underline; padding: 0; }
+.plan-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.plan-chips[hidden] { display: none; }
+.plan-chip { font-size: 12px !important; padding: 6px 12px !important; }
 .recite-out { display: block; width: 100%; font-size: 12px; font-weight: 700; color: var(--muted); order: 9; }
 .sim-note { display: none; width: 100%; order: 10; font-size: 12.5px; }
 .sim-note:not(:empty) { display: block; margin-top: 6px; padding: 8px 10px; border-radius: var(--radius); background: color-mix(in srgb, #b07d10 8%, var(--bg)); border: 1px solid color-mix(in srgb, #b07d10 30%, var(--line)); }
@@ -1465,6 +1472,7 @@ const STR = {
         review_forecast: 'ستخفت خلال ٣ أيام',
         goal_title: 'هدفك اليوم', goal_start: 'ابدأ الحفظ اليوم', goal_open: 'افتحها', goal_done_surah: 'أتممتَ السورة! التالية:',
         meter_title: 'مؤشر الإتقان', meter_of: 'من', meter_week: 'هذا الأسبوع',
+        plan_btn: 'خطّط لختمة الحفظ', plan_active: 'ختمة الحفظ', plan_change: 'غيّر', plan_stop: 'إيقاف الخطة', plan_eta: 'الإتمام المتوقع', plan_done: 'أتممتَ حفظ القرآن كاملًا، تقبّل الله', plan_one: 'آية', plan_many: 'آيات', plan_daily: 'يوميًا',
         review_title: 'راجع قبل أن تنسى', review_fading: 'آيات تحتاج مراجعة', review_open: 'ابدأ الجلسة',
         recite_test: 'اختبر تلاوتك', recite_listening: 'أستمع… تلوَ الآية', recite_no_support: 'التعرّف على الصوت غير متوفر في هذا المتصفح، قيّم نفسك بالأزرار', recite_offline: 'التعرّف على الصوت يحتاج اتصالًا بالإنترنت، قيّم نفسك بالأزرار', recite_error: 'تعذّر الاستماع بوضوح، حاول مرة أخرى', recite_result_right: 'تلاوة صحيحة', recite_result_almost: 'قريبة، راجع الكلمات الناقصة', recite_result_wrong: 'تحتاج مراجعة', recite_missed: 'كلمات لم تُسمع:',
         cloze_btn: 'اخفِ كلمة', cloze_reveal: 'اضغط لإظهار الكلمة',
@@ -1601,6 +1609,7 @@ const STR = {
         review_forecast: 'Fading within 3 days',
         goal_title: "Today's goal", goal_start: 'Start memorizing today', goal_open: 'Open it', goal_done_surah: 'Surah complete! Next:',
         meter_title: 'Mastery meter', meter_of: 'of', meter_week: 'This week',
+        plan_btn: 'Plan your hifz khatma', plan_active: 'Hifz khatma', plan_change: 'Change', plan_stop: 'Stop the plan', plan_eta: 'Projected completion', plan_done: 'You have memorized the entire Quran', plan_one: 'verse', plan_many: 'verses', plan_daily: 'daily',
         review_title: 'Review before you forget', review_fading: 'Verses needing review', review_open: 'Start the session',
         recite_test: 'Test my recitation', recite_listening: 'Listening… recite the verse', recite_no_support: 'Speech recognition is not available in this browser, grade yourself below', recite_offline: 'Speech recognition needs an internet connection, grade yourself below', recite_error: 'Could not hear you clearly, try again', recite_result_right: 'Correct recitation', recite_result_almost: 'Close, review the missed words', recite_result_wrong: 'Needs review', recite_missed: 'Words not heard:',
         cloze_btn: 'Hide a word', cloze_reveal: 'Tap to show the word',
@@ -2751,6 +2760,22 @@ function masteryMeterStats() {
         if (entry.g === 3 && (entry.t || 0) >= weekAgo) week += 1;
     }
     return { solid, total: TOTAL_VERSES, week };
+}
+const HIFZ_PLAN_KEY = 'quran.hifzplan.v1';
+// Hifz khatma plan: a chosen daily pace. The completion projection derives from the live
+// mastery map on every render, so it adjusts itself as you actually progress.
+function readHifzPlan() {
+    try {
+        const parsed = JSON.parse(localStorage.getItem(HIFZ_PLAN_KEY) || 'null');
+        if (parsed && parsed.pace >= 1 && parsed.pace <= 20) return { pace: Math.round(parsed.pace) };
+    } catch (error) { /* storage may be off */ }
+    return null;
+}
+function saveHifzPlan(pace) {
+    try {
+        if (pace) localStorage.setItem(HIFZ_PLAN_KEY, JSON.stringify({ pace, t: Date.now() }));
+        else localStorage.removeItem(HIFZ_PLAN_KEY);
+    } catch (error) { /* storage may be off */ }
 }
 function setMastery(surah, verse, grade) {
     const map = readMastery();
@@ -4511,13 +4536,14 @@ function paintHome(chapters) {
     }
     view.append(hero);
     view.append(wirdCard(chapters));
+    const plan = readHifzPlan();
     const goal = hifzGoal(chapters);
     if (goal) {
         const goalLine = (goal.nextSurah ? `${t('goal_done_surah')} ` : '')
             + `${surahNameOf(chapters, goal.surah)} · ${t('bm_verse')} ${arabicNumber(goal.number)}`;
         view.append(h('div', { class: 'review-card goal-card' },
             h('div', { class: 'review-card-text' },
-                h('strong', { text: goal.fresh ? t('goal_start') : t('goal_title') }),
+                h('strong', { text: (goal.fresh ? t('goal_start') : t('goal_title')) + (plan ? ` · ${arabicNumber(plan.pace)} ${plan.pace === 1 ? t('plan_one') : t('plan_many')}` : '') }),
                 h('p', { text: goalLine })),
             h('a', { class: 'button button-secondary', href: `#/surah/${goal.surah}/${goal.number}`,
                 onclick: () => { try { localStorage.setItem(HIFZ_KEY, '1'); } catch (error) { /* storage may be blocked */ } } }, t('goal_open'))));
@@ -4529,7 +4555,28 @@ function paintHome(chapters) {
             h('span', { class: 'meter-nums', text: `${arabicNumber(meter.solid)} ${t('meter_of')} ${arabicNumber(meter.total)}` })),
         h('div', { class: 'meter-bar' },
             h('div', { class: 'meter-fill', style: `width:${Math.min(100, Math.max(meter.solid ? 1 : 0, (meter.solid / meter.total) * 100))}%` })),
-        meter.week ? h('p', { class: 'meter-week', text: `${t('meter_week')}: +${arabicNumber(meter.week)}` }) : null));
+        meter.week ? h('p', { class: 'meter-week', text: `${t('meter_week')}: +${arabicNumber(meter.week)}` }) : null,
+        (() => {
+            const planEta = () => {
+                const remaining = Math.max(0, meter.total - meter.solid);
+                if (!remaining) return t('plan_done');
+                const days = Math.ceil(remaining / plan.pace);
+                let label = '';
+                try { label = new Intl.DateTimeFormat(state.uiLang === 'en' ? 'en' : 'ar-EG-u-nu-arab', { month: 'long', year: 'numeric' }).format(new Date(Date.now() + days * 24 * 60 * 60 * 1000)); } catch (error) { /* keep empty */ }
+                return label ? `${t('plan_eta')}: ${label}` : '';
+            };
+            const planChips = h('div', { class: 'plan-chips', hidden: true },
+                [1, 3, 5, 7, 10].map((p) => h('button', { type: 'button', class: 'button button-secondary plan-chip',
+                    onclick: () => { saveHifzPlan(p); showHome(); } }, `${arabicNumber(p)} ${p === 1 ? t('plan_one') : t('plan_many')} ${t('plan_daily')}`)),
+                plan ? h('button', { type: 'button', class: 'button button-secondary plan-chip',
+                    onclick: () => { saveHifzPlan(null); showHome(); } }, t('plan_stop')) : null);
+            return [
+                h('div', { class: 'plan-row' },
+                    plan ? h('span', { class: 'plan-label', text: `${t('plan_active')} · ${arabicNumber(plan.pace)} ${plan.pace === 1 ? t('plan_one') : t('plan_many')} ${t('plan_daily')}` }) : null,
+                    plan ? h('span', { class: 'plan-eta', text: planEta() }) : null,
+                    h('button', { type: 'button', class: 'plan-toggle', onclick: () => { planChips.hidden = !planChips.hidden; } }, t(plan ? 'plan_change' : 'plan_btn'))),
+                planChips];
+        })()));
     const reviewCount = reviewQueue().length;
     const forecastCount = reviewForecast(3);
     if (reviewCount || forecastCount) {
