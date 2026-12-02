@@ -1374,6 +1374,7 @@ const STR = {
         notify_ayah: 'آية اليوم', notify_wird: 'تذكير الورد اليومي', notify_prayer: 'مواقيت الصلاة', notify_kahf: 'تذكير سورة الكهف',
         st_settings: 'الإعدادات',        st_settings_note: 'تُحفظ كلها على جهازك',        st_reading: 'القراءة',        st_font: 'حجم خط الآيات',        st_tafsir_sec: 'التفسير',        st_tafsir_btn: 'زر التفسير في السورة',
         search_results: 'نتائج البحث',
+        toast_next_surah: 'يكمل تلقائيًا إلى السورة التالية',
         hifz_show_all: 'إظهار الكل', hifz_hide_all: 'إخفاء الكل',
         audio_trans: 'ترجمة صوتية: ',
         hifz_hint: 'الآيات مموّهة للتسميع. اضغط أي آية لإظهارها، واضغطها مرة أخرى لإخفائها.',
@@ -1491,6 +1492,7 @@ const STR = {
         notify_ayah: 'Verse of the day', notify_wird: 'Daily wird reminder', notify_prayer: 'Prayer times', notify_kahf: 'Surah Al-Kahf reminder',
         st_settings: 'Settings',        st_settings_note: 'All saved on your device',        st_reading: 'Reading',        st_font: 'Verse font size',        st_tafsir_sec: 'Tafsir',        st_tafsir_btn: 'Tafsir button in the surah',
         search_results: 'Search results',
+        toast_next_surah: 'Continuing to the next surah',
         hifz_show_all: 'Reveal all', hifz_hide_all: 'Hide all',
         audio_trans: 'Audio translation: ',
         hifz_hint: 'Verses are blurred for recitation practice. Tap any verse to reveal it; tap again to hide it.',
@@ -1963,6 +1965,7 @@ const state = {
     homeTab: 'surahs',
     open: null,
     playing: null,
+    continuous: false,
     preparing: null,
     paused: false,
     speed: readSpeed(),
@@ -2705,8 +2708,25 @@ player.addEventListener('ended', () => {
     }
     const next = surah && state.playing !== null ? surah.verses.find((verse) => verse.number === state.playing + 1) : null;
     if (next) play(next.number);
+    else if (state.continuous && surah && state.open !== null && state.open < 114
+        && location.hash.replace(/^#\/?/, '') === `surah/${state.open}`) advanceSurah(state.open + 1);
     else { state.playing = null; paintAudio(); }
 });
+
+// Continuous listening: a full-surah play that reaches the last verse flows into the next surah,
+// but only while its reader is on screen — listening from elsewhere still stops at the end.
+async function advanceSurah(id) {
+    try {
+        await showReader(id);
+        history.replaceState(null, '', `#/surah/${id}`);
+        toast(t('toast_next_surah'));
+        play(1, true);
+    } catch (error) {
+        state.playing = null;
+        state.continuous = false;
+        paintAudio();
+    }
+}
 
 player.addEventListener('error', () => {
     if (state.playing === null && state.preparing === null) return;
@@ -4104,7 +4124,7 @@ function paintReader(id, surah, failed) {
     document.title = `${t('surah_word')} ${chapter.name_arabic} — ${t('app_title')}`;
 
     const status = h('span', { class: 'audio-status', 'data-status': '', role: 'status' });
-    const mainPlay = h('button', { type: 'button', class: 'button', 'data-main-play': '', onclick: () => play(state.playing === null ? 1 : state.playing) },
+    const mainPlay = h('button', { type: 'button', class: 'button', 'data-main-play': '', onclick: () => { state.continuous = true; play(state.playing === null ? 1 : state.playing); } },
         h('span', { class: 'play-ic', 'data-ic-play': '' }, icon(ICONS.play)),
         h('span', { class: 'play-ic', 'data-ic-pause': '', hidden: true }, icon(ICONS.pause)),
         h('span', { 'data-play-label': '', text: t('listen_surah') }));
@@ -4339,7 +4359,7 @@ function paintReader(id, surah, failed) {
                     'data-num': verse.number,
                     'aria-label': `استمع للآية ${arabicNumber(verse.number)}`,
                     disabled: !verse.audio,
-                    onclick: () => play(verse.number),
+                    onclick: () => { state.continuous = false; play(verse.number); },
                 },
                     h('span', { class: 'play-ic', 'data-ic-play': '' }, icon(ICONS.play)),
                     h('span', { class: 'play-ic', 'data-ic-pause': '', hidden: true }, icon(ICONS.pause)),
