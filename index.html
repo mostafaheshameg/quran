@@ -1192,6 +1192,11 @@ html[data-face="modern"] .avatar-btn { border-radius: 14px; }
 .mode-done { font-size: 12px; font-weight: 700; color: #b07d10; }
 .listen-card { background: color-mix(in srgb, var(--brand-2) 7%, var(--bg)); border-color: color-mix(in srgb, var(--brand-2) 28%, var(--line)); }
 .listen-card .meter-bar { margin: 8px 0 4px; }
+.bridge-backdrop { position: fixed; inset: 0; z-index: 70; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.45); padding: 20px; }
+.bridge-card { background: var(--bg); border: 1px solid color-mix(in srgb, #b07d10 45%, var(--line)); border-radius: 18px; padding: 22px 18px; text-align: center; max-width: 330px; width: 100%; display: grid; gap: 10px; box-shadow: 0 18px 50px rgba(0,0,0,.25); }
+.bridge-line { margin: 0; font-weight: 700; }
+.bridge-next { color: #b07d10; }
+.bridge-basmala { margin: 0; font-size: 26px; min-height: 1em; }
 .recite-out { display: block; width: 100%; font-size: 12px; font-weight: 700; color: var(--muted); order: 9; }
 .sim-note { display: none; width: 100%; order: 10; font-size: 12.5px; }
 .sim-note:not(:empty) { display: block; margin-top: 6px; padding: 8px 10px; border-radius: var(--radius); background: color-mix(in srgb, #b07d10 8%, var(--bg)); border: 1px solid color-mix(in srgb, #b07d10 30%, var(--line)); }
@@ -1499,6 +1504,7 @@ const STR = {
         harvest_btn: 'شارك حصيلة أسبوعك',
         badge_done: 'أتقنتَها كاملة',
         notify_night: 'همسة ما قبل النوم', notify_night_note: 'قبل النوم: آية واحدة — الأضعف في حفظك — لتثبيتها في الذاكرة',
+        bridge_done: 'أتممتَ', bridge_next: 'الآن', bridge_skip: 'تابع الآن',
         listen_title: 'رفيق الاستماع', listen_heard: 'استمعتَ إلى', listen_empty: 'استمع لأي آية حتى نهايتها لتبدأ ختمة استماعك',
         mode_q: 'كيف تلوْتَها؟', mode_recall: 'من ذاكرتي', mode_follow: 'باتباع النص', mode_recall_done: 'سُجّلت: تسميع من الذاكرة', mode_follow_done: 'سُجّلت تتبعًا — تُحسب إتقانًا كاملًا حين تتلوها من ذاكرتك',
         night_title: 'همسة ما قبل النوم', night_hint: 'الأضعف في حفظك الآن. راجعها ٣٠ ثانية قبل النوم.', night_open: 'افتحها',
@@ -1645,6 +1651,7 @@ const STR = {
         harvest_btn: 'Share your weekly harvest',
         badge_done: 'Fully memorized',
         notify_night: 'Bedtime whisper', notify_night_note: 'Before sleep: one verse, the weakest in your memorization, to lock it in overnight',
+        bridge_done: 'You finished', bridge_next: 'Next', bridge_skip: 'Continue now',
         listen_title: 'Listening companion', listen_heard: 'Listened to', listen_empty: 'Play any verse to its end to start your listening khatma',
         mode_q: 'How did you recite it?', mode_recall: 'From memory', mode_follow: 'Reading along', mode_recall_done: 'Saved: recalled from memory', mode_follow_done: 'Saved as reading along — it counts as fully mastered once you recite it from memory',
         night_title: 'Bedtime whisper', night_hint: 'The weakest verse in your memorization right now. Review it for 30 seconds before sleep.', night_open: 'Open',
@@ -3460,12 +3467,32 @@ player.addEventListener('ended', () => {
 
 // Continuous listening: a full-surah play that reaches the last verse flows into the next surah,
 // but only while its reader is on screen — listening from elsewhere still stops at the end.
+// Transition bridge: a short milestone interlude when continuous play crosses into a
+// new surah. The basmala is always the API string via loadBasmala (hidden for surah 9).
+function showBridge(fromId, toId, onDone) {
+    const chapters = state.chapters;
+    const fromName = chapters ? surahNameOf(chapters, fromId) : String(fromId);
+    const toName = chapters ? surahNameOf(chapters, toId) : String(toId);
+    let done = false;
+    const finish = () => { if (done) return; done = true; clearTimeout(timer); card.remove(); onDone(); };
+    const card = h('div', { class: 'bridge-backdrop', role: 'dialog', 'aria-modal': 'true',
+        onclick: (event) => { if (event.target === card) finish(); } });
+    const basmalaEl = h('p', { class: 'bridge-basmala basmala' });
+    if (toId !== 9) loadBasmala().then((text) => { basmalaEl.textContent = text; }).catch(() => {});
+    card.append(h('div', { class: 'bridge-card' },
+        h('p', { class: 'bridge-line', text: `${t('bridge_done')} ${t('surah_word')} ${fromName}` }),
+        basmalaEl,
+        h('p', { class: 'bridge-line bridge-next', text: `${t('bridge_next')} ${t('surah_word')} ${toName}` }),
+        h('button', { type: 'button', class: 'button button-secondary', onclick: finish }, t('bridge_skip'))));
+    document.body.append(card);
+    const timer = setTimeout(finish, 5000);
+}
 async function advanceSurah(id) {
+    const finished = state.open;
     try {
         await showReader(id);
         history.replaceState(null, '', `#/surah/${id}`);
-        toast(t('toast_next_surah'));
-        play(1, true);
+        showBridge(finished, id, () => play(1, true));
     } catch (error) {
         state.playing = null;
         state.continuous = false;
