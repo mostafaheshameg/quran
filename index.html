@@ -760,6 +760,8 @@ html[dir='rtl'] .result-arrow { display: inline-block; transform: scaleX(-1); }
 .setting-label { font-size: 14.5px; font-weight: 600; }
 .setting-note { margin: 2px 0 0; font-size: 12px; color: var(--muted); font-weight: 400; }
 .setting-control { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; }
+.bookmark-link { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; text-decoration: none; color: inherit; }
+.bookmark-del { min-height: 36px; padding: 0 14px; }
 .font-preview {
     margin: 2px 16px 14px;
     padding: 10px 14px;
@@ -1331,6 +1333,7 @@ const STR = {
         repeat: 'تكرار', hifz: 'وضع الحفظ', words: 'معاني الكلمات (بالإنجليزية)',
         tools: 'أدوات السورة', ayah_copy: 'نسخ', ayah_share: 'مشاركة',
         all_surahs: 'كل السور', surah_word: 'سورة', page_word: 'الصفحة',
+        bm_title: 'المواضع المحفوظة', bm_verse: 'الآية', bm_delete: 'حذف',
         hint_verse: 'اضغط رقم الآية لتحفظ موضعك، أو «استمع» لسماعها.',
         hint_page: 'اسحب يمينًا للصفحة التالية ويسارًا للسابقة. اضغط رقم الآية لتحفظ موضعك، أو «استمع» لسماعها.',
         hint_juz: 'اضغط رقم الآية لتحفظ موضعك، أو «استمع» لسماعها. التلاوة تكمل تلقائيًا إلى آخر الجزء.',
@@ -1355,6 +1358,7 @@ const STR = {
         repeat: 'Repeat', hifz: 'Memorization mode', words: 'Word meanings',
         tools: 'Surah tools', ayah_copy: 'Copy', ayah_share: 'Share',
         all_surahs: 'All surahs', surah_word: 'Surah', page_word: 'Page',
+        bm_title: 'Saved places', bm_verse: 'Verse', bm_delete: 'Delete',
         hint_verse: 'Tap a verse number to save your place, or "Listen" to hear it.',
         hint_page: 'Swipe to turn pages. Tap a verse number to save your place, or "Listen" to hear it.',
         hint_juz: 'Tap a verse number to save your place, or "Listen" to hear it. Recitation continues to the end of the juz.',
@@ -1884,6 +1888,12 @@ function addBookmark(surah, verse) {
     const list = readBookmarks().filter((item) => !(item.surah === surah && item.verse === verse));
     list.unshift({ surah, verse, at: Date.now() });
     try { localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(list.slice(0, 50))); } catch (error) { /* storage may be blocked */ }
+    queuePush();
+}
+
+function removeBookmark(surah, verse) {
+    const list = readBookmarks().filter((item) => !(item.surah === surah && item.verse === verse));
+    try { localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(list)); } catch (error) { /* storage may be blocked */ }
     queuePush();
 }
 
@@ -5396,6 +5406,19 @@ function paintProfile() {
             h('div', { class: 'chips' },
                 h('span', { class: 'chip' }, h('strong', { text: arabicNumber(streak) }), ` ${streak === 1 ? 'يوم' : 'أيام'} متتالية`),
                 h('span', { class: 'chip' }, h('strong', { text: arabicNumber(bookmarks.length) }), ' مواضع محفوظة'))));
+
+        if (bookmarks.length) {
+            view.append(h('section', { class: 'settings-group' },
+                h('h2', { class: 'settings-group-title', text: t('bm_title') }),
+                ...bookmarks.slice(0, 10).map((item) => h('div', { class: 'setting-row' },
+                    h('a', { class: 'bookmark-link', href: `#/surah/${item.surah}/${item.verse}` },
+                        h('span', { class: 'setting-label', text: state.chapters ? `${t('surah_word')} ${surahNameOf(state.chapters, item.surah)}` : surahNameOf(null, item.surah) }),
+                        h('span', { class: 'setting-note', text: `${t('bm_verse')} ${arabicNumber(item.verse)}` })),
+                    h('button', {
+                        type: 'button', class: 'button button-secondary bookmark-del',
+                        onclick: () => { removeBookmark(item.surah, item.verse); paintProfile(); },
+                    }, t('bm_delete'))))));
+        }
 
         view.append(khatmaProfileSection(state.chapters));
 
