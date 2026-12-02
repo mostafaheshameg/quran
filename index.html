@@ -1187,6 +1187,9 @@ html[data-face="modern"] .avatar-btn { border-radius: 14px; }
 .shade-block strong { color: #a8823d; }
 .shade-block .shade-hint { font-size: 0.86em; opacity: 0.85; }
 .shade-block .button { margin-top: 6px; }
+.pace-track { position: relative; display: block; height: 6px; border-radius: 3px; background: var(--line); margin: 8px 2px 2px; }
+.pace-mid { position: absolute; inset-inline-start: 50%; top: -3px; width: 2px; height: 12px; background: #b07d10; }
+.pace-you { position: absolute; top: -3px; width: 12px; height: 12px; margin-inline-start: -6px; border-radius: 50%; background: var(--accent, #1e7b4f); }
 .map-link { font-size: 12px; font-weight: 800; color: #b07d10; text-decoration: underline; }
 .act-scroll { overflow-x: auto; padding: 4px 2px 8px; }
 .act-grid { display: flex; gap: 3px; width: max-content; margin: 0 auto; direction: ltr; }
@@ -1556,6 +1559,8 @@ const STR = {
         whisper_title: 'همسة تثبيت', whisper_open: 'اقرأها بصوتك', whisper_done: 'ثبتَت من جديد',
         shade_title: 'ورد الظل', shade_btn: 'اسقِ الشجرة بصوتك', shade_mini: 'ظل يذبل · {count}',
         echo_btn: 'صدى المسجد', echo_stop: 'أوقف الصدى', echo_you: 'صوتك…', echo_reciter: 'القارئ…',
+        pace_title: 'ميزان الوقع', pace_close: 'وقعك قريب من وقع القارئ', pace_you: 'وقعك', pace_reciter: 'وقع القارئ',
+        pace_faster: 'أسرع من القارئ بنحو {n}٪ — الترتيل يحب التمهل', pace_slower: 'أبطأ من القارئ بنحو {n}٪ — تمهّل جميل، حافظ على اتساقه',
         echo_hint: 'اسمع صوتك ثم صوت القارئ للآية نفسها، كأنك تردد في مسجد خالٍ.',
         shade_hint: 'آيات لم تراجعها منذ ثلاثة أيام تُلقي ظلها على الشجرة، حتى ترويها بقراءتها من حفظك.',
         tasmee_link: 'مجلس التسميع', tasmee_title: 'مجلس التسميع العائلي',
@@ -1746,6 +1751,8 @@ const STR = {
         whisper_title: 'A quiet whisper', whisper_open: 'Recite it aloud', whisper_done: 'settled anew',
         shade_title: 'Wilting shade', shade_btn: 'Water the tree with your voice', shade_mini: 'Wilting shade · {count}',
         echo_btn: 'Mosque echo', echo_stop: 'Stop the echo', echo_you: 'Your voice…', echo_reciter: 'The reciter…',
+        pace_title: 'Pace balance', pace_close: "Your pace is close to the reciter's", pace_you: 'Your pace', pace_reciter: "The reciter's pace",
+        pace_faster: 'about {n}% faster than the reciter — tarteel loves calm', pace_slower: 'about {n}% slower than the reciter — a beautiful calm, keep it steady',
         echo_hint: 'Hear your own voice, then the reciter on the same verse, like an empty mosque echoing back.',
         shade_hint: 'Verses unreviewed for three days cast their shade on the tree until you water them by reciting from memory.',
         tasmee_link: 'Recitation majlis', tasmee_title: 'Family recitation majlis',
@@ -3323,6 +3330,7 @@ function testRecitation(surahId, verse, btn, out, applyGrade, chain) {
     out.textContent = t('recite_listening');
     const finals = [];
     let lastHeardAt = Date.now();
+    let firstHeardAt = 0;
     const startedAt = Date.now();
     let finished = false;
     let switching = false;
@@ -3460,6 +3468,7 @@ function testRecitation(surahId, verse, btn, out, applyGrade, chain) {
                 echoBtn));
         };
         addEcho();
+        showPace();
         // سلم التدرج: a failed long verse becomes a ladder of growing two-word steps, each
         // recited and graded, until the whole verse comes back together.
         const ladderWords = expected.split(/\s+/).filter(Boolean);
@@ -3500,6 +3509,34 @@ function testRecitation(surahId, verse, btn, out, applyGrade, chain) {
             out.after(ladderWrap);
         }
     };
+    // ميزان الوقع: how your pace compares to the reciter's on the same verse. Durations
+    // only — your speaking window (first to last heard word) against the reciter mp3's
+    // metadata duration. Nothing is recorded, stored or sent for this; it is arithmetic.
+    const showPace = () => {
+        if (!verse.audio) return;
+        const speakMs = firstHeardAt ? Math.max(0, lastHeardAt - firstHeardAt) : 0;
+        if (speakMs < 1200) return;
+        const probe = new Audio();
+        probe.preload = 'metadata';
+        probe.onloadedmetadata = () => {
+            const recMs = probe.duration * 1000;
+            probe.removeAttribute('src');
+            if (!recMs || !Number.isFinite(recMs)) return;
+            const ratio = speakMs / recMs;
+            const diffPct = Math.round(((ratio - 1) * 100) / 5) * 5;
+            const abs = Math.abs(diffPct);
+            const line = abs <= 10 ? t('pace_close')
+                : diffPct > 0 ? t('pace_slower').replace('{n}', arabicNumber(abs))
+                : t('pace_faster').replace('{n}', arabicNumber(abs));
+            const pos = Math.min(95, Math.max(5, (ratio / 2) * 100));
+            out.after(h('span', { class: 'mirror-wrap pace-wrap' },
+                h('span', { class: 'mirror-hint', text: `${t('pace_title')} · ${line}` }),
+                h('span', { class: 'pace-track' },
+                    h('span', { class: 'pace-mid', title: t('pace_reciter') }),
+                    h('span', { class: 'pace-you', style: `inset-inline-start:${pos}%`, title: t('pace_you') }))));
+        };
+        probe.src = verse.audio;
+    };
     reciteStop = () => finish(null);
     const startRec = (lang) => {
         rec = new SpeechRec();
@@ -3508,6 +3545,7 @@ function testRecitation(surahId, verse, btn, out, applyGrade, chain) {
         rec.continuous = true;
         rec.maxAlternatives = 3;
         rec.onresult = (event) => {
+            if (!firstHeardAt) firstHeardAt = Date.now();
             lastHeardAt = Date.now();
             let interim = '';
             for (let i = event.resultIndex; i < event.results.length; i += 1) {
