@@ -1182,6 +1182,11 @@ html[data-face="modern"] .avatar-btn { border-radius: 14px; }
 .hifz-tree svg { display: block; width: 100%; height: auto; margin: 6px 0 2px; }
 .hifz-tree-big svg { max-height: 46vh; }
 .tree-stats { font-weight: 700; }
+.shade-mini { color: #a8823d; font-weight: 700; margin: 2px 0 0; }
+.shade-block { margin: 10px 0 4px; padding: 10px 12px; border: 1px dashed #b98a3c88; border-radius: 12px; background: #b98a3c14; }
+.shade-block strong { color: #a8823d; }
+.shade-block .shade-hint { font-size: 0.86em; opacity: 0.85; }
+.shade-block .button { margin-top: 6px; }
 .map-link { font-size: 12px; font-weight: 800; color: #b07d10; text-decoration: underline; }
 .act-scroll { overflow-x: auto; padding: 4px 2px 8px; }
 .act-grid { display: flex; gap: 3px; width: max-content; margin: 0 auto; direction: ltr; }
@@ -1549,6 +1554,8 @@ const STR = {
         act_read: 'قراءة', act_listen: 'استماع', act_hifz: 'حفظ', act_none: 'لا نشاط مسجّل', act_pick: 'اضغط يومًا لعرض تفاصيله',
         weekcard_title: 'بطاقة الأسبوع', weekcard_practiced: 'آيات تدرّبت عليها', weekcard_solid: 'أتقنتَ منها', weekcard_listened: 'آيات سمعتها', weekcard_share: 'شارك بطاقتك',
         whisper_title: 'همسة تثبيت', whisper_open: 'اقرأها بصوتك', whisper_done: 'ثبتَت من جديد',
+        shade_title: 'ورد الظل', shade_btn: 'اسقِ الشجرة بصوتك', shade_mini: 'ظل يذبل · {count}',
+        shade_hint: 'آيات لم تراجعها منذ ثلاثة أيام تُلقي ظلها على الشجرة، حتى ترويها بقراءتها من حفظك.',
         tasmee_link: 'مجلس التسميع', tasmee_title: 'مجلس التسميع العائلي',
         tasmee_intro: 'مرّروا الهاتف بينكم: كل لاعب يقرأ الآية من حفظه، وسلسلته تطول ما دام مصيبًا. أطول سلسلة تكسب المجلس.',
         tasmee_players: 'عدد اللاعبين', tasmee_start: 'ابدأ المجلس', tasmee_player: 'لاعب',
@@ -1735,6 +1742,8 @@ const STR = {
         act_read: 'reading', act_listen: 'listening', act_hifz: 'memorization', act_none: 'no recorded activity', act_pick: 'Tap a day for its details',
         weekcard_title: 'Your week', weekcard_practiced: 'Verses practiced', weekcard_solid: 'mastered', weekcard_listened: 'Verses heard', weekcard_share: 'Share your card',
         whisper_title: 'A quiet whisper', whisper_open: 'Recite it aloud', whisper_done: 'settled anew',
+        shade_title: 'Wilting shade', shade_btn: 'Water the tree with your voice', shade_mini: 'Wilting shade · {count}',
+        shade_hint: 'Verses unreviewed for three days cast their shade on the tree until you water them by reciting from memory.',
         tasmee_link: 'Recitation majlis', tasmee_title: 'Family recitation majlis',
         tasmee_intro: 'Pass the phone around: each player recites the verse from memory, and their streak grows while they recite right. The longest streak takes the majlis.',
         tasmee_players: 'Players', tasmee_start: 'Start the majlis', tasmee_player: 'Player',
@@ -2912,6 +2921,32 @@ function whisperList() {
     out.sort((a, b) => a.t - b.t);
     return out;
 }
+// ورد الظل: a verse kept at grade 2 or 3, not reviewed for three days and not yet faded,
+// casts a wilting shade on the tree until a quick recitation waters it. Whisper verses
+// (7+ days, solid) have their own card, so the shade is the 3-to-7-day window plus
+// every aging "almost" verse. Oldest first.
+const WILT_AGE_MS = 3 * 24 * 60 * 60 * 1000;
+function wiltingList() {
+    const out = [];
+    for (const [key, raw] of Object.entries(readMastery())) {
+        const entry = masteryEntry(raw);
+        if (!entry.g || entry.g < 2) continue;
+        if (effectiveGrade(raw) !== entry.g) continue; // already faded: the review queue owns it
+        if ((Date.now() - (entry.t || 0)) < WILT_AGE_MS) continue;
+        if (isWhisper(raw)) continue; // the whisper card already carries it
+        const [s, v] = key.split(':').map(Number);
+        out.push({ surah: s, number: v, t: entry.t || 0 });
+    }
+    out.sort((a, b) => a.t - b.t);
+    return out;
+}
+function shadeLine(count) {
+    if (state.uiLang === 'en') return `${count} ${count === 1 ? 'verse longs' : 'verses long'} for a one-minute review`;
+    if (count === 1) return 'آية واحدة تشتاق لمراجعة دقيقة';
+    if (count === 2) return 'آيتان تشتاقان لمراجعة دقيقة';
+    if (count <= 10) return `${arabicNumber(count)} آيات تشتاق لمراجعة دقيقة`;
+    return `${arabicNumber(count)} آية تشتاق لمراجعة دقيقة`;
+}
 // Daily hifz goal: the next memorization target, from the mastery map. The surah you
 // last graded in; its first verse that is not effectively solid. No history: Al-Ikhlas.
 function hifzGoal(chapters) {
@@ -2965,7 +3000,7 @@ function treeStatsLine(stats) {
     return leaves + fruits;
 }
 // Deterministic golden-angle canopy, so the same progress always draws the same tree.
-function buildTreeSVG(stats, big) {
+function buildTreeSVG(stats, big, wilt) {
     const W = 360, H = big ? 420 : 190;
     const cx = 180, groundY = H - 24;
     const ground = `<ellipse cx="${cx}" cy="${groundY + 4}" rx="${big ? 70 : 46}" ry="${big ? 8 : 5}" fill="rgba(216,183,106,.35)"/>`;
@@ -3001,7 +3036,17 @@ function buildTreeSVG(stats, big) {
         const y = cy + Math.sin(a) * r * rx * 0.72;
         fruits += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${big ? 6 : 4}" fill="#d8b76a" stroke="#a8823d" stroke-width="1"/>`;
     }
-    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-hidden="true">${ground}${trunk}${leaves}${fruits}</svg>`;
+    let wiltMarks = '';
+    const w = Math.min(wilt || 0, big ? 12 : 6);
+    for (let i = 0; i < w; i++) {
+        const a = i * 2.399963 + 0.7;
+        const r = 0.25 + 0.6 * ((i * 0.41) % 1);
+        const x = cx + Math.cos(a) * r * rx * 0.9;
+        const y = Math.min(groundY - 8, cy + rx * 0.5 + (i % 3) * (big ? 22 : 12));
+        const deg = 100 + (i % 5) * 14;
+        wiltMarks += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(5 * scale).toFixed(1)}" ry="${(2.2 * scale).toFixed(1)}" transform="rotate(${deg} ${x.toFixed(1)} ${y.toFixed(1)})" fill="#b98a3c" opacity="0.55"/>`;
+    }
+    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-hidden="true">${ground}${trunk}${leaves}${fruits}${wiltMarks}</svg>`;
 }
 let treeSheet = null;
 function closeTreeSheet() {
@@ -3010,14 +3055,24 @@ function closeTreeSheet() {
 function openTreeSheet() {
     closeTreeSheet();
     const stats = hifzTreeStats();
+    const wilt = wiltingList();
     const treeBox = h('div', { class: 'hifz-tree hifz-tree-big' });
-    treeBox.innerHTML = buildTreeSVG(stats, true);
+    treeBox.innerHTML = buildTreeSVG(stats, true, wilt.length);
     const backdrop = h('div', { class: 'theme-sheet-backdrop', onclick: (event) => { if (event.target === backdrop) closeTreeSheet(); } });
     backdrop.append(h('div', { class: 'theme-sheet tree-sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('tree_title') },
         h('h2', { text: t('tree_title') }),
         treeBox,
         h('p', { class: 'tree-stats', text: treeStatsLine(stats) }),
         h('p', { text: t('tree_hint') }),
+        (() => {
+            if (!wilt.length) return null;
+            const first = wilt[0];
+            return h('div', { class: 'shade-block' },
+                h('strong', { text: t('shade_title') }),
+                h('p', { text: shadeLine(wilt.length) }),
+                h('p', { class: 'shade-hint', text: t('shade_hint') }),
+                h('a', { class: 'button button-secondary', href: `#/surah/${first.surah}/${first.number}`, onclick: () => closeTreeSheet() }, t('shade_btn')));
+        })(),
         h('button', { type: 'button', class: 'button info-close', onclick: closeTreeSheet }, t('info_close'))));
     document.body.append(backdrop);
     treeSheet = backdrop;
@@ -5472,15 +5527,17 @@ function paintHome(chapters) {
         }
     }
     const treeStats = hifzTreeStats();
+    const homeWilt = wiltingList();
     const treeMini = h('div', { class: 'hifz-tree' });
-    treeMini.innerHTML = buildTreeSVG(treeStats, false);
+    treeMini.innerHTML = buildTreeSVG(treeStats, false, homeWilt.length);
     view.append(h('div', { class: 'review-card tree-card', role: 'button', tabindex: '0',
         onclick: () => openTreeSheet(),
         onkeydown: (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openTreeSheet(); } } },
         h('div', { class: 'review-card-text' },
             h('strong', { text: t('tree_title') }),
             treeMini,
-            h('p', { text: treeStatsLine(treeStats) }))));
+            h('p', { text: treeStatsLine(treeStats) }),
+            homeWilt.length ? h('p', { class: 'shade-mini', text: t('shade_mini').replace('{count}', arabicNumber(homeWilt.length)) }) : null)));
     const heard = listenStats();
     view.append(h('div', { class: 'review-card listen-card' },
         h('div', { class: 'review-card-text' },
