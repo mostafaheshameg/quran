@@ -1135,6 +1135,9 @@ html[data-face="modern"] .avatar-btn { border-radius: 14px; }
 .hifz-hint { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; padding: 10px 14px; border-radius: var(--radius); background: color-mix(in srgb, var(--accent) 8%, var(--bg)); color: var(--accent); font-size: 13px; font-weight: 700; }
 .hifz-hint svg { width: 16px; height: 16px; flex: none; }
 .hifz-hint[hidden] { display: none; }
+.cloze-btn { display: none; }
+.verses.hifz .cloze-btn { display: inline-flex; }
+.cloze-gap { display: inline-block; min-width: 46px; padding: 0 10px; margin: 0 2px; border: 1.5px dashed var(--accent); border-radius: 8px; background: color-mix(in srgb, var(--accent) 8%, transparent); color: var(--accent); font: inherit; cursor: pointer; }
 .hifz-all-btn { margin-inline-start: auto; border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); background: none; color: var(--accent); border-radius: 999px; padding: 4px 12px; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; flex: none; }
 
 .heat {
@@ -1386,6 +1389,7 @@ const STR = {
         notify_ayah: 'آية اليوم', notify_wird: 'تذكير الورد اليومي', notify_prayer: 'مواقيت الصلاة', notify_kahf: 'تذكير سورة الكهف',
         st_settings: 'الإعدادات',        st_settings_note: 'تُحفظ كلها على جهازك',        st_reading: 'القراءة',        st_font: 'حجم خط الآيات',        st_tafsir_sec: 'التفسير',        st_tafsir_btn: 'زر التفسير في السورة',
         search_results: 'نتائج البحث',
+        cloze_btn: 'اخفِ كلمة', cloze_reveal: 'اضغط لإظهار الكلمة',
         recent_searches: 'بحثت سابقًا عن',
         info_surah: 'عن السورة', info_meaning: 'المعنى', info_rev_order: 'ترتيب النزول', info_rev_place: 'مكان النزول', info_verses: 'عدد الآيات', info_pages: 'الصفحات', info_close: 'إغلاق',
         cont_from_page: 'تابع من صفحة', cont_from_juz: 'تابع من الجزء',
@@ -1507,6 +1511,7 @@ const STR = {
         notify_ayah: 'Verse of the day', notify_wird: 'Daily wird reminder', notify_prayer: 'Prayer times', notify_kahf: 'Surah Al-Kahf reminder',
         st_settings: 'Settings',        st_settings_note: 'All saved on your device',        st_reading: 'Reading',        st_font: 'Verse font size',        st_tafsir_sec: 'Tafsir',        st_tafsir_btn: 'Tafsir button in the surah',
         search_results: 'Search results',
+        cloze_btn: 'Hide a word', cloze_reveal: 'Tap to show the word',
         recent_searches: 'Recent searches',
         info_surah: 'About this surah', info_meaning: 'Meaning', info_rev_order: 'Revelation order', info_rev_place: 'Revelation place', info_verses: 'Verses', info_pages: 'Pages', info_close: 'Close',
         cont_from_page: 'Continue from page', cont_from_juz: 'Continue from juz',
@@ -2653,6 +2658,36 @@ async function loadWords(id, surah) {
     if (!surah.verses.some((verse) => verse.words && verse.words.length)) throw new Error('words');
 }
 
+// Word-level cloze (أكمل الآية): blanks one word of a verse so a memorizer can test themselves.
+// Display-only — the text is rebuilt from the untouched API string on reset.
+function toggleCloze(row, verse) {
+    const p = row.querySelector('.ayah-text');
+    if (!p) return;
+    const numBtn = p.querySelector('.ayah-num');
+    if (p.dataset.clozed) {
+        delete p.dataset.clozed;
+        p.replaceChildren(verse.text, ' ');
+        if (numBtn) p.append(numBtn);
+        return;
+    }
+    const tokens = verse.text.split(/\s+/).filter(Boolean);
+    if (tokens.length < 3) return;
+    row.classList.add('revealed');
+    const idx = 1 + Math.floor(Math.random() * (tokens.length - 1)); // never the first word
+    const gap = h('button', {
+        type: 'button', class: 'cloze-gap', 'aria-label': t('cloze_reveal'),
+        onclick: (event) => { event.stopPropagation(); gap.replaceWith(document.createTextNode(tokens[idx])); },
+    }, '···');
+    p.dataset.clozed = '1';
+    const parts = [];
+    tokens.forEach((tok, i) => {
+        if (i === idx) parts.push(gap, ' ');
+        else parts.push(tok, ' ');
+    });
+    p.replaceChildren(...parts);
+    if (numBtn) p.append(numBtn);
+}
+
 function applyWords(row, verse, on) {
     const p = row.querySelector('.ayah-text');
     if (!p) return;
@@ -3383,7 +3418,12 @@ function paintPage(n, page, failed) {
                         type: 'button', class: 'ayah-share',
                         'aria-label': `مشاركة الآية ${arabicNumber(verse.number)}`,
                         onclick: () => shareVerse(chapterLike, verse),
-                    }, icon(ICONS.share), h('span', { text: t('ayah_share') })))),
+                    }, icon(ICONS.share), h('span', { text: t('ayah_share') })),
+                    h('button', {
+                        type: 'button', class: 'ayah-share cloze-btn',
+                        'aria-label': t('cloze_btn'),
+                        onclick: (event) => { event.stopPropagation(); toggleCloze(row, verse); },
+                    }, icon(ICONS.eye), h('span', { text: t('cloze_btn') })))),
             rowTafsir);
         verses.append(row);
     }
@@ -4458,6 +4498,11 @@ function paintReader(id, surah, failed) {
             'aria-label': `نسخ الآية ${arabicNumber(verse.number)}`,
             onclick: () => copyVerse(chapter, verse),
         }, icon(ICONS.copy), h('span', { text: t('ayah_copy') }));
+        const clozeButton = h('button', {
+            type: 'button', class: 'ayah-share cloze-btn',
+            'aria-label': t('cloze_btn'),
+            onclick: (event) => { event.stopPropagation(); toggleCloze(row, verse); },
+        }, icon(ICONS.eye), h('span', { text: t('cloze_btn') }));
         const row = h('div', {
             class: `ayah${position === verse.number ? ' is-marked' : ''}`,
             'data-num': verse.number,
@@ -4496,6 +4541,7 @@ function paintReader(id, surah, failed) {
                     h('span', { 'data-play-label': '', text: t('listen') })),
                 copyButton,
                 shareButton,
+                clozeButton,
                 tafsirButton)),
             tafsirOn ? tafsirPanel : null);
         verses.append(row);
@@ -4853,6 +4899,11 @@ function paintJuz(n, juz, failed) {
             'aria-label': `نسخ الآية ${arabicNumber(verse.number)}`,
             onclick: () => copyVerse({ id: verse.surah, name_arabic: surahNameOf(juz.chapters, verse.surah) }, verse),
         }, icon(ICONS.copy), h('span', { text: t('ayah_copy') }));
+        const clozeButton = h('button', {
+            type: 'button', class: 'ayah-share cloze-btn',
+            'aria-label': t('cloze_btn'),
+            onclick: (event) => { event.stopPropagation(); toggleCloze(row, verse); },
+        }, icon(ICONS.eye), h('span', { text: t('cloze_btn') }));
         const row = h('div', { class: 'ayah', 'data-num': verse.number, 'data-key': verse.key,
             onclick: (event) => {
                 if (!verses.classList.contains('hifz')) return;
@@ -4887,6 +4938,7 @@ function paintJuz(n, juz, failed) {
                         h('span', { 'data-play-label': '', text: t('listen') })),
                     copyButton,
                     shareButton,
+                    clozeButton,
                     tafsirButton)),
             tafsirOn ? tafsirPanel : null);
         verses.append(row);
