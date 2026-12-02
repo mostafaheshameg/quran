@@ -994,7 +994,7 @@ html[dir='rtl'] .result-arrow { display: inline-block; transform: scaleX(-1); }
 
 .prayer-card {
     display: flex; align-items: center; justify-content: space-between; gap: 12px;
-    margin-top: 14px; padding: 13px 16px;
+    margin: 14px 0 12px; padding: 13px 16px;
     border: 1px solid var(--line); border-radius: var(--radius);
     background: var(--surface); box-shadow: var(--shadow);
     color: inherit; text-decoration: none;
@@ -1195,6 +1195,7 @@ html[data-face="modern"] .avatar-btn { border-radius: 14px; }
 .reciter-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .reciter-chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border: 1px solid var(--line); border-radius: 999px; font-size: 11.5px; font-weight: 700; }
 .reciter-dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+.majlis-line { margin: 8px 0 0; font-weight: 700; font-size: 13px; color: #b07d10; }
 .bridge-backdrop { position: fixed; inset: 0; z-index: 70; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.45); padding: 20px; }
 .bridge-card { background: var(--bg); border: 1px solid color-mix(in srgb, #b07d10 45%, var(--line)); border-radius: 18px; padding: 22px 18px; text-align: center; max-width: 330px; width: 100%; display: grid; gap: 10px; box-shadow: 0 18px 50px rgba(0,0,0,.25); }
 .bridge-line { margin: 0; font-weight: 700; }
@@ -1470,7 +1471,7 @@ const STR = {
         tab_surahs: 'السور', tab_prayer: 'الصلاة', tab_continue: 'متابعة', tab_account: 'حسابي', tab_signin: 'تسجيل دخول',
         listen_surah: 'استمع للسورة', listen_page: 'استمع للصفحة', listen_juz: 'استمع للجزء', listen: 'استمع',
         pause: 'إيقاف مؤقت', resume: 'استئناف', resume_rec: 'استئناف التلاوة',
-        repeat: 'تكرار', hifz: 'وضع الحفظ', words: 'معاني الكلمات (بالإنجليزية)',
+        repeat: 'تكرار', hifz: 'وضع الحفظ', words: 'معاني الكلمات بالإنجليزية',
         tools: 'أدوات السورة', ayah_copy: 'نسخ', ayah_share: 'مشاركة',
         all_surahs: 'كل السور', surah_word: 'سورة', page_word: 'الصفحة',
         bm_title: 'المواضع المحفوظة', bm_verse: 'الآية', bm_delete: 'حذف', trans_none: 'بدون ترجمة',
@@ -1507,6 +1508,7 @@ const STR = {
         harvest_btn: 'شارك حصيلة أسبوعك',
         badge_done: 'أتقنتَها كاملة',
         notify_night: 'همسة ما قبل النوم', notify_night_note: 'قبل النوم: آية واحدة — الأضعف في حفظك — لتثبيتها في الذاكرة',
+        majlis_line: 'مجلسك هذا الأسبوع كان مع {surah} بصوت {reciter}',
         bridge_done: 'أتممتَ', bridge_next: 'الآن', bridge_skip: 'تابع الآن',
         listen_title: 'رفيق الاستماع', listen_heard: 'استمعتَ إلى', listen_empty: 'استمع لأي آية حتى نهايتها لتبدأ ختمة استماعك',
         mode_q: 'كيف تلوْتَها؟', mode_recall: 'من ذاكرتي', mode_follow: 'باتباع النص', mode_recall_done: 'سُجّلت: تسميع من الذاكرة', mode_follow_done: 'سُجّلت تتبعًا — تُحسب إتقانًا كاملًا حين تتلوها من ذاكرتك',
@@ -1654,6 +1656,7 @@ const STR = {
         harvest_btn: 'Share your weekly harvest',
         badge_done: 'Fully memorized',
         notify_night: 'Bedtime whisper', notify_night_note: 'Before sleep: one verse, the weakest in your memorization, to lock it in overnight',
+        majlis_line: 'Your majlis this week was with {surah}, in the voice of {reciter}',
         bridge_done: 'You finished', bridge_next: 'Next', bridge_skip: 'Continue now',
         listen_title: 'Listening companion', listen_heard: 'Listened to', listen_empty: 'Play any verse to its end to start your listening khatma',
         mode_q: 'How did you recite it?', mode_recall: 'From memory', mode_follow: 'Reading along', mode_recall_done: 'Saved: recalled from memory', mode_follow_done: 'Saved as reading along — it counts as fully mastered once you recite it from memory',
@@ -3423,7 +3426,45 @@ function markListened(key) {
         map[state.reciter] = [...mine];
         localStorage.setItem(LISTEN_RECITER_KEY, JSON.stringify(map));
     } catch (error) { /* storage may be off */ }
+    logListened(key);
 }
+const LISTEN_LOG_KEY = 'quran.listenlog.v1';
+function logListened(key) {
+    try {
+        const cutoff = Date.now() - 8 * 24 * 60 * 60 * 1000;
+        const log = (JSON.parse(localStorage.getItem(LISTEN_LOG_KEY) || '[]') || [])
+            .filter((item) => item && item.k && (item.t || 0) >= cutoff)
+            .slice(-400);
+        log.push({ k: key, r: state.reciter, t: Date.now() });
+        localStorage.setItem(LISTEN_LOG_KEY, JSON.stringify(log));
+    } catch (error) { /* storage may be off */ }
+}
+// Weekly listening majlis: the surah heard most this week, and the voice it was heard in.
+function majlisPick() {
+    let log = [];
+    try { log = JSON.parse(localStorage.getItem(LISTEN_LOG_KEY) || '[]') || []; } catch (error) { return null; }
+    const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+    const bySurah = new Map();
+    for (const item of log) {
+        if (!item || !item.k || (item.t || 0) < weekAgo) continue;
+        const surah = Number(item.k.split(':')[0]);
+        if (!surah) continue;
+        const bucket = bySurah.get(surah) || { count: 0, voices: new Map() };
+        bucket.count += 1;
+        bucket.voices.set(item.r, (bucket.voices.get(item.r) || 0) + 1);
+        bySurah.set(surah, bucket);
+    }
+    let best = null;
+    for (const [surah, bucket] of bySurah) {
+        if (!best || bucket.count > best.count) best = { surah, count: bucket.count, voices: bucket.voices };
+    }
+    if (!best) return null;
+    let voice = null, voiceCount = -1;
+    for (const [id, count] of best.voices) { if (count > voiceCount) { voice = id; voiceCount = count; } }
+    const reciter = RECITERS.find((item) => item.id === Number(voice));
+    return { surah: best.surah, count: best.count, reciterName: reciter ? reciter.name : '' };
+}
+
 function reciterListenStats() {
     let map = {};
     try { map = JSON.parse(localStorage.getItem(LISTEN_RECITER_KEY) || '{}') || {}; } catch (error) { map = {}; }
@@ -4927,6 +4968,13 @@ function paintHome(chapters) {
                 return h('div', { class: 'reciter-row' }, voices.map((voice, i) => h('span', { class: 'reciter-chip' },
                     h('span', { class: 'reciter-dot', style: `background:${dots[i % dots.length]}` }),
                     h('span', { text: `${voice.name} · ${arabicNumber(voice.count)}` }))));
+            })(),
+            (() => {
+                if (!heard.heard || new Date().getDay() !== 5) return null;
+                const majlis = majlisPick();
+                if (!majlis) return null;
+                const surahName = `${t('surah_word')} ${surahNameOf(chapters, majlis.surah)}`;
+                return h('p', { class: 'majlis-line', text: t('majlis_line').replace('{surah}', surahName).replace('{reciter}', majlis.reciterName) });
             })())));
     loadDailyVerse().then((daily) => {
         if (!daily) throw new Error('daily');
@@ -5213,6 +5261,7 @@ async function showMasteryMap() {
         const cell = h('a', {
             class: 'map-cell' + (ratio >= 1 ? ' is-full' : ratio > 0 ? ' is-part' : ''),
             href: `#/surah/${ch.id}/1`,
+            title: ch.name_arabic,
             'aria-label': `${ch.name_arabic} ${Math.round(ratio * 100)}%`,
         }, h('span', { text: arabicNumber(ch.id) }));
         if (ratio > 0 && ratio < 1) cell.style.setProperty('--fill', `${Math.round(ratio * 100)}%`);
