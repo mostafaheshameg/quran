@@ -3,9 +3,11 @@
 // App shell and Quran data are cached separately: the shell updates with the app, the data keeps every
 // surah and recitation a reader has already opened so the app works with no connection.
 
-const VERSION = 'quran-v101';
+const VERSION = 'quran-v102';
 const SHELL = `${VERSION}-shell`;
-const DATA = `${VERSION}-data`;
+// The data cache has a fixed name so downloaded surahs and recitations survive every
+// app update; older per-version data caches are migrated below, then purged.
+const DATA = 'quran-data';
 const SHELL_FILES = [
     './',
     './index.html',
@@ -25,12 +27,34 @@ self.addEventListener('install', (event) => {
     );
 });
 
+async function migrateDataCaches(keys) {
+    // One-time move: surahs and recitations saved by older versions (quran-vN-data)
+    // are copied into the fixed data cache, then the old cache is deleted.
+    const target = await caches.open(DATA);
+    for (const key of keys) {
+        if (!key.endsWith('-data') || key === DATA) continue;
+        try {
+            const oldCache = await caches.open(key);
+            const requests = await oldCache.keys();
+            for (const request of requests) {
+                if (await target.match(request)) continue;
+                const response = await oldCache.match(request);
+                if (response) await target.put(request, response);
+            }
+        } catch (error) { /* a failed copy must not block activation */ }
+        await caches.delete(key);
+    }
+}
+
 self.addEventListener('activate', (event) => {
     event.waitUntil(
         caches.keys()
-            // Old shell caches are purged, but downloaded surahs and recitations ('-data') survive
-            // an app update: they are exactly what a reader expects to keep offline.
-            .then((keys) => Promise.all(keys.filter((key) => !key.startsWith(VERSION) && !key.endsWith('-data')).map((key) => caches.delete(key))))
+            .then(async (keys) => {
+                await migrateDataCaches(keys);
+                // Old shell caches are purged; the fixed '-data' cache survives every update:
+                // it is exactly what a reader expects to keep offline.
+                await Promise.all(keys.filter((key) => key !== SHELL && key !== DATA && !key.endsWith('-data')).map((key) => caches.delete(key)));
+            })
             .then(() => self.clients.claim()),
     );
 });

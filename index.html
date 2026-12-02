@@ -792,8 +792,8 @@ html[dir='rtl'] .result-arrow { display: inline-block; transform: scaleX(-1); }
 .setting-value { min-width: 36px; text-align: center; font-size: 13px; color: var(--muted); }
 .switch {
     position: relative;
-    width: 46px;
-    height: 26px;
+    width: 52px;
+    height: 30px;
     flex: 0 0 auto;
     border: 1px solid var(--line);
     border-radius: 999px;
@@ -806,16 +806,16 @@ html[dir='rtl'] .result-arrow { display: inline-block; transform: scaleX(-1); }
     position: absolute;
     top: 2px;
     inset-inline-start: 2px;
-    width: 20px;
-    height: 20px;
+    width: 24px;
+    height: 24px;
     border-radius: 50%;
     background: var(--surface);
     box-shadow: var(--shadow);
     transition: transform .2s ease;
 }
 .switch[aria-checked='true'] { background: var(--brand); border-color: var(--brand); }
-.switch[aria-checked='true']::after { transform: translateX(-20px); }
-[dir='ltr'] .switch[aria-checked='true']::after { transform: translateX(20px); }
+.switch[aria-checked='true']::after { transform: translateX(-22px); }
+[dir='ltr'] .switch[aria-checked='true']::after { transform: translateX(22px); }
 .theme-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 10px 16px 16px; }
 .theme-cell {
     display: flex;
@@ -1209,7 +1209,7 @@ html[data-face="modern"] .avatar-btn { border-radius: 14px; }
 .act-scroll { overflow-x: auto; padding: 4px 2px 8px; }
 .act-grid { display: flex; gap: 3px; width: max-content; margin: 0 auto; direction: ltr; }
 .act-col { display: grid; gap: 3px; }
-.act-cell { width: 11px; height: 11px; border-radius: 3px; border: 1px solid var(--line); background: var(--surface); padding: 0; cursor: pointer; }
+.act-cell { width: 14px; height: 14px; border-radius: 4px; border: 1px solid var(--line); background: var(--surface); padding: 0; cursor: pointer; }
 .act-cell.act-empty { visibility: hidden; }
 .act-cell.act-1 { background: var(--brand-2); border-color: var(--brand-2); }
 .act-detail { margin: 10px 0 0; font-size: 13px; font-weight: 700; color: var(--muted); min-height: 18px; }
