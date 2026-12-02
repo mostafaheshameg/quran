@@ -1176,6 +1176,14 @@ html[data-face="modern"] .avatar-btn { border-radius: 14px; }
 .hifz-tree svg { display: block; width: 100%; height: auto; margin: 6px 0 2px; }
 .hifz-tree-big svg { max-height: 46vh; }
 .tree-stats { font-weight: 700; }
+.map-link { font-size: 12px; font-weight: 800; color: #b07d10; text-decoration: underline; }
+.map-title { margin: 8px 0 0; }
+.map-hint { color: color-mix(in srgb, currentColor 70%, transparent); font-size: 13px; }
+.map-counts { font-weight: 700; font-size: 13px; }
+.map-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin: 6px 0 16px; }
+.map-cell { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border: 1px solid var(--line); border-radius: 8px; font-size: 12px; font-weight: 700; color: inherit; text-decoration: none; }
+.map-cell.is-part { background: linear-gradient(to top, color-mix(in srgb, var(--brand-2) 55%, var(--bg)) var(--fill, 0%), transparent var(--fill, 0%)); border-color: color-mix(in srgb, var(--brand-2) 45%, var(--line)); }
+.map-cell.is-full { background: color-mix(in srgb, var(--brand-2) 75%, var(--bg)); border-color: #b07d10; }
 .recite-out { display: block; width: 100%; font-size: 12px; font-weight: 700; color: var(--muted); order: 9; }
 .sim-note { display: none; width: 100%; order: 10; font-size: 12.5px; }
 .sim-note:not(:empty) { display: block; margin-top: 6px; padding: 8px 10px; border-radius: var(--radius); background: color-mix(in srgb, #b07d10 8%, var(--bg)); border: 1px solid color-mix(in srgb, #b07d10 30%, var(--line)); }
@@ -1481,6 +1489,7 @@ const STR = {
         plan_btn: 'خطّط لختمة الحفظ', plan_active: 'ختمة الحفظ', plan_change: 'غيّر', plan_stop: 'إيقاف الخطة', plan_eta: 'الإتمام المتوقع', plan_done: 'أتممتَ حفظ القرآن كاملًا، تقبّل الله', plan_one: 'آية', plan_many: 'آيات', plan_daily: 'يوميًا',
         pray_review_title: 'راجعها في صلاتك', pray_review_hint: 'اقرأها في سنّتك أو قيامك لتثبيتها في الذاكرة', pray_review_verses: 'الآيات', pray_review_open: 'افتحها',
         harvest_btn: 'شارك حصيلة أسبوعك',
+        map_title: 'خريطة المصحف', map_open: 'الخريطة', map_hint: 'كل مربع سورة؛ يمتلئ كلما أتقنتَ آياتها، والإطار الذهبي سورة مكتملة.', map_counts: 'مكتملة: {done} · بدأتَها: {started}',
         tree_title: 'شجرة الحفظ', tree_hint: 'كل آية تتقنها ورقة، وكل سورة تكملها ثمرة. شجرتك تنمو معك.', tree_empty: 'احفظ أول آية لتنبت شجرتك',
         review_title: 'راجع قبل أن تنسى', review_fading: 'آيات تحتاج مراجعة', review_open: 'ابدأ الجلسة',
         recite_test: 'اختبر تلاوتك', recite_listening: 'أستمع… تلوَ الآية', recite_no_support: 'التعرّف على الصوت غير متوفر في هذا المتصفح، قيّم نفسك بالأزرار', recite_offline: 'التعرّف على الصوت يحتاج اتصالًا بالإنترنت، قيّم نفسك بالأزرار', recite_error: 'تعذّر الاستماع بوضوح، حاول مرة أخرى', recite_result_right: 'تلاوة صحيحة', recite_result_almost: 'قريبة، راجع الكلمات الناقصة', recite_result_wrong: 'تحتاج مراجعة', recite_missed: 'كلمات لم تُسمع:',
@@ -1621,6 +1630,7 @@ const STR = {
         plan_btn: 'Plan your hifz khatma', plan_active: 'Hifz khatma', plan_change: 'Change', plan_stop: 'Stop the plan', plan_eta: 'Projected completion', plan_done: 'You have memorized the entire Quran', plan_one: 'verse', plan_many: 'verses', plan_daily: 'daily',
         pray_review_title: 'Review it in prayer', pray_review_hint: 'Recite it in your sunnah or qiyam to lock it into memory', pray_review_verses: 'verses', pray_review_open: 'Open',
         harvest_btn: 'Share your weekly harvest',
+        map_title: 'Mushaf map', map_open: 'Map', map_hint: 'Each square is a surah; it fills as you master its verses, and a gold frame means complete.', map_counts: 'Complete: {done} · Started: {started}',
         tree_title: 'Memorization tree', tree_hint: 'Every mastered verse is a leaf; every completed surah is a fruit. Your tree grows with you.', tree_empty: 'Memorize your first verse and your tree will sprout',
         review_title: 'Review before you forget', review_fading: 'Verses needing review', review_open: 'Start the session',
         recite_test: 'Test my recitation', recite_listening: 'Listening… recite the verse', recite_no_support: 'Speech recognition is not available in this browser, grade yourself below', recite_offline: 'Speech recognition needs an internet connection, grade yourself below', recite_error: 'Could not hear you clearly, try again', recite_result_right: 'Correct recitation', recite_result_almost: 'Close, review the missed words', recite_result_wrong: 'Needs review', recite_missed: 'Words not heard:',
@@ -2763,7 +2773,7 @@ function hifzGoal(chapters) {
 // Whole-mushaf mastery meter: effectively-solid verses out of all 6,236, plus this
 // week's newly solid verses (graded solid within 7 days). From the mastery map we keep.
 // Memorization tree: leaves are solid verses, fruits are fully solid surahs.
-function hifzTreeStats() {
+function solidCountsBySurah() {
     const solidBySurah = new Map();
     for (const [key, raw] of Object.entries(readMastery())) {
         const entry = masteryEntry(raw);
@@ -2771,8 +2781,11 @@ function hifzTreeStats() {
         const cid = Number(key.split(':')[0]);
         solidBySurah.set(cid, (solidBySurah.get(cid) || 0) + 1);
     }
+    return solidBySurah;
+}
+function hifzTreeStats() {
     let leaves = 0, fruits = 0;
-    for (const [cid, count] of solidBySurah) {
+    for (const [cid, count] of solidCountsBySurah()) {
         leaves += count;
         if (count >= VERSE_COUNTS[cid - 1]) fruits += 1;
     }
@@ -4672,6 +4685,7 @@ function paintHome(chapters) {
     view.append(h('div', { class: 'mastery-meter' },
         h('div', { class: 'meter-head' },
             h('strong', { text: t('meter_title') }),
+            h('a', { class: 'map-link', href: '#/map' }, t('map_open')),
             h('span', { class: 'meter-nums', text: `${arabicNumber(meter.solid)} ${t('meter_of')} ${arabicNumber(meter.total)}` })),
         h('div', { class: 'meter-bar' },
             h('div', { class: 'meter-fill', style: `width:${Math.min(100, Math.max(meter.solid ? 1 : 0, (meter.solid / meter.total) * 100))}%` })),
@@ -4997,6 +5011,42 @@ function buildSimilarCard(chapters, surahId, verse, entry) {
             h('button', { type: 'button', class: 'button button-secondary',
                 onclick: () => renderPairDrill(drillBox, surahId, verse, sim, () => paintChip()) }, t('drill_pair_btn'))),
         drillBox);
+}
+
+// Mushaf map: one cell per surah, filling with the share of its verses you have solidified.
+async function showMasteryMap() {
+    const mine = ++token;
+    stopAudio();
+    document.title = t('map_title');
+    app.replaceChildren(loadingBox(t('loading')));
+    const chapters = await loadChapters();
+    if (mine !== token) return;
+    const counts = solidCountsBySurah();
+    const view = h('div', { class: 'view reader' });
+    renderTabBar('home');
+    const grid = h('div', { class: 'map-grid' });
+    let started = 0, done = 0;
+    for (const ch of chapters) {
+        const solid = counts.get(ch.id) || 0;
+        const total = ch.verses_count || VERSE_COUNTS[ch.id - 1] || 0;
+        const ratio = total ? solid / total : 0;
+        if (ratio >= 1) done += 1;
+        else if (ratio > 0) started += 1;
+        const cell = h('a', {
+            class: 'map-cell' + (ratio >= 1 ? ' is-full' : ratio > 0 ? ' is-part' : ''),
+            href: `#/surah/${ch.id}/1`,
+            'aria-label': `${ch.name_arabic} ${Math.round(ratio * 100)}%`,
+        }, h('span', { text: arabicNumber(ch.id) }));
+        if (ratio > 0 && ratio < 1) cell.style.setProperty('--fill', `${Math.round(ratio * 100)}%`);
+        grid.append(cell);
+    }
+    view.append(
+        h('nav', { class: 'nav' }, h('a', { class: 'nav-link', href: '#/' }, t('all_surahs'))),
+        h('h2', { class: 'map-title', text: t('map_title') }),
+        h('p', { class: 'map-hint', text: t('map_hint') }),
+        h('p', { class: 'map-counts', text: t('map_counts').replace('{done}', arabicNumber(done)).replace('{started}', arabicNumber(started)) }),
+        grid);
+    app.replaceChildren(view);
 }
 
 async function showSimilars() {
@@ -7203,6 +7253,10 @@ function route() {
     }
     if (hash === 'similars') {
         showSimilars();
+        return;
+    }
+    if (hash === 'map') {
+        showMasteryMap();
         return;
     }
     const searchMatch = /^search\/(.+)$/.exec(hash);
