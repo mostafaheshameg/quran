@@ -1164,7 +1164,7 @@ html[data-face="modern"] .avatar-btn { border-radius: 14px; }
 .review-card-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; flex: 1 1 100%; }
 .goal-card { background: color-mix(in srgb, var(--accent) 10%, var(--bg)); border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); }
 .mastery-meter { margin: 0 0 12px; padding: 12px 16px; border-radius: var(--radius); border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line)); background: var(--bg); }
-.meter-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.meter-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
 .meter-head strong { font-size: 13.5px; color: var(--accent); }
 .meter-nums { font-size: 12.5px; font-weight: 800; color: var(--muted); }
 .meter-bar { height: 6px; border-radius: 999px; background: color-mix(in srgb, var(--accent) 15%, var(--bg)); overflow: hidden; }
@@ -1193,13 +1193,19 @@ html[data-face="modern"] .avatar-btn { border-radius: 14px; }
 .daily-card { background: color-mix(in srgb, var(--brand) 8%, var(--bg)); border-color: color-mix(in srgb, var(--brand) 30%, var(--line)); }
 .daily-streak { color: #b07d10; font-weight: 700; }
 .daily-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.story-list { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; align-items: stretch; }
+.story-chip { text-align: start; white-space: normal; }
+.story-chip.is-off { opacity: 0.45; border-style: dashed; }
+.story-share { align-self: center; margin-top: 4px; }
+.pace-note { font-size: 0.8em; opacity: 0.7; }
+.daily-row .mode-chip:disabled { opacity: 0.45; }
 .hifz-tree { position: relative; overflow: hidden; }
 .rain-drop { position: absolute; width: 2px; height: 10px; border-radius: 2px; background: linear-gradient(#8fb8d8, transparent); opacity: 0; pointer-events: none; animation: rain-fall 1.4s ease-in forwards; }
 @keyframes rain-fall { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 0.85; } 100% { transform: translateY(130px); opacity: 0; } }
 .hifz-tree-big .rain-drop { animation-name: rain-fall-big; }
 @keyframes rain-fall-big { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 0.85; } 100% { transform: translateY(260px); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .rain-drop { animation: none; opacity: 0.5; } }
-.map-link { font-size: 12px; font-weight: 800; color: #b07d10; text-decoration: underline; }
+.map-link { font-size: 13px; font-weight: 800; color: #b07d10; text-decoration: none; display: inline-flex; align-items: center; min-height: 36px; padding: 4px 12px; border: 1px solid color-mix(in srgb, #b07d10 45%, var(--line)); border-radius: 999px; }
 .act-scroll { overflow-x: auto; padding: 4px 2px 8px; }
 .act-grid { display: flex; gap: 3px; width: max-content; margin: 0 auto; direction: ltr; }
 .act-col { display: grid; gap: 3px; }
@@ -1569,8 +1575,12 @@ const STR = {
         shade_title: 'ورد الظل', shade_btn: 'اسقِ الشجرة بصوتك', shade_mini: 'ظل يذبل · {count}',
         echo_btn: 'صدى المسجد', echo_stop: 'أوقف الصدى', echo_you: 'صوتك…', echo_reciter: 'القارئ…',
         pace_title: 'ميزان الوقع', pace_close: 'وقعك قريب من وقع القارئ', pace_you: 'وقعك', pace_reciter: 'وقع القارئ',
+        pace_note: 'تقدير من زمن الاستماع، وقد يتأثر بتأخر التعرّف على الصوت',
         pace_faster: 'أسرع من القارئ بنحو {n}٪ — الترتيل يحب التمهل', pace_slower: 'أبطأ من القارئ بنحو {n}٪ — تمهّل جميل، حافظ على اتساقه',
         daily_title: 'مقطع اليوم', daily_listen: 'استمع أولًا', daily_recite: 'ردد من حفظك',
+        story_link: 'سيرتك', story_title: 'سيرة حفظك', story_share: 'شارك بطاقتك',
+        story_hint: 'كل ما تراه محسوب على جهازك فقط، ولا يُرفع منه شيء. اضغط أي سطر لإظهاره في البطاقة أو إخفائه عنها.',
+        story_empty: 'ابدأ رحلتك مع القرآن، وستُكتب سيرتك هنا.', story_none: 'فعّل سطرًا واحدًا على الأقل لتظهر في البطاقة',
         daily_done: 'تم مقطع اليوم', daily_share: 'شارك سلسلتك', daily_share_text: 'سلسلتي في مقطع اليوم:',
         echo_hint: 'اسمع صوتك ثم صوت القارئ للآية نفسها، كأنك تردد في مسجد خالٍ.',
         shade_hint: 'آيات لم تراجعها منذ ثلاثة أيام تُلقي ظلها على الشجرة، حتى ترويها بقراءتها من حفظك.',
@@ -1763,8 +1773,12 @@ const STR = {
         shade_title: 'Wilting shade', shade_btn: 'Water the tree with your voice', shade_mini: 'Wilting shade · {count}',
         echo_btn: 'Mosque echo', echo_stop: 'Stop the echo', echo_you: 'Your voice…', echo_reciter: 'The reciter…',
         pace_title: 'Pace balance', pace_close: "Your pace is close to the reciter's", pace_you: 'Your pace', pace_reciter: "The reciter's pace",
+        pace_note: 'Estimated from listening time; recognizer latency included',
         pace_faster: 'about {n}% faster than the reciter — tarteel loves calm', pace_slower: 'about {n}% slower than the reciter — a beautiful calm, keep it steady',
         daily_title: 'Clip of the day', daily_listen: 'Listen first', daily_recite: 'Recite from memory',
+        story_link: 'Your story', story_title: 'Your Quran story', story_share: 'Share your card',
+        story_hint: 'Everything here is computed on your device only; nothing is uploaded. Tap any line to show it on the card or hide it.',
+        story_empty: 'Start your journey with the Quran and your story will be written here.', story_none: 'Turn at least one line on for the card',
         daily_done: "Today's clip is done", daily_share: 'Share your streak', daily_share_text: 'My daily Quran clip streak:',
         echo_hint: 'Hear your own voice, then the reciter on the same verse, like an empty mosque echoing back.',
         shade_hint: 'Verses unreviewed for three days cast their shade on the tree until you water them by reciting from memory.',
@@ -2983,7 +2997,9 @@ function dailyClipPick() {
         const count = VERSE_COUNTS[s - 1] || 0;
         for (let v = 1; v <= count; v += 1) pool.push({ surah: s, number: v });
     }
-    const day = Math.floor(Date.now() / 86400000);
+    // Local civil day, so the clip rolls at local midnight, not 2 AM in Cairo.
+    const now = new Date();
+    const day = Math.floor((now.getTime() - now.getTimezoneOffset() * 60000) / 86400000);
     return { ...pool[(day * 2654435761) % pool.length], day };
 }
 function dailyStreakRead() {
@@ -3064,7 +3080,13 @@ async function paintDailyCard(card, pick) {
     const reciteBtn = h('button', { type: 'button', class: 'mode-chip' }, t('daily_recite'));
     reciteBtn.onclick = (event) => {
         event.stopPropagation();
+        if (dailyAudio) { dailyAudio.pause(); dailyAudio = null; listenBtn.textContent = t('daily_listen'); }
+        listenBtn.disabled = true; // visibly off while the mic session runs
+        const restore = () => { listenBtn.disabled = false; };
+        const guard = setInterval(() => { if (reciteBtn.textContent === t('daily_recite')) { clearInterval(guard); restore(); } }, 600);
         tasmeeListen(verse.text, reciteBtn, out, (p) => {
+            clearInterval(guard);
+            restore();
             if (p >= 60) {
                 const next = dailyStreakSave(pick.day);
                 markActivity();
@@ -3639,7 +3661,7 @@ function testRecitation(surahId, verse, btn, out, applyGrade, chain) {
     const showPace = () => {
         if (!verse.audio) return;
         const speakMs = firstHeardAt ? Math.max(0, lastHeardAt - firstHeardAt) : 0;
-        if (speakMs < 1200) return;
+        if (speakMs < 2000) return; // too short to say anything honest about pace
         const probe = new Audio();
         probe.preload = 'metadata';
         probe.onloadedmetadata = () => {
@@ -3647,14 +3669,17 @@ function testRecitation(surahId, verse, btn, out, applyGrade, chain) {
             probe.removeAttribute('src');
             if (!recMs || !Number.isFinite(recMs)) return;
             const ratio = speakMs / recMs;
-            const diffPct = Math.round(((ratio - 1) * 100) / 5) * 5;
+            // Coarse on purpose: the window carries recognizer latency, so only a clear
+            // gap (15%+) is ever called faster or slower, and only in round tens.
+            const diffPct = Math.round(((ratio - 1) * 100) / 10) * 10;
             const abs = Math.abs(diffPct);
-            const line = abs <= 10 ? t('pace_close')
+            const line = abs <= 15 ? t('pace_close')
                 : diffPct > 0 ? t('pace_slower').replace('{n}', arabicNumber(abs))
                 : t('pace_faster').replace('{n}', arabicNumber(abs));
             const pos = Math.min(95, Math.max(5, (ratio / 2) * 100));
             out.after(h('span', { class: 'mirror-wrap pace-wrap' },
                 h('span', { class: 'mirror-hint', text: `${t('pace_title')} · ${line}` }),
+                h('span', { class: 'pace-note', text: t('pace_note') }),
                 h('span', { class: 'pace-track' },
                     h('span', { class: 'pace-mid', title: t('pace_reciter') }),
                     h('span', { class: 'pace-you', style: `inset-inline-start:${pos}%`, title: t('pace_you') }))));
@@ -5687,6 +5712,7 @@ function paintHome(chapters) {
             h('a', { class: 'map-link', href: '#/map' }, t('map_open')),
             h('a', { class: 'map-link', href: '#/activity' }, t('act_open')),
             h('a', { class: 'map-link', href: '#/tasmee' }, t('tasmee_link')),
+            h('a', { class: 'map-link', href: '#/story' }, t('story_link')),
             h('span', { class: 'meter-nums', text: `${arabicNumber(meter.solid)} ${t('meter_of')} ${arabicNumber(meter.total)}` })),
         h('div', { class: 'meter-bar' },
             h('div', { class: 'meter-fill', style: `width:${Math.min(100, Math.max(meter.solid ? 1 : 0, (meter.solid / meter.total) * 100))}%` })),
@@ -8031,6 +8057,174 @@ async function shareIjaza(juz) {
     setTimeout(() => URL.revokeObjectURL(link.href), 5000);
     toast(t('toast_card_dl'));
 }
+// سيرة حفظك: your Quran story, computed entirely on-device from the local records the
+// app already keeps (mastery map, activity stamps, daily streak, listening log, witness
+// passes, ijaza chains). Nothing is sent anywhere; the share card shows only the lines
+// you leave switched on.
+function storyMonthLabel(y, m) {
+    try {
+        return new Intl.DateTimeFormat(state.uiLang === 'en' ? 'en' : 'ar-EG-u-nu-arab', { month: 'long', year: 'numeric' }).format(new Date(y, m - 1, 1));
+    } catch (error) { return `${y}-${m}`; }
+}
+function storyAyahWord(n) {
+    return n === 1 ? 'آية واحدة' : n === 2 ? 'آيتان' : n <= 10 ? `${arabicNumber(n)} آيات` : `${arabicNumber(n)} آية`;
+}
+function storyFacts() {
+    const facts = [];
+    const map = readMastery();
+    let solid = 0, firstT = 0;
+    for (const raw of Object.values(map)) {
+        const entry = masteryEntry(raw);
+        if (!entry.g) continue;
+        if (effectiveGrade(raw) === 3) solid += 1;
+        if (entry.t && (!firstT || entry.t < firstT)) firstT = entry.t;
+    }
+    if (solid) facts.push({ id: 'solid', n: solid });
+    if (firstT) facts.push({ id: 'start', t: firstT });
+    let days = [];
+    try { days = JSON.parse(localStorage.getItem(ACTIVITY_KEY)) || []; } catch (error) { days = []; }
+    if (Array.isArray(days) && days.length) {
+        facts.push({ id: 'days', n: days.length });
+        const byMonth = {};
+        for (const d of days) {
+            const mm = String(d).slice(0, 7);
+            if (/^\d{4}-\d{2}$/.test(mm)) byMonth[mm] = (byMonth[mm] || 0) + 1;
+        }
+        let best = null;
+        for (const [mm, c] of Object.entries(byMonth)) { if (!best || c > best.c) best = { m: mm, c }; }
+        if (best) facts.push({ id: 'month', m: best.m });
+    }
+    const st = dailyStreakRead();
+    if (st.best > 1) facts.push({ id: 'streak', n: st.best });
+    const heard = listenStats().heard;
+    if (heard) facts.push({ id: 'heard', n: heard });
+    const voices = reciterListenStats();
+    if (voices.length) facts.push({ id: 'reciter', name: voices[0].name });
+    const passes = Object.keys(readWitnessPasses()).length;
+    if (passes) facts.push({ id: 'witness', n: passes });
+    const chained = ijazaProgress().filter((row) => row.chained).length;
+    if (chained) facts.push({ id: 'ijaza', n: chained });
+    return facts;
+}
+function storyFactLine(f) {
+    const en = state.uiLang === 'en';
+    switch (f.id) {
+        case 'solid': return en ? `${f.n} ${f.n === 1 ? 'verse' : 'verses'} solid` : `أتقنت ${storyAyahWord(f.n)}`;
+        case 'start': { const d = new Date(f.t); return en ? `Your journey began in ${storyMonthLabel(d.getFullYear(), d.getMonth() + 1)}` : `بدأت رحلتك في ${storyMonthLabel(d.getFullYear(), d.getMonth() + 1)}`; }
+        case 'days': return en ? `${f.n} active ${f.n === 1 ? 'day' : 'days'}` : f.n === 1 ? 'نشطت يومًا واحدًا' : f.n === 2 ? 'نشطت يومين' : f.n <= 10 ? `نشطت ${arabicNumber(f.n)} أيام` : `نشطت ${arabicNumber(f.n)} يومًا`;
+        case 'month': { const [y, m] = f.m.split('-').map(Number); return en ? `Your busiest month: ${storyMonthLabel(y, m)}` : `أنشط شهورك: ${storyMonthLabel(y, m)}`; }
+        case 'streak': return en ? `Best daily streak: ${f.n} days` : `أطول سلسلة: ${dailyStreakLine(f.n)}`;
+        case 'heard': return en ? `${f.n} ${f.n === 1 ? 'verse' : 'verses'} heard` : `سمعت ${storyAyahWord(f.n)}`;
+        case 'reciter': return en ? `Your closest reciter: ${f.name}` : `قارئك الأقرب: ${f.name}`;
+        case 'witness': {
+            if (en) return `${f.n} full-recitation ${f.n === 1 ? 'certificate' : 'certificates'}`;
+            return f.n === 1 ? 'شهادة تلاوة كاملة: سورة واحدة' : f.n === 2 ? 'شهادتا تلاوة كاملة: سورتان' : `شهادات تلاوة كاملة: ${arabicNumber(f.n)} ${travelSurahWord(f.n)}`;
+        }
+        case 'ijaza': return en ? `${f.n} ${f.n === 1 ? 'juz' : 'ajza'} with an unbroken chain` : f.n === 1 ? 'جزء واحد مجاز بسلسلة متصلة' : f.n === 2 ? 'جزآن مجازان بسلسلة متصلة' : f.n <= 10 ? `${arabicNumber(f.n)} أجزاء مجازة بسلسلة متصلة` : `${arabicNumber(f.n)} جزءًا مجازًا بسلسلة متصلة`;
+        default: return '';
+    }
+}
+async function shareStoryCard(facts) {
+    if (!facts.length) { toast(t('story_none')); return; }
+    const en = state.uiLang === 'en';
+    const canvas = document.createElement('canvas');
+    canvas.width = 1080;
+    canvas.height = 1080;
+    const ctx = canvas.getContext('2d');
+    const bg = ctx.createLinearGradient(0, 0, 1080, 1080);
+    bg.addColorStop(0, '#14504f');
+    bg.addColorStop(1, '#0a2e2d');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, 1080, 1080);
+    ctx.strokeStyle = 'rgba(216,183,106,.45)';
+    ctx.lineWidth = 6;
+    for (const rot of [0, Math.PI / 4]) {
+        ctx.save();
+        ctx.translate(540, 540);
+        ctx.rotate(rot);
+        ctx.strokeRect(-300, -300, 600, 600);
+        ctx.restore();
+    }
+    ctx.strokeStyle = 'rgba(216,183,106,.8)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(540, 540, 385, 0, Math.PI * 2);
+    ctx.stroke();
+    try { await document.fonts.load('64px "Amiri Quran"'); } catch (error) { /* fall back to a system Arabic font */ }
+    ctx.textAlign = 'center';
+    ctx.direction = en ? 'ltr' : 'rtl';
+    ctx.fillStyle = 'rgba(216,183,106,.9)';
+    ctx.font = '30px "Amiri Quran", "Noto Naskh Arabic", serif';
+    ctx.fillText('۞', 540, 130);
+    ctx.fillStyle = '#f6edd8';
+    ctx.font = '72px "Amiri Quran", "Noto Naskh Arabic", serif';
+    ctx.fillText(en ? 'Your Quran Story' : 'سيرة حفظك', 540, 250);
+    const lines = facts.map(storyFactLine);
+    let size = 44;
+    ctx.font = `${size}px "Noto Naskh Arabic", serif`;
+    const maxW = Math.max(...lines.map((line) => ctx.measureText(line).width));
+    if (maxW > 860) { size = Math.max(28, Math.floor(size * 860 / maxW)); ctx.font = `${size}px "Noto Naskh Arabic", serif`; }
+    const step = Math.min(60, Math.floor(430 / Math.max(1, lines.length)));
+    const y0 = 560 - (step * (lines.length - 1)) / 2;
+    ctx.fillStyle = 'rgba(246,237,216,.95)';
+    lines.forEach((line, i) => ctx.fillText(line, 540, y0 + i * step));
+    ctx.font = '36px "Amiri Quran", "Noto Naskh Arabic", serif';
+    ctx.fillStyle = 'rgba(246,237,216,.85)';
+    ctx.fillText(hijriToday(), 540, 880);
+    ctx.font = '34px "Amiri Quran", "Noto Naskh Arabic", serif';
+    ctx.fillStyle = 'rgba(216,183,106,.9)';
+    ctx.fillText('القرآن الكريم', 540, 950);
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+    if (!blob) { toast(t('toast_card_fail')); return; }
+    const file = new File([blob], 'story.png', { type: 'image/png' });
+    try {
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file] });
+            return;
+        }
+    } catch (error) {
+        if (error && error.name === 'AbortError') return;
+    }
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = file.name;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+    toast(t('toast_card_dl'));
+}
+function showStory() {
+    ++token;
+    stopAudio();
+    document.title = t('story_title');
+    const view = h('div', { class: 'view reader' });
+    renderTabBar('home');
+    const facts = storyFacts();
+    if (!facts.length) {
+        view.append(
+            h('nav', { class: 'nav' }, h('a', { class: 'nav-link', href: '#/' }, t('all_surahs'))),
+            h('div', { class: 'review-head' }, h('h1', { class: 'review-title', text: t('story_title') })),
+            h('p', { class: 'hifz-hint', text: t('story_empty') }));
+        app.replaceChildren(view);
+        return;
+    }
+    const included = new Set(facts.map((f) => f.id));
+    const rows = facts.map((f) => {
+        const chip = h('button', { type: 'button', class: 'mode-chip story-chip is-on' }, storyFactLine(f));
+        chip.onclick = () => {
+            if (included.has(f.id)) included.delete(f.id); else included.add(f.id);
+            chip.classList.toggle('is-on', included.has(f.id));
+            chip.classList.toggle('is-off', !included.has(f.id));
+        };
+        return chip;
+    });
+    view.append(
+        h('nav', { class: 'nav' }, h('a', { class: 'nav-link', href: '#/' }, t('all_surahs'))),
+        h('div', { class: 'review-head' }, h('h1', { class: 'review-title', text: t('story_title') })),
+        h('p', { class: 'hifz-hint', text: t('story_hint') }),
+        h('div', { class: 'story-list' }, ...rows),
+        h('button', { type: 'button', class: 'button button-secondary story-share', onclick: () => shareStoryCard(facts.filter((f) => included.has(f.id))) }, t('story_share')));
+    app.replaceChildren(view);
+}
 function showIjaza() {
     ++token;
     stopAudio();
@@ -9131,6 +9325,10 @@ function route() {
     }
     if (hash === 'ijaza') {
         showIjaza();
+        return;
+    }
+    if (hash === 'story') {
+        showStory();
         return;
     }
     const witnessMatch = /^witness(?:\/(\d{1,3}))?$/.exec(hash);
