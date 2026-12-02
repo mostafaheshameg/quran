@@ -1123,6 +1123,7 @@ html[data-face="modern"] .avatar-btn { border-radius: 14px; }
 .hifz-hint { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; padding: 10px 14px; border-radius: var(--radius); background: color-mix(in srgb, var(--accent) 8%, var(--bg)); color: var(--accent); font-size: 13px; font-weight: 700; }
 .hifz-hint svg { width: 16px; height: 16px; flex: none; }
 .hifz-hint[hidden] { display: none; }
+.hifz-all-btn { margin-inline-start: auto; border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); background: none; color: var(--accent); border-radius: 999px; padding: 4px 12px; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; flex: none; }
 
 .heat {
     display: grid; grid-auto-flow: column;
@@ -1373,6 +1374,7 @@ const STR = {
         notify_ayah: 'آية اليوم', notify_wird: 'تذكير الورد اليومي', notify_prayer: 'مواقيت الصلاة', notify_kahf: 'تذكير سورة الكهف',
         st_settings: 'الإعدادات',        st_settings_note: 'تُحفظ كلها على جهازك',        st_reading: 'القراءة',        st_font: 'حجم خط الآيات',        st_tafsir_sec: 'التفسير',        st_tafsir_btn: 'زر التفسير في السورة',
         search_results: 'نتائج البحث',
+        hifz_show_all: 'إظهار الكل', hifz_hide_all: 'إخفاء الكل',
         audio_trans: 'ترجمة صوتية: ',
         hifz_hint: 'الآيات مموّهة للتسميع. اضغط أي آية لإظهارها، واضغطها مرة أخرى لإخفائها.',
         cont_from: 'تابع من سورة', cont_reading: 'تابع القراءة', hero_share: 'شارك آية اليوم',
@@ -1489,6 +1491,7 @@ const STR = {
         notify_ayah: 'Verse of the day', notify_wird: 'Daily wird reminder', notify_prayer: 'Prayer times', notify_kahf: 'Surah Al-Kahf reminder',
         st_settings: 'Settings',        st_settings_note: 'All saved on your device',        st_reading: 'Reading',        st_font: 'Verse font size',        st_tafsir_sec: 'Tafsir',        st_tafsir_btn: 'Tafsir button in the surah',
         search_results: 'Search results',
+        hifz_show_all: 'Reveal all', hifz_hide_all: 'Hide all',
         audio_trans: 'Audio translation: ',
         hifz_hint: 'Verses are blurred for recitation practice. Tap any verse to reveal it; tap again to hide it.',
         cont_from: 'Continue from surah', cont_reading: 'Continue reading', hero_share: 'Share the verse of the day',
@@ -1843,6 +1846,7 @@ function transLabel(item) {
     return mb ? `${item.label} (${formatMb(mb)})` : item.label;
 }
 const LAST_KEY = 'quran.last-read.v1';
+const HIFZ_KEY = 'quran.hifz.v1';
 const ARABIC_DIGITS = '٠١٢٣٤٥٦٧٨٩';
 
 const app = document.getElementById('app');
@@ -4147,7 +4151,13 @@ function paintReader(id, surah, failed) {
         },
     }, RECITERS.map((item) => h('option', { value: item.id, text: reciterLabel(item), selected: state.reciter === item.id })));
 
-    const hifzHint = h('p', { class: 'hifz-hint', hidden: true }, icon(ICONS.eye), h('span', { text: t('hifz_hint') }));
+    const hifzAllBtn = h('button', { type: 'button', class: 'hifz-all-btn', onclick: () => {
+        const rows = [...verses.querySelectorAll('.ayah')];
+        const reveal = rows.some((row) => !row.classList.contains('revealed'));
+        for (const row of rows) row.classList.toggle('revealed', reveal);
+        hifzAllBtn.textContent = reveal ? t('hifz_hide_all') : t('hifz_show_all');
+    } }, t('hifz_show_all'));
+    const hifzHint = h('p', { class: 'hifz-hint', hidden: true }, icon(ICONS.eye), h('span', { text: t('hifz_hint') }), hifzAllBtn);
     const hifzToggle = h('button', {
         type: 'button', class: 'button button-secondary', 'aria-pressed': 'false',
         onclick: () => {
@@ -4155,7 +4165,9 @@ function paintReader(id, surah, failed) {
             hifzToggle.classList.toggle('is-playing', on);
             hifzToggle.setAttribute('aria-pressed', String(on));
             hifzHint.hidden = !on;
+            hifzAllBtn.textContent = t('hifz_show_all');
             if (!on) for (const row of verses.querySelectorAll('.ayah.revealed')) row.classList.remove('revealed');
+            try { localStorage.setItem(HIFZ_KEY, on ? '1' : '0'); } catch (error) { /* storage may be blocked */ }
         },
     }, t('hifz'));
     const wordsToggle = h('button', {
@@ -4340,6 +4352,15 @@ function paintReader(id, surah, failed) {
     }
     view.append(hifzHint);
     view.append(verses);
+    // A memorization session spans surahs: restore the mode the reader left on.
+    let hifzWasOn = false;
+    try { hifzWasOn = localStorage.getItem(HIFZ_KEY) === '1'; } catch (error) { /* storage may be blocked */ }
+    if (hifzWasOn) {
+        verses.classList.add('hifz');
+        hifzToggle.classList.add('is-playing');
+        hifzToggle.setAttribute('aria-pressed', 'true');
+        hifzHint.hidden = false;
+    }
 
     if (state.translation !== 'none') {
         const wanted = state.translation;
