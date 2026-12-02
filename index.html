@@ -1210,6 +1210,13 @@ html[data-face="modern"] .avatar-btn { border-radius: 14px; }
 .tasmee-hidden { filter: blur(8px); user-select: none; pointer-events: none; }
 .tasmee-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
 .witness-live { font-size: 13px; font-weight: 800; color: var(--accent); }
+.mirror-wrap { display: block; margin-top: 8px; }
+.mirror-hint { display: block; font-size: 12px; color: var(--muted); font-weight: 700; margin-bottom: 4px; }
+.mirror-line { display: block; font-size: 22px; line-height: 2.1; }
+.mirror-miss { background: color-mix(in srgb, #b3261e 18%, transparent); border-radius: 6px; padding: 0 3px; }
+.mirror-line.is-playing .mirror-miss { animation: mirror-pulse 1.2s ease-in-out infinite; }
+@keyframes mirror-pulse { 0%, 100% { background: color-mix(in srgb, #b3261e 18%, transparent); } 50% { background: color-mix(in srgb, #b07d10 45%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .mirror-line.is-playing .mirror-miss { animation: none; background: color-mix(in srgb, #b07d10 35%, transparent); } }
 .witness-text { max-height: 200px; overflow: auto; }
 .mode-done { font-size: 12px; font-weight: 700; color: #b07d10; }
 .listen-card { background: color-mix(in srgb, var(--brand-2) 7%, var(--bg)); border-color: color-mix(in srgb, var(--brand-2) 28%, var(--line)); }
@@ -1561,6 +1568,7 @@ const STR = {
         ijaza_intro: 'كل سورة تُشهَد بنسبة ٩٥٪ أو أكثر تنضم إلى سلسلتك. أكمل سور الجزء كلها لتنال إجازته.',
         ijaza_surahs: 'سورة مشهودة', ijaza_done: 'نِلتَ إجازة هذا الجزء', ijaza_share: 'شارك الإجازة',
         ijaza_progress: 'تقدّمك في سلسلة الإجازة', ijaza_juz: 'الجزء',
+        mirror_btn: 'مرآة التلاوة: اسمعها صحيحة', mirror_stop: 'أوقف الاستماع', mirror_hint: 'كلماتك الناقصة مظللة — اسمعها وهي تُقرأ:',
         travel_title: 'رفيق السفر', travel_btn: 'جهّز حفظك بلا إنترنت', travel_ready_btn: 'الحزمة جاهزة', travel_packing: 'يُجهَّز', travel_ready: 'جاهزة بلا إنترنت', travel_count: 'في الحزمة', travel_partial: 'اكتمل جزء منها',
         bridge_done: 'أتممتَ', bridge_next: 'الآن', bridge_skip: 'تابع الآن',
         listen_title: 'رفيق الاستماع', listen_heard: 'استمعتَ إلى', listen_empty: 'استمع لأي آية حتى نهايتها لتبدأ ختمة استماعك',
@@ -1745,6 +1753,7 @@ const STR = {
         ijaza_intro: 'Every surah witnessed at 95%+ joins your chain. Complete all the surahs of a juz to earn its ijaza.',
         ijaza_surahs: 'surahs witnessed', ijaza_done: 'This juz ijaza is yours', ijaza_share: 'Share the ijaza',
         ijaza_progress: 'Your ijaza chain progress', ijaza_juz: 'Juz',
+        mirror_btn: 'Mirror: hear it right', mirror_stop: 'Stop listening', mirror_hint: 'Your missed words are shaded — hear them read:',
         travel_title: 'Travel companion', travel_btn: 'Pack my hifz offline', travel_ready_btn: 'Pack ready', travel_packing: 'Packing', travel_ready: 'Ready offline', travel_count: 'In the pack', travel_partial: 'Partially packed',
         bridge_done: 'You finished', bridge_next: 'Next', bridge_skip: 'Continue now',
         listen_title: 'Listening companion', listen_heard: 'Listened to', listen_empty: 'Play any verse to its end to start your listening khatma',
@@ -3180,8 +3189,10 @@ function compareRecitation(verseText, heardText) {
         else j += 1;
     }
     const original = verseText.split(/\s+/).filter(Boolean);
-    const missed = original.filter((word, idx) => !matchedIdx.has(idx));
-    return { pct: n ? Math.round((matched / n) * 100) : 0, missed };
+    const missedIdx = [];
+    original.forEach((word, idx) => { if (!matchedIdx.has(idx)) missedIdx.push(idx); });
+    const missed = missedIdx.map((idx) => original[idx]);
+    return { pct: n ? Math.round((matched / n) * 100) : 0, missed, missedIdx };
 }
 // One live session at a time; the same button toggles stop-and-grade while listening.
 let reciteStop = null;
@@ -3278,12 +3289,41 @@ function testRecitation(surahId, verse, btn, out, applyGrade, chain) {
             const res = compareRecitation(expected, cand);
             if (!best || res.pct > best.pct) best = res;
         }
-        const { pct, missed } = best;
+        const { pct, missed, missedIdx } = best;
         const grade = pct >= 85 ? 3 : pct >= 60 ? 2 : 1;
         setMastery(surahId, verse.number, grade, 'recall');
         applyGrade(grade);
         const label = grade === 3 ? t('recite_result_right') : grade === 2 ? t('recite_result_almost') : t('recite_result_wrong');
         out.textContent = prefix + `${label} · ${arabicNumber(pct)}%` + (grade === 3 && wasWhisper ? ` · ${t('whisper_done')}` : '') + (missed.length ? ` — ${t('recite_missed')} ${missed.join('، ')}` : '');
+        // مرآة التلاوة: the verse with exactly your missed words shaded, read aloud on tap.
+        if (missedIdx.length && verse.audio) {
+            const line = h('span', { class: 'ayah-text mirror-line' });
+            expected.split(/\s+/).filter(Boolean).forEach((word, i) => {
+                if (i) line.append(' ');
+                line.append(h('span', missedIdx.includes(i) ? { class: 'mirror-miss', text: word } : { text: word }));
+            });
+            const playBtn = h('button', { type: 'button', class: 'mode-chip' }, t('mirror_btn'));
+            let mirrorAudio = null;
+            const stopMirror = () => {
+                if (mirrorAudio) mirrorAudio.pause();
+                mirrorAudio = null;
+                line.classList.remove('is-playing');
+                playBtn.textContent = t('mirror_btn');
+            };
+            playBtn.onclick = (event) => {
+                event.stopPropagation();
+                if (mirrorAudio) { stopMirror(); return; }
+                mirrorAudio = new Audio(verse.audio);
+                line.classList.add('is-playing');
+                playBtn.textContent = t('mirror_stop');
+                mirrorAudio.onended = () => stopMirror();
+                mirrorAudio.play().catch(() => stopMirror());
+            };
+            out.after(h('span', { class: 'mirror-wrap' },
+                h('span', { class: 'mirror-hint', text: t('mirror_hint') }),
+                line,
+                playBtn));
+        }
     };
     reciteStop = () => finish(null);
     const startRec = (lang) => {
