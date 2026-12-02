@@ -1186,6 +1186,10 @@ html[data-face="modern"] .avatar-btn { border-radius: 14px; }
 .map-cell.is-full { background: color-mix(in srgb, var(--brand-2) 75%, var(--bg)); border-color: #b07d10; }
 .surah-badge { flex: none; align-self: center; width: 11px; height: 11px; border-radius: 50%; box-shadow: inset -3.5px 1px 0 0 #b07d10; }
 .night-card { background: color-mix(in srgb, #2b3a67 10%, var(--bg)); border-color: color-mix(in srgb, #2b3a67 35%, var(--line)); }
+.mode-box { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12px; }
+.mode-q { font-weight: 700; }
+.mode-chip { padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); color: inherit; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.mode-done { font-size: 12px; font-weight: 700; color: #b07d10; }
 .recite-out { display: block; width: 100%; font-size: 12px; font-weight: 700; color: var(--muted); order: 9; }
 .sim-note { display: none; width: 100%; order: 10; font-size: 12.5px; }
 .sim-note:not(:empty) { display: block; margin-top: 6px; padding: 8px 10px; border-radius: var(--radius); background: color-mix(in srgb, #b07d10 8%, var(--bg)); border: 1px solid color-mix(in srgb, #b07d10 30%, var(--line)); }
@@ -1493,6 +1497,7 @@ const STR = {
         harvest_btn: 'شارك حصيلة أسبوعك',
         badge_done: 'أتقنتَها كاملة',
         notify_night: 'همسة ما قبل النوم', notify_night_note: 'قبل النوم: آية واحدة — الأضعف في حفظك — لتثبيتها في الذاكرة',
+        mode_q: 'كيف تلوْتَها؟', mode_recall: 'من ذاكرتي', mode_follow: 'باتباع النص', mode_recall_done: 'سُجّلت: تسميع من الذاكرة', mode_follow_done: 'سُجّلت تتبعًا — تُحسب إتقانًا كاملًا حين تتلوها من ذاكرتك',
         night_title: 'همسة ما قبل النوم', night_hint: 'الأضعف في حفظك الآن. راجعها ٣٠ ثانية قبل النوم.', night_open: 'افتحها',
         map_title: 'خريطة المصحف', map_open: 'الخريطة', map_hint: 'كل مربع سورة؛ يمتلئ كلما أتقنتَ آياتها، والإطار الذهبي سورة مكتملة.', map_counts: 'مكتملة: {done} · بدأتَها: {started}',
         tree_title: 'شجرة الحفظ', tree_hint: 'كل آية تتقنها ورقة، وكل سورة تكملها ثمرة. شجرتك تنمو معك.', tree_empty: 'احفظ أول آية لتنبت شجرتك',
@@ -1637,6 +1642,7 @@ const STR = {
         harvest_btn: 'Share your weekly harvest',
         badge_done: 'Fully memorized',
         notify_night: 'Bedtime whisper', notify_night_note: 'Before sleep: one verse, the weakest in your memorization, to lock it in overnight',
+        mode_q: 'How did you recite it?', mode_recall: 'From memory', mode_follow: 'Reading along', mode_recall_done: 'Saved: recalled from memory', mode_follow_done: 'Saved as reading along — it counts as fully mastered once you recite it from memory',
         night_title: 'Bedtime whisper', night_hint: 'The weakest verse in your memorization right now. Review it for 30 seconds before sleep.', night_open: 'Open',
         map_title: 'Mushaf map', map_open: 'Map', map_hint: 'Each square is a surah; it fills as you master its verses, and a gold frame means complete.', map_counts: 'Complete: {done} · Started: {started}',
         tree_title: 'Memorization tree', tree_hint: 'Every mastered verse is a leaf; every completed surah is a fruit. Your tree grows with you.', tree_empty: 'Memorize your first verse and your tree will sprout',
@@ -2727,7 +2733,8 @@ function effectiveGrade(raw) {
     const entry = masteryEntry(raw);
     if (!entry.g) return 0;
     const steps = Math.floor((Date.now() - (entry.t || 0)) / MASTERY_DECAY_MS);
-    return Math.max(1, entry.g - steps);
+    const g = Math.max(1, entry.g - steps);
+    return entry.r === 'follow' ? Math.min(g, 2) : g;
 }
 // Smart review session: every verse at effective grade "review", or faded from a higher
 // grade, gathered from all surahs into one queue, most urgent first.
@@ -2942,11 +2949,12 @@ function prayerReviewPick() {
     while (end - start + 1 > 7) { if (end > oldest.v) end -= 1; else start += 1; }
     return { surah: oldest.s, from: start, to: end };
 }
-function setMastery(surah, verse, grade) {
+function setMastery(surah, verse, grade, mode) {
     const map = readMastery();
     const key = `${surah}:${verse}`;
     const prev = map[key] && typeof map[key] === 'object' ? map[key] : {};
     map[key] = { ...prev, g: grade, t: Date.now(), m: grade === 1 ? (prev.m || 0) + 1 : 0 };
+    if (mode === 'recall' || mode === 'follow') map[key].r = mode;
     try { localStorage.setItem(MASTERY_KEY, JSON.stringify(map)); } catch (error) { /* storage may be off */ }
     queuePush();
     scheduleReviewSync();
@@ -3034,7 +3042,7 @@ function testRecitation(surahId, verse, btn, out, applyGrade, chain) {
         const transcript = [...event.results[0]].map((alt) => alt.transcript).join(' ');
         const { pct, missed } = compareRecitation(chain ? chain.expected : verse.text, transcript);
         const grade = pct >= 85 ? 3 : pct >= 60 ? 2 : 1;
-        setMastery(surahId, verse.number, grade);
+        setMastery(surahId, verse.number, grade, 'recall');
         applyGrade(grade);
         const label = grade === 3 ? t('recite_result_right') : grade === 2 ? t('recite_result_almost') : t('recite_result_wrong');
         out.textContent = (chain ? `${t('chain_after')} ${chain.prompt} ← ` : '') + `${label} · ${arabicNumber(pct)}%` + (missed.length ? ` — ${t('recite_missed')} ${missed.join('، ')}` : '');
@@ -3078,6 +3086,18 @@ function buildGradeRow(surahId, verse, row, onGrade, chain) {
             showSim({ ...entry, sim });
         }).catch(() => { simNote.replaceChildren(); });
     };
+    const modeBox = h('span', { class: 'mode-box' });
+    const modeNote = (msg) => { modeBox.replaceChildren(h('span', { class: 'mode-done', text: msg })); };
+    const askMode = (g) => {
+        modeBox.replaceChildren();
+        if (g < 2) return;
+        modeBox.append(
+            h('span', { class: 'mode-q', text: t('mode_q') }),
+            h('button', { type: 'button', class: 'mode-chip',
+                onclick: (event) => { event.stopPropagation(); setMastery(surahId, verse.number, g, 'recall'); modeNote(t('mode_recall_done')); } }, t('mode_recall')),
+            h('button', { type: 'button', class: 'mode-chip',
+                onclick: (event) => { event.stopPropagation(); setMastery(surahId, verse.number, g, 'follow'); modeNote(t('mode_follow_done')); } }, t('mode_follow')));
+    };
     const apply = (g) => {
         row.dataset.grade = String(g);
         if (onGrade) onGrade(g);
@@ -3102,8 +3122,9 @@ function buildGradeRow(surahId, verse, row, onGrade, chain) {
         h('span', { class: 'grade-q', text: t('grade_q') }),
         [[3, 'grade_solid'], [2, 'grade_almost'], [1, 'grade_again']].map(([g, key]) => h('button', {
             type: 'button', class: `grade-btn g${g}`,
-            onclick: (event) => { event.stopPropagation(); setMastery(surahId, verse.number, g); apply(g); },
-        }, t(key))));
+            onclick: (event) => { event.stopPropagation(); setMastery(surahId, verse.number, g); apply(g); askMode(g); },
+        }, t(key))),
+        modeBox);
 }
 
 // Confusable-pair drill engine, shared by the grade row and the look-alikes page:
