@@ -3,7 +3,7 @@
 // App shell and Quran data are cached separately: the shell updates with the app, the data keeps every
 // surah and recitation a reader has already opened so the app works with no connection.
 
-const VERSION = 'quran-v110';
+const VERSION = 'quran-v111';
 const SHELL = `${VERSION}-shell`;
 // The data cache has a fixed name so downloaded surahs and recitations survive every
 // app update; older per-version data caches are migrated below, then purged.
@@ -55,10 +55,55 @@ self.addEventListener('activate', (event) => {
                 // Old shell caches are purged; the fixed '-data' cache survives every update:
                 // it is exactly what a reader expects to keep offline.
                 await Promise.all(keys.filter((key) => key !== SHELL && key !== DATA && !key.endsWith('-data')).map((key) => caches.delete(key)));
+                await trimAudio(await caches.open(DATA));
             })
             .then(() => self.clients.claim()),
     );
 });
+
+// Recitation audio is the only cache content that can grow without bound (a full mushaf is over
+// a gigabyte), so passive listening is kept to a FIFO cap. Ayahs the reader explicitly saved for
+// offline use are pinned by surah prefix and never evicted; the pins arrive from the app over
+// postMessage and are persisted in the data cache itself so a worker restart keeps them.
+const AUDIO_CAP = 900;
+const PINS_REQUEST = new Request('https://quran.app/audio-pins');
+let audioPins = null;
+let audioPuts = 0;
+let trimRunning = false;
+
+function isAudioUrl(url) {
+    return /\d{6}\.mp3($|\?)/.test(url.pathname);
+}
+
+async function readAudioPins(cache) {
+    if (audioPins) return audioPins;
+    audioPins = new Set();
+    try {
+        const response = await cache.match(PINS_REQUEST);
+        const list = response ? await response.json() : [];
+        if (Array.isArray(list)) for (const pin of list) audioPins.add(String(pin));
+    } catch (error) { /* missing or unreadable pins mean nothing is protected yet */ }
+    return audioPins;
+}
+
+async function writeAudioPins(cache) {
+    try { await cache.put(PINS_REQUEST, new Response(JSON.stringify([...audioPins]))); } catch (error) { /* pins are a courtesy, never a failure */ }
+}
+
+async function trimAudio(cache) {
+    if (trimRunning) return;
+    trimRunning = true;
+    try {
+        const pins = await readAudioPins(cache);
+        const keys = await cache.keys();
+        const audioKeys = keys.filter((request) => isAudioUrl(new URL(request.url)) && !pins.has(new URL(request.url).pathname.split('/').pop().slice(0, 3)));
+        let excess = audioKeys.length - AUDIO_CAP;
+        for (let i = 0; i < audioKeys.length && excess > 0; i += 1, excess -= 1) {
+            await cache.delete(audioKeys[i]);
+        }
+    } catch (error) { /* a failed trim retries on a later put */ }
+    trimRunning = false;
+}
 
 function cacheFirst(request, cacheName, onlyFullResponses) {
     return caches.match(request).then((hit) => {
@@ -67,12 +112,28 @@ function cacheFirst(request, cacheName, onlyFullResponses) {
             const cacheable = onlyFullResponses ? response.status === 200 : response.ok;
             if (cacheable) {
                 const copy = response.clone();
-                caches.open(cacheName).then((cache) => cache.put(request, copy)).catch(() => {});
+                const audio = isAudioUrl(new URL(request.url));
+                caches.open(cacheName).then((cache) => cache.put(request, copy)).then(() => {
+                    // The trim runs every 25 audio stores rather than on each one: counting cache
+                    // keys is not free, and a small overshoot between trims is harmless.
+                    if (audio && ++audioPuts % 25 === 0) trimAudio(cache);
+                }).catch(() => {});
             }
             return response;
         });
     });
 }
+
+self.addEventListener('message', (event) => {
+    const data = event.data;
+    if (!data || data.type !== 'quran-audio-pins' || !Array.isArray(data.surahs)) return;
+    event.waitUntil((async () => {
+        const cache = await caches.open(DATA);
+        await readAudioPins(cache);
+        for (const surah of data.surahs) audioPins.add(String(surah).padStart(3, '0'));
+        await writeAudioPins(cache);
+    })());
+});
 
 self.addEventListener('fetch', (event) => {
     const request = event.request;

@@ -500,6 +500,9 @@ a { color: inherit; }
 .ayah.is-marked { border-color: var(--gold); background: color-mix(in srgb, var(--gold-soft) 55%, var(--surface)); }
 .ayah-top { display: block; }
 .ayah-text, .basmala { direction: rtl; }
+/* Long surahs render hundreds of rows; skip the off-screen ones. The browser still finds and
+   announces them, and 'auto' keeps each row's remembered size so the scroll track stays steady. */
+.ayah { content-visibility: auto; contain-intrinsic-size: auto 130px; }
 .ayah-side { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 4px; margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--line); }
 .ayah-text {
     flex: 1 1 auto;
@@ -5117,6 +5120,17 @@ function markAudioSaved(reciter, surah) {
     const all = readAudioSaved();
     all[`${reciter}:${surah}`] = true;
     try { localStorage.setItem(AUDIO_SAVED_KEY, JSON.stringify(all)); } catch (error) { /* storage may be off */ }
+    postAudioPins();
+}
+// The worker pins explicitly saved recitations so its cache trim never evicts them. Only the surah
+// numbers travel; the pin covers that surah's audio for any reciter, which errs on keeping.
+function postAudioPins() {
+    if (!('serviceWorker' in navigator)) return;
+    const surahs = [...new Set(Object.keys(readAudioSaved()).map((key) => Number(key.split(':')[1])).filter(Number.isFinite))];
+    if (!surahs.length) return;
+    const post = () => { try { if (navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage({ type: 'quran-audio-pins', surahs }); } catch (error) { /* no worker yet */ } };
+    if (navigator.serviceWorker.controller) post();
+    else navigator.serviceWorker.ready.then(post).catch(() => { /* offline support is a bonus */ });
 }
 const SURAH_AUDIO_BYTES = {1: 796680, 2: 116381298, 3: 76780511, 4: 76403065, 5: 60182500, 6: 69492808, 7: 76797656, 8: 29178029, 9: 58063752, 10: 43082818, 11: 44401583, 12: 40315767, 13: 19428009, 14: 19273640, 15: 15324888, 16: 40551972, 17: 31981568, 18: 31996158, 19: 20413825, 20: 26105270, 21: 25169887, 22: 28303195, 23: 23847803, 24: 31366320, 25: 18873078, 26: 31590917, 27: 26802120, 28: 32574755, 29: 21754730, 30: 18593821, 31: 10457046, 32: 7640747, 33: 25569534, 34: 16658748, 35: 15472278, 36: 16947463, 37: 23342583, 38: 16991562, 39: 26086383, 40: 25110040, 41: 18402470, 42: 18658556, 43: 19660361, 44: 9203405, 45: 10225874, 46: 15236533, 47: 11736087, 48: 11486264, 49: 7943083, 50: 8965486, 51: 8838653, 52: 7877626, 53: 7501856, 54: 7850799, 55: 11092893, 56: 11734238, 57: 13155173, 58: 9692332, 59: 10204457, 60: 7151255, 61: 4594726, 62: 3340468, 63: 4036788, 64: 5117678, 65: 5710424, 66: 5657342, 67: 7123316, 68: 7257336, 69: 6446078, 70: 5049501, 71: 4453974, 72: 5303684, 73: 3834800, 74: 5181888, 75: 3349156, 76: 5003134, 77: 4556651, 78: 4602928, 79: 3823879, 80: 3263307, 81: 2036625, 82: 1796286, 83: 4619660, 84: 2339973, 85: 2897567, 86: 1417780, 87: 1541748, 88: 1959341, 89: 3140999, 90: 1711568, 91: 1177618, 92: 1608041, 93: 885376, 94: 550212, 95: 859919, 96: 1320230, 97: 619630, 98: 1816208, 99: 803077, 100: 968131, 101: 858210, 102: 849469, 103: 323462, 104: 767677, 105: 634259, 106: 530060, 107: 774529, 108: 249901, 109: 715888, 110: 404129, 111: 510960, 112: 215756, 113: 383902, 114: 657791};
 const RECITER_SIZE_FACTOR = {7: 1.0, 3: 1.176, 10: 0.654, 2: 1.357, 1: 1.766, 6: 0.647, 12: 1.448, 9: 0.923, 8: 2.241, 4: 0.902, 5: 1.247, 11: 1.199};
@@ -9843,6 +9857,7 @@ route();
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
         const hadController = Boolean(navigator.serviceWorker.controller);
+        postAudioPins();
         navigator.serviceWorker.register('sw.js')
             .then((registration) => registration.update())
             .catch(() => { /* offline support is a bonus, never a blocker */ });
