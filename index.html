@@ -1165,6 +1165,9 @@ html[data-face="modern"] .avatar-btn { border-radius: 14px; }
 /* the sticky reader header never changes height, so scrolling can never make it oscillate */
 .reader-head { transition: none; }
 .reader-controls { margin-top: 4px; }
+.tools-toggle { width: 100%; justify-content: center; margin-top: 8px; }
+.tools-toggle.is-open { border-color: color-mix(in srgb, var(--brand) 45%, var(--line)); color: var(--brand); }
+.reader-tools { margin-top: 4px; }
 
 /* keyboard and screen-reader support */
 :where(a, button, input, select, textarea, [tabindex]):focus-visible {
@@ -1321,7 +1324,8 @@ const STR = {
         tab_surahs: 'السور', tab_prayer: 'الصلاة', tab_continue: 'متابعة', tab_account: 'حسابي', tab_signin: 'تسجيل دخول',
         listen_surah: 'استمع للسورة', listen_page: 'استمع للصفحة', listen_juz: 'استمع للجزء', listen: 'استمع',
         pause: 'إيقاف مؤقت', resume: 'استئناف', resume_rec: 'استئناف التلاوة',
-        repeat: 'تكرار', hifz: 'وضع الحفظ', words: 'معاني الكلمات',
+        repeat: 'تكرار', hifz: 'وضع الحفظ', words: 'معاني الكلمات (بالإنجليزية)',
+        tools: 'أدوات السورة', ayah_copy: 'نسخ', ayah_share: 'مشاركة',
         save_audio: 'حفظ التلاوة بلا إنترنت', saved_audio: 'التلاوة محفوظة بلا إنترنت',
         jump_verse: 'اذهب إلى آية', jump_page: 'اذهب إلى صفحة', go: 'اذهب', find_in_surah: 'ابحث في السورة', search: 'ابحث',
         tafsir: 'تفسير', home_surahs: 'السور', home_juz: 'الأجزاء', home_pages: 'الصفحات', search_placeholder: 'ابحث باسم السورة أو رقمها',
@@ -1341,6 +1345,7 @@ const STR = {
         listen_surah: 'Listen to the surah', listen_page: 'Listen to the page', listen_juz: 'Listen to the juz', listen: 'Listen',
         pause: 'Pause', resume: 'Resume', resume_rec: 'Resume recitation',
         repeat: 'Repeat', hifz: 'Memorization mode', words: 'Word meanings',
+        tools: 'Surah tools', ayah_copy: 'Copy', ayah_share: 'Share',
         save_audio: 'Save recitation offline', saved_audio: 'Recitation saved offline',
         jump_verse: 'Go to verse', jump_page: 'Go to page', go: 'Go', find_in_surah: 'Search in surah', search: 'Search',
         tafsir: 'Tafsir', home_surahs: 'Surahs', home_juz: 'Juz', home_pages: 'Pages', search_placeholder: 'Search for a surah…',
@@ -1359,7 +1364,7 @@ const STR = {
         tab_surahs: 'Sourates', tab_prayer: 'Prière', tab_continue: 'Reprendre', tab_account: 'Mon compte', tab_signin: 'Connexion',
         listen_surah: 'Écouter la sourate', listen_page: 'Écouter la page', listen_juz: 'Écouter le juz', listen: 'Écouter',
         pause: 'Pause', resume: 'Reprendre', resume_rec: 'Reprendre la récitation',
-        repeat: 'Répéter', hifz: 'Mode mémorisation', words: 'Sens des mots',
+        repeat: 'Répéter', hifz: 'Mode mémorisation', words: 'Sens des mots (anglais)',
         save_audio: 'Télécharger la récitation hors ligne', saved_audio: 'Récitation enregistrée hors ligne',
         jump_verse: 'Aller au verset', jump_page: 'Aller à la page', go: 'Aller', find_in_surah: 'Chercher dans la sourate', search: 'Chercher',
         tafsir: 'Tafsir', home_surahs: 'Sourates', home_juz: 'Juz', home_pages: 'Pages', search_placeholder: 'Chercher une sourate…',
@@ -1378,7 +1383,7 @@ const STR = {
         tab_surahs: 'Suras', tab_prayer: 'Oración', tab_continue: 'Continuar', tab_account: 'Mi cuenta', tab_signin: 'Iniciar sesión',
         listen_surah: 'Escuchar la sura', listen_page: 'Escuchar la página', listen_juz: 'Escuchar el juz', listen: 'Escuchar',
         pause: 'Pausar', resume: 'Reanudar', resume_rec: 'Reanudar recitación',
-        repeat: 'Repetir', hifz: 'Modo memorización', words: 'Significado de palabras',
+        repeat: 'Repetir', hifz: 'Modo memorización', words: 'Significado de palabras (inglés)',
         save_audio: 'Guardar recitación sin conexión', saved_audio: 'Recitación guardada sin conexión',
         jump_verse: 'Ir al versículo', jump_page: 'Ir a la página', go: 'Ir', find_in_surah: 'Buscar en la sura', search: 'Buscar',
         tafsir: 'Tafsir', home_surahs: 'Suras', home_juz: 'Yuz', home_pages: 'Páginas', search_placeholder: 'Buscar una sura…',
@@ -1397,7 +1402,7 @@ const STR = {
         tab_surahs: 'سورتیں', tab_prayer: 'نماز', tab_continue: 'جاری رکھیں', tab_account: 'میرا اکاؤنٹ', tab_signin: 'لاگ اِن',
         listen_surah: 'سورت سنیں', listen_page: 'صفحہ سنیں', listen_juz: 'پارہ سنیں', listen: 'سنیں',
         pause: 'وقفہ', resume: 'جاری رکھیں', resume_rec: 'تلاوت جاری رکھیں',
-        repeat: 'دہرائیں', hifz: 'حفظ موڈ', words: 'کلمات کے معانی',
+        repeat: 'دہرائیں', hifz: 'حفظ موڈ', words: 'کلمات کے معانی (انگریزی)',
         save_audio: 'تلاوت آف لائن محفوظ کریں', saved_audio: 'تلاوت آف لائن محفوظ ہے',
         jump_verse: 'آیت پر جائیں', jump_page: 'صفحہ پر جائیں', go: 'جائیں', find_in_surah: 'سورت میں تلاش', search: 'تلاش',
         tafsir: 'تفسیر', home_surahs: 'سورتیں', home_juz: 'پارے', home_pages: 'صفحات', search_placeholder: 'سورت تلاش کریں…',
@@ -1416,7 +1421,7 @@ const STR = {
         tab_surahs: 'Surah', tab_prayer: 'Sholat', tab_continue: 'Lanjutkan', tab_account: 'Akun saya', tab_signin: 'Masuk',
         listen_surah: 'Dengarkan surah', listen_page: 'Dengarkan halaman', listen_juz: 'Dengarkan juz', listen: 'Dengarkan',
         pause: 'Jeda', resume: 'Lanjutkan', resume_rec: 'Lanjutkan tilawah',
-        repeat: 'Ulangi', hifz: 'Mode hafalan', words: 'Arti kata',
+        repeat: 'Ulangi', hifz: 'Mode hafalan', words: 'Arti kata (Inggris)',
         save_audio: 'Simpan bacaan offline', saved_audio: 'Bacaan tersimpan offline',
         jump_verse: 'Ke ayat', jump_page: 'Ke halaman', go: 'Buka', find_in_surah: 'Cari dalam surah', search: 'Cari',
         tafsir: 'Tafsir', home_surahs: 'Surah', home_juz: 'Juz', home_pages: 'Halaman', search_placeholder: 'Cari surah…',
@@ -1435,7 +1440,7 @@ const STR = {
         tab_surahs: 'Sureler', tab_prayer: 'Namaz', tab_continue: 'Sürdür', tab_account: 'Hesabım', tab_signin: 'Giriş yap',
         listen_surah: 'Sureyi dinle', listen_page: 'Sayfayı dinle', listen_juz: 'Cüzü dinle', listen: 'Dinle',
         pause: 'Duraklat', resume: 'Sürdür', resume_rec: 'Tilaveti sürdür',
-        repeat: 'Tekrarla', hifz: 'Hıfz modu', words: 'Kelime anlamları',
+        repeat: 'Tekrarla', hifz: 'Hıfz modu', words: 'Kelime anlamları (İngilizce)',
         save_audio: 'Tilaveti çevrimdışı kaydet', saved_audio: 'Tilavet çevrimdışı kayıtlı',
         jump_verse: 'Ayete git', jump_page: 'Sayfaya git', go: 'Git', find_in_surah: 'Surede ara', search: 'Ara',
         tafsir: 'Tefsir', home_surahs: 'Sureler', home_juz: 'Cüz', home_pages: 'Sayfalar', search_placeholder: 'Sure ara…',
@@ -1454,7 +1459,7 @@ const STR = {
         tab_surahs: 'সূরা', tab_prayer: 'সালাত', tab_continue: 'চালিয়ে যান', tab_account: 'আমার অ্যাকাউন্ট', tab_signin: 'সাইন ইন',
         listen_surah: 'সূরা শুনুন', listen_page: 'পৃষ্ঠা শুনুন', listen_juz: 'পারা শুনুন', listen: 'শুনুন',
         pause: 'বিরতি', resume: 'আবার শুরু', resume_rec: 'তিলাওয়াত চালিয়ে যান',
-        repeat: 'পুনরাবৃত্তি', hifz: 'হিফজ মোড', words: 'শব্দের অর্থ',
+        repeat: 'পুনরাবৃত্তি', hifz: 'হিফজ মোড', words: 'শব্দের অর্থ (ইংরেজি)',
         save_audio: 'তিলাওয়াত অফলাইনে সংরক্ষণ', saved_audio: 'তিলাওয়াত অফলাইনে সংরক্ষিত',
         jump_verse: 'আয়াতে যান', jump_page: 'পৃষ্ঠায় যান', go: 'যান', find_in_surah: 'সূরায় খুঁজুন', search: 'খুঁজুন',
         tafsir: 'তাফসীর', home_surahs: 'সূরা', home_juz: 'পারা', home_pages: 'পৃষ্ঠা', search_placeholder: 'সূরা খুঁজুন…',
@@ -1473,7 +1478,7 @@ const STR = {
         tab_surahs: 'Суры', tab_prayer: 'Намаз', tab_continue: 'Продолжить', tab_account: 'Мой аккаунт', tab_signin: 'Войти',
         listen_surah: 'Слушать суру', listen_page: 'Слушать страницу', listen_juz: 'Слушать джуз', listen: 'Слушать',
         pause: 'Пауза', resume: 'Продолжить', resume_rec: 'Продолжить чтение',
-        repeat: 'Повтор', hifz: 'Режим заучивания', words: 'Значения слов',
+        repeat: 'Повтор', hifz: 'Режим заучивания', words: 'Значения слов (английский)',
         save_audio: 'Сохранить чтение офлайн', saved_audio: 'Чтение сохранено офлайн',
         jump_verse: 'Перейти к аяту', jump_page: 'Перейти к странице', go: 'Перейти', find_in_surah: 'Искать в суре', search: 'Искать',
         tafsir: 'Тафсир', home_surahs: 'Суры', home_juz: 'Джуз', home_pages: 'Страницы', search_placeholder: 'Найти суру…',
@@ -1492,7 +1497,7 @@ const STR = {
         tab_surahs: 'Suren', tab_prayer: 'Gebet', tab_continue: 'Fortsetzen', tab_account: 'Mein Konto', tab_signin: 'Anmelden',
         listen_surah: 'Sure anhören', listen_page: 'Seite anhören', listen_juz: 'Dschuz anhören', listen: 'Anhören',
         pause: 'Pause', resume: 'Fortsetzen', resume_rec: 'Rezitation fortsetzen',
-        repeat: 'Wiederholen', hifz: 'Auswendiglern-Modus', words: 'Wortbedeutungen',
+        repeat: 'Wiederholen', hifz: 'Auswendiglern-Modus', words: 'Wortbedeutungen (Englisch)',
         save_audio: 'Rezitation offline speichern', saved_audio: 'Rezitation offline gespeichert',
         jump_verse: 'Zum Vers', jump_page: 'Zur Seite', go: 'Los', find_in_surah: 'In Sure suchen', search: 'Suchen',
         tafsir: 'Tafsir', home_surahs: 'Suren', home_juz: 'Dschuz', home_pages: 'Seiten', search_placeholder: 'Sure suchen…',
@@ -1511,7 +1516,7 @@ const STR = {
         tab_surahs: 'سوره‌ها', tab_prayer: 'نماز', tab_continue: 'ادامه', tab_account: 'حساب من', tab_signin: 'ورود',
         listen_surah: 'شنیدن سوره', listen_page: 'شنیدن صفحه', listen_juz: 'شنیدن جزء', listen: 'شنیدن',
         pause: 'مکث', resume: 'ادامه', resume_rec: 'ادامه تلاوت',
-        repeat: 'تکرار', hifz: 'حالت حفظ', words: 'معانی واژه‌ها',
+        repeat: 'تکرار', hifz: 'حالت حفظ', words: 'معانی واژه‌ها (انگلیسی)',
         save_audio: 'ذخیره تلاوت آفلاین', saved_audio: 'تلاوت آفلاین ذخیره شد',
         jump_verse: 'رفتن به آیه', jump_page: 'رفتن به صفحه', go: 'برو', find_in_surah: 'جستجو در سوره', search: 'جستجو',
         tafsir: 'تفسیر', home_surahs: 'سوره‌ها', home_juz: 'جزء', home_pages: 'صفحات', search_placeholder: 'جستجوی سوره…',
@@ -1530,7 +1535,7 @@ const STR = {
         tab_surahs: 'Surah', tab_prayer: 'Solat', tab_continue: 'Sambung', tab_account: 'Akaun saya', tab_signin: 'Log masuk',
         listen_surah: 'Dengar surah', listen_page: 'Dengar halaman', listen_juz: 'Dengar juzuk', listen: 'Dengar',
         pause: 'Jeda', resume: 'Sambung', resume_rec: 'Sambung bacaan',
-        repeat: 'Ulang', hifz: 'Mod hafalan', words: 'Maksud perkataan',
+        repeat: 'Ulang', hifz: 'Mod hafalan', words: 'Maksud perkataan (Inggeris)',
         save_audio: 'Simpan bacaan luar talian', saved_audio: 'Bacaan disimpan luar talian',
         jump_verse: 'Pergi ke ayat', jump_page: 'Pergi ke halaman', go: 'Pergi', find_in_surah: 'Cari dalam surah', search: 'Cari',
         tafsir: 'Tafsir', home_surahs: 'Surah', home_juz: 'Juzuk', home_pages: 'Halaman', search_placeholder: 'Cari surah…',
@@ -1549,7 +1554,7 @@ const STR = {
         tab_surahs: 'सूरतें', tab_prayer: 'नमाज़', tab_continue: 'जारी रखें', tab_account: 'मेरा खाता', tab_signin: 'साइन इन',
         listen_surah: 'सूरत सुनें', listen_page: 'पृष्ठ सुनें', listen_juz: 'पारा सुनें', listen: 'सुनें',
         pause: 'रोकें', resume: 'जारी रखें', resume_rec: 'तिलावत जारी रखें',
-        repeat: 'दोहराएँ', hifz: 'हिफ़्ज़ मोड', words: 'शब्दों के अर्थ',
+        repeat: 'दोहराएँ', hifz: 'हिफ़्ज़ मोड', words: 'शब्दों के अर्थ (अंग्रेज़ी)',
         save_audio: 'तिलावत ऑफ़लाइन सहेजें', saved_audio: 'तिलावत ऑफ़लाइन सहेजी गई',
         jump_verse: 'आयत पर जाएँ', jump_page: 'पृष्ठ पर जाएँ', go: 'जाएँ', find_in_surah: 'सूरत में खोजें', search: 'खोजें',
         tafsir: 'तफ़सीर', home_surahs: 'सूरतें', home_juz: 'पारा', home_pages: 'पृष्ठ', search_placeholder: 'सूरत खोजें…',
@@ -2890,7 +2895,7 @@ function paintPageAudio() {
 
 function paintPage(n, page, failed) {
     const view = h('div', { class: 'view reader' });
-    renderTabBar('reader');
+    renderTabBar('home');
 
     const back = () => h('a', { class: 'nav-link', href: '#/' }, 'كل السور');
     const previous = () => (n > 1 ? h('a', { class: 'nav-link', href: `#/page/${n - 1}` }, 'الصفحة السابقة') : null);
@@ -2992,12 +2997,12 @@ function paintPage(n, page, failed) {
                         type: 'button', class: 'ayah-share',
                         'aria-label': `نسخ الآية ${arabicNumber(verse.number)}`,
                         onclick: () => copyVerse(chapterLike, verse),
-                    }, icon(ICONS.copy)),
+                    }, icon(ICONS.copy), h('span', { text: t('ayah_copy') })),
                     h('button', {
                         type: 'button', class: 'ayah-share',
                         'aria-label': `مشاركة الآية ${arabicNumber(verse.number)}`,
                         onclick: () => shareVerse(chapterLike, verse),
-                    }, icon(ICONS.share)))),
+                    }, icon(ICONS.share), h('span', { text: t('ayah_share') })))),
             rowTafsir);
         verses.append(row);
     }
@@ -3807,7 +3812,7 @@ async function showReader(id, targetVerse) {
 
 function paintReader(id, surah, failed) {
     const view = h('div', { class: 'view reader' });
-    renderTabBar('reader');
+    renderTabBar('home');
 
     const back = () => h('a', { class: 'nav-link', href: '#/' }, 'كل السور');
     const previous = () => (id > 1 ? h('a', { class: 'nav-link', href: `#/surah/${id - 1}` }, 'السورة السابقة') : null);
@@ -3922,12 +3927,25 @@ function paintReader(id, surah, failed) {
         h('div', { class: 'audio-bar', id: 'audio-bar' },
             h('div', { class: 'audio-row' }, mainPlay),
             status));
-    const controls = h('div', { class: 'reader-controls' },
+    const toolsPanel = h('div', { class: 'reader-tools', hidden: true },
         h('div', { class: 'audio-row' }, repeatToggle, hifzToggle, wordsToggle),
-        h('div', { class: 'selects-row' }, reciterSelect, translationSelect, speedSelect()),
+        h('div', { class: 'selects-row' }, speedSelect()),
         h('div', { class: 'audio-row' }, audioSaveButton(id, surah)),
-        audioError,
         repeatPanel);
+    const toolsToggle = h('button', {
+        type: 'button', class: 'button button-secondary tools-toggle', 'aria-expanded': 'false',
+        onclick: () => {
+            const open = toolsPanel.hidden;
+            toolsPanel.hidden = !open;
+            toolsToggle.setAttribute('aria-expanded', String(open));
+            toolsToggle.classList.toggle('is-open', open);
+        },
+    }, icon(ICONS.gear), t('tools'));
+    const controls = h('div', { class: 'reader-controls' },
+        h('div', { class: 'selects-row' }, reciterSelect, translationSelect),
+        toolsToggle,
+        toolsPanel,
+        audioError);
 
     const verseJumpInput = h('input', { type: 'number', class: 'repeat-input', min: '1', max: String(maxVerse), inputmode: 'numeric', 'aria-label': 'رقم الآية' });
     const verseJumpGo = () => {
@@ -3941,7 +3959,7 @@ function paintReader(id, surah, failed) {
         row.scrollIntoView({ block: 'center' });
     };
     verseJumpInput.addEventListener('keydown', (event) => { if (event.key === 'Enter') verseJumpGo(); });
-    controls.append(h('div', { class: 'jump-row' },
+    toolsPanel.append(h('div', { class: 'jump-row' },
         h('span', { class: 'jump-label', text: t('jump_verse') }),
         verseJumpInput,
         h('button', { type: 'button', class: 'button button-secondary', onclick: verseJumpGo }, t('go'))));
@@ -3967,7 +3985,7 @@ function paintReader(id, surah, failed) {
         toast(`النتيجة ${arabicNumber(index + 1)} من ${arabicNumber(matches.length)} — الآية ${arabicNumber(hit.number)}`);
     };
     findInput.addEventListener('keydown', (event) => { if (event.key === 'Enter') doFind(); });
-    controls.append(h('div', { class: 'jump-row' },
+    toolsPanel.append(h('div', { class: 'jump-row' },
         h('span', { class: 'jump-label', text: t('find_in_surah') }),
         findInput,
         h('button', { type: 'button', class: 'button button-secondary', onclick: doFind }, t('search'))));
@@ -4001,13 +4019,13 @@ function paintReader(id, surah, failed) {
             class: 'ayah-share',
             'aria-label': `مشاركة الآية ${arabicNumber(verse.number)}`,
             onclick: () => shareVerse(chapter, verse),
-        }, icon(ICONS.share));
+        }, icon(ICONS.share), h('span', { text: t('ayah_share') }));
         const copyButton = h('button', {
             type: 'button',
             class: 'ayah-share',
             'aria-label': `نسخ الآية ${arabicNumber(verse.number)}`,
             onclick: () => copyVerse(chapter, verse),
-        }, icon(ICONS.copy));
+        }, icon(ICONS.copy), h('span', { text: t('ayah_copy') }));
         const row = h('div', {
             class: `ayah${position === verse.number ? ' is-marked' : ''}`,
             'data-num': verse.number,
@@ -4365,12 +4383,12 @@ function paintJuz(n, juz, failed) {
             type: 'button', class: 'ayah-share',
             'aria-label': `مشاركة الآية ${arabicNumber(verse.number)}`,
             onclick: () => shareVerse({ id: verse.surah, name_arabic: surahNameOf(juz.chapters, verse.surah) }, verse),
-        }, icon(ICONS.share));
+        }, icon(ICONS.share), h('span', { text: t('ayah_share') }));
         const copyButton = h('button', {
             type: 'button', class: 'ayah-share',
             'aria-label': `نسخ الآية ${arabicNumber(verse.number)}`,
             onclick: () => copyVerse({ id: verse.surah, name_arabic: surahNameOf(juz.chapters, verse.surah) }, verse),
-        }, icon(ICONS.copy));
+        }, icon(ICONS.copy), h('span', { text: t('ayah_copy') }));
         const row = h('div', { class: 'ayah', 'data-num': verse.number, 'data-key': verse.key },
             h('div', { class: 'ayah-top' },
                 h('p', { class: 'ayah-text' }, verse.text,
