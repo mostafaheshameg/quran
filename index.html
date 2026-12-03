@@ -1283,6 +1283,10 @@ html[data-face="modern"] .avatar-btn { border-radius: 14px; }
 .map-cell.is-part { background: linear-gradient(to top, color-mix(in srgb, var(--brand-2) 55%, var(--bg)) var(--fill, 0%), transparent var(--fill, 0%)); border-color: color-mix(in srgb, var(--brand-2) 45%, var(--line)); }
 .map-cell.is-full { background: color-mix(in srgb, var(--brand-2) 75%, var(--bg)); border-color: #b07d10; }
 .surah-badge { flex: none; align-self: center; width: 11px; height: 11px; border-radius: 50%; box-shadow: inset -3.5px 1px 0 0 #b07d10; }
+.surah-dot { flex: none; align-self: center; width: 8px; height: 8px; border-radius: 50%; opacity: .85; }
+.surah-dot.d3 { background: #1e7b4f; }
+.surah-dot.d2 { background: #b07d10; }
+.surah-dot.d1 { background: #b3261e; }
 .night-card { background: color-mix(in srgb, #2b3a67 10%, var(--bg)); border-color: color-mix(in srgb, #2b3a67 35%, var(--line)); }
 /* witr step: the three-touch wind-down; a dim veil that deepens with each touch */
 .witr-backdrop { position: fixed; inset: 0; z-index: 300; display: flex; align-items: center; justify-content: center; padding: 18px; }
@@ -3398,6 +3402,20 @@ function hifzGoal(chapters) {
 // Whole-mushaf mastery meter: effectively-solid verses out of all 6,236, plus this
 // week's newly solid verses (graded solid within 7 days). From the mastery map we keep.
 // Memorization tree: leaves are solid verses, fruits are fully solid surahs.
+// Quiet mastery dot on the surah list: one colour per surah, from the WORST effective
+// grade inside it, shown only when at least one verse is graded. No legend, no screen.
+function worstGradeBySurah() {
+    const worst = new Map();
+    for (const [key, raw] of Object.entries(readMastery())) {
+        const entry = masteryEntry(raw);
+        if (!entry.g) continue;
+        const eff = effectiveGrade(raw);
+        if (!eff) continue;
+        const cid = Number(key.split(':')[0]);
+        if (!worst.has(cid) || eff < worst.get(cid)) worst.set(cid, eff);
+    }
+    return worst;
+}
 function solidCountsBySurah() {
     const solidBySurah = new Map();
     for (const [key, raw] of Object.entries(readMastery())) {
@@ -6515,10 +6533,13 @@ function paintHome(chapters) {
             ? (shown.length ? `${arabicNumber(shown.length)} ${t('match_count')}` : t('no_surah_match'))
             : '';
         const solidNow = solidCountsBySurah();
+        const worstNow = worstGradeBySurah();
         const placesNow = readPlaces();
         list.replaceChildren(...shown.map((chapter) => {
             const pinned = pinsNow.includes(chapter.id);
             const mastered = (solidNow.get(chapter.id) || 0) >= (chapter.verses_count || Infinity);
+            const worst = worstNow.get(chapter.id) || 0;
+            const dotLabel = worst === 3 ? t('grade_solid') : worst === 2 ? t('grade_almost') : t('grade_again');
             const placeV = placesNow[String(chapter.id)];
             const placeChip = placeV && Number.isInteger(placeV.v) && placeV.v > 1 && placeV.v <= (chapter.verses_count || 0)
                 ? h('a', { class: 'surah-place', href: `#/surah/${chapter.id}/${placeV.v}`,
@@ -6529,7 +6550,9 @@ function paintHome(chapters) {
                 h('a', { class: 'surah', href: `#/surah/${chapter.id}` },
                     h('span', { class: 'surah-num', text: arabicNumber(chapter.id) }),
                     h('span', { class: 'surah-name', text: chapter.name_arabic }),
-                    mastered ? h('span', { class: 'surah-badge', role: 'img', 'aria-label': t('badge_done'), title: t('badge_done') }) : null,
+                    mastered
+                        ? h('span', { class: 'surah-badge', role: 'img', 'aria-label': t('badge_done'), title: t('badge_done') })
+                        : (worst ? h('span', { class: `surah-dot d${worst}`, role: 'img', 'aria-label': dotLabel, title: dotLabel }) : null),
                     h('span', { class: 'surah-meta', text: `${versesLabel(chapter.verses_count)} · ${placeLabel(chapter.revelation_place)}` })),
                 placeChip,
                 h('button', {
