@@ -3453,6 +3453,26 @@ function worstGradeBySurah() {
     }
     return worst;
 }
+// Worst effective grade per juz, for the home juz tab's dots. One pass over the mastery map;
+// a graded verse belongs to the last juz whose start is at or before it. 0 = no grades in that juz.
+function juzWorstGrades() {
+    const worst = new Array(30).fill(0);
+    for (const [key, raw] of Object.entries(readMastery())) {
+        const eff = effectiveGrade(raw);
+        if (!eff) continue;
+        const parts = key.split(':');
+        const s = Number(parts[0]);
+        const a = Number(parts[1]);
+        if (!Number.isFinite(s) || !Number.isFinite(a)) continue;
+        let j = 0;
+        for (let i = 0; i < JUZ_STARTS.length; i += 1) {
+            const st = JUZ_STARTS[i];
+            if (s > st.s || (s === st.s && a >= st.a)) j = i; else break;
+        }
+        if (!worst[j] || eff < worst[j]) worst[j] = eff;
+    }
+    return worst;
+}
 function solidCountsBySurah() {
     const solidBySurah = new Map();
     for (const [key, raw] of Object.entries(readMastery())) {
@@ -6531,11 +6551,17 @@ function paintHome(chapters) {
         list.classList.remove('page-grid');
         heading.textContent = t('home_juz');
         countLine.textContent = t('juz_count');
-        list.replaceChildren(...JUZ_STARTS.map((juz, index) => h('li', { class: 'surah-item' },
-            h('a', { class: 'surah', href: `#/juz/${index + 1}` },
-                h('span', { class: 'surah-num', text: arabicNumber(index + 1) }),
-                h('span', { class: 'surah-name', text: `الجزء ${JUZ_NAMES[index]}` }),
-                h('span', { class: 'surah-meta', text: `${t('surah_word')} ${surahNameOf(chapters, juz.s)} · ${t('from_verse')} ${arabicNumber(juz.a)}` })))));
+        const juzWorst = juzWorstGrades();
+        list.replaceChildren(...JUZ_STARTS.map((juz, index) => {
+            const w = juzWorst[index];
+            const dotLabel = w === 3 ? t('grade_solid') : w === 2 ? t('grade_almost') : t('grade_again');
+            return h('li', { class: 'surah-item' },
+                h('a', { class: 'surah', href: `#/juz/${index + 1}` },
+                    h('span', { class: 'surah-num', text: arabicNumber(index + 1) }),
+                    h('span', { class: 'surah-name', text: `الجزء ${JUZ_NAMES[index]}` }),
+                    w ? h('span', { class: `surah-dot d${w}`, role: 'img', 'aria-label': dotLabel, title: dotLabel }) : null,
+                    h('span', { class: 'surah-meta', text: `${t('surah_word')} ${surahNameOf(chapters, juz.s)} · ${t('from_verse')} ${arabicNumber(juz.a)}` })));
+        }));
     };
 
     const paint = () => {
