@@ -10489,8 +10489,26 @@ function showGuides(id) {
 /* ---------- terms and privacy ---------- */
 
 function showTerms() {
-    document.title = 'الشروط والخصوصية — القرآن الكريم';
-    const view = h('div', { class: 'view legal' },
+    const en = state.uiLang === 'en';
+    document.title = `${en ? 'Terms and privacy' : 'الشروط والخصوصية'} — ${t('app_title')}`;
+    const view = en ? h('div', { class: 'view legal' },
+        h('h1', { text: 'Terms and privacy' }),
+        h('p', { text: '© 2026 Mostafa Hesham, all rights reserved. This app is developed by Mostafa Hesham.' }),
+        h('h2', { text: 'Your data' }),
+        h('p', { text: 'Your last reading position, bookmarks, settings, and activity are stored on your device. If you sign in, they are stored in your own account and sync only between your devices. We do not sell your data or share it with anyone.' }),
+        h('p', { text: 'If you are not signed in, clearing your browser\'s site data deletes that copy permanently.' }),
+        h('h2', { text: 'Account' }),
+        h('p', { text: 'Signing in is optional, and the app works without it. Accounts (email and password, or Google) are managed through Google\'s Firebase service.' }),
+        h('h2', { text: 'External services' }),
+        h('p', { text: 'The Quran text, recitation, and tafsir come from the Quran.com API, and we do not claim ownership of them. When you request prayer times, your coordinates are sent to the Aladhan prayer-times service, only to calculate the times.' }),
+        h('h2', { text: 'Ads' }),
+        h('p', { text: 'There are no ads at the moment. If ads are added in the future, this page will be updated before that happens.' }),
+        h('h2', { text: 'Deleting your data' }),
+        h('p', { text: 'You can clear this site\'s data in your browser at any time to delete what is stored on your device.' }),
+        h('h2', { text: 'Terms' }),
+        h('p', { text: 'Personal use is free. You may not copy the app\'s design or code, or republish them, without the owner\'s written permission. Quran content is subject to its source\'s terms. The app is provided as is, without warranty. For religious rulings, consult qualified scholars.' }),
+        h('p', {}, h('a', { href: '#/' }, 'Back to home')))
+    : h('div', { class: 'view legal' },
         h('h1', { text: 'الشروط والخصوصية' }),
         h('p', { text: '© 2026 Mostafa Hesham، جميع الحقوق محفوظة. هذا التطبيق من تطوير مصطفى هشام.' }),
         h('h2', { text: 'بياناتك' }),
