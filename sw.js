@@ -3,7 +3,7 @@
 // App shell and Quran data are cached separately: the shell updates with the app, the data keeps every
 // surah and recitation a reader has already opened so the app works with no connection.
 
-const VERSION = 'quran-v141';
+const VERSION = 'quran-v142';
 const SHELL = `${VERSION}-shell`;
 // The data cache has a fixed name so downloaded surahs and recitations survive every
 // app update; older per-version data caches are migrated below, then purged.
@@ -24,7 +24,10 @@ const SHELL_FILES = [
 self.addEventListener('install', (event) => {
     event.waitUntil(
         caches.open(SHELL)
-            .then((cache) => cache.addAll(SHELL_FILES))
+            // Each shell file is cached on its own: cache.addAll is atomic, so one 404 or network
+            // blip would leave the whole shell cache empty and the app dead offline. allSettled
+            // keeps the files that did arrive; the next update retries the rest.
+            .then((cache) => Promise.allSettled(SHELL_FILES.map((file) => cache.add(file))))
             .then(() => self.skipWaiting()),
     );
 });
