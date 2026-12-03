@@ -5444,12 +5444,16 @@ function paintPage(n, page, failed) {
     } }, t('hifz_show_all'));
     const pageHifzHint = h('p', { class: 'hifz-hint', hidden: true }, icon(ICONS.eye), h('span', { text: t('hifz_hint') }), pageHifzAllBtn);
     const pageMastery = readMastery();
+    const pageWorst = worstGradeBySurah();
     let lastSurah = null;
     for (const verse of page.verses) {
         if (verse.surah !== lastSurah) {
             lastSurah = verse.surah;
+            const w = pageWorst.get(verse.surah) || 0;
+            const dotLabel = w === 3 ? t('grade_solid') : w === 2 ? t('grade_almost') : t('grade_again');
             verses.append(h('a', { class: 'juz-surah', href: `#/surah/${verse.surah}` },
                 h('span', { class: 'juz-surah-name', text: `${t('surah_word')} ${surahNameOf(page.chapters, verse.surah)}` }),
+                w ? h('span', { class: `surah-dot d${w}`, role: 'img', 'aria-label': dotLabel, title: dotLabel }) : null,
                 h('span', { class: 'juz-surah-meta', text: t('read_full_surah') })));
         }
         const chapterLike = { id: verse.surah, name_arabic: surahNameOf(page.chapters, verse.surah) };
