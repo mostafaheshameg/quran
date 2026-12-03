@@ -2642,6 +2642,26 @@ function applyFontSize() {
     document.documentElement.dataset.mushafFont = settings.mushafFont;
 }
 
+/* v145: estimate an off-screen verse's real height from its text width so the
+   content-visibility placeholder starts near the truth and the scrollbar and
+   jump-to-verse anchors stay stable while the list renders. Constants are fit
+   against rendered Al-Baqarah at 320/360/412px in both font modes. */
+let ayahMeasureCtx = null;
+function estimateAyahHeight(text) {
+    const settings = readSettings();
+    const size = settings.largeText ? Math.min(48, Math.round(settings.fontSize * 1.35)) : settings.fontSize;
+    const lineH = size * (settings.largeText ? 2.4 : 2.05);
+    if (!ayahMeasureCtx) ayahMeasureCtx = document.createElement('canvas').getContext('2d');
+    ayahMeasureCtx.font = `${size}px ${settings.mushafFont === 'hafs'
+        ? '"KFGQPC HAFS", "Amiri Quran", "Noto Naskh Arabic", serif'
+        : '"Amiri Quran", "Noto Naskh Arabic", "Geeza Pro", "Traditional Arabic", "Segoe UI", serif'}`;
+    const textWidth = ayahMeasureCtx.measureText(text).width;
+    const avail = Math.max(240, Math.min(innerWidth, 760) - (innerWidth >= 700 ? 74 : 54));
+    // word wrap wastes about a char width at every line end
+    const lines = Math.max(1, Math.ceil(textWidth / Math.max(120, avail - 1.1 * size)));
+    return Math.round(132 + lines * lineH);
+}
+
 function readProfile() {
     try {
         const raw = JSON.parse(localStorage.getItem(PROFILE_KEY));
@@ -5524,6 +5544,7 @@ function paintPage(n, page, failed) {
                         onclick: (event) => { event.stopPropagation(); toggleCloze(row, verse); },
                     }, icon(ICONS.eye), h('span', { text: t('cloze_btn') })))),
             rowTafsir);
+        row.style.containIntrinsicHeight = `auto ${estimateAyahHeight(verse.text)}px`;
         row.insertBefore(buildGradeRow(verse.surah, verse, row), rowTafsir);
         const pageGrade = effectiveGrade(pageMastery[`${verse.surah}:${verse.number}`]);
         if (pageGrade) row.dataset.grade = String(pageGrade);
@@ -6708,6 +6729,7 @@ async function showReview() {
             h('div', { class: 'ayah-top' },
                 h('p', { class: 'ayah-text' }, verse.text,
                     h('span', { class: 'ayah-num' }, arabicNumber(verse.number)))));
+        row.style.containIntrinsicHeight = `auto ${estimateAyahHeight(verse.text)}px`;
         row.append(buildGradeRow(item.surah, verse, row, () => {
             const key = `${item.surah}:${item.number}`;
             if (!graded.has(key)) { graded.add(key); paintLeft(); }
@@ -7705,6 +7727,7 @@ function paintReader(id, surah, failed) {
             prompt: prevVerse.text.split(/\s+/).filter(Boolean).slice(-2).join(' '),
             expected: verse.text.split(/\s+/).filter(Boolean).slice(0, 5).join(' '),
         } : null;
+        row.style.containIntrinsicHeight = `auto ${estimateAyahHeight(verse.text)}px`;
         row.insertBefore(buildGradeRow(id, verse, row, (g) => { masteryMap[`${id}:${verse.number}`] = { g, t: Date.now() }; delete row.dataset.whisper; paintMasteryCounts(); }, chain), tafsirPanel);
         if (effectiveGrade(masteryMap[`${id}:${verse.number}`])) row.dataset.grade = String(effectiveGrade(masteryMap[`${id}:${verse.number}`]));
         if (isWhisper(masteryMap[`${id}:${verse.number}`])) row.dataset.whisper = '1';
@@ -8218,6 +8241,7 @@ function paintJuz(n, juz, failed) {
                     clozeButton,
                     tafsirButton)),
             tafsirOn ? tafsirPanel : null);
+        row.style.containIntrinsicHeight = `auto ${estimateAyahHeight(verse.text)}px`;
         row.insertBefore(buildGradeRow(verse.surah, verse, row), tafsirPanel);
         const juzGrade = effectiveGrade(juzMastery[`${verse.surah}:${verse.number}`]);
         if (juzGrade) row.dataset.grade = String(juzGrade);
