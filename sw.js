@@ -3,7 +3,7 @@
 // App shell and Quran data are cached separately: the shell updates with the app, the data keeps every
 // surah and recitation a reader has already opened so the app works with no connection.
 
-const VERSION = 'quran-v139';
+const VERSION = 'quran-v140';
 const SHELL = `${VERSION}-shell`;
 // The data cache has a fixed name so downloaded surahs and recitations survive every
 // app update; older per-version data caches are migrated below, then purged.
@@ -52,10 +52,13 @@ self.addEventListener('activate', (event) => {
     event.waitUntil(
         caches.keys()
             .then(async (keys) => {
-                await migrateDataCaches(keys);
+                // This origin is shared with other apps on the same domain, so every cleanup below
+                // touches only this app's own 'quran-' caches; anything else belongs to someone else.
+                const own = keys.filter((key) => key.startsWith('quran-'));
+                await migrateDataCaches(own);
                 // Old shell caches are purged; the fixed '-data' cache survives every update:
                 // it is exactly what a reader expects to keep offline.
-                await Promise.all(keys.filter((key) => key !== SHELL && key !== DATA && !key.endsWith('-data')).map((key) => caches.delete(key)));
+                await Promise.all(own.filter((key) => key !== SHELL && key !== DATA && !key.endsWith('-data')).map((key) => caches.delete(key)));
                 await trimAudio(await caches.open(DATA));
             })
             .then(() => self.clients.claim()),
