@@ -1237,6 +1237,13 @@ html[data-face="modern"] .avatar-btn { border-radius: 14px; }
 @keyframes rain-fall-big { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 0.85; } 100% { transform: translateY(260px); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .rain-drop { animation: none; opacity: 0.5; } }
 .map-link { font-size: 13px; font-weight: 800; color: #b07d10; text-decoration: none; display: inline-flex; align-items: center; min-height: 36px; padding: 4px 12px; border: 1px solid color-mix(in srgb, #b07d10 45%, var(--line)); border-radius: 999px; }
+.tadabbur-line { margin: 10px 0 0; text-align: center; }
+.tadabbur-card { padding: 22px 18px; border-radius: var(--radius); background: color-mix(in srgb, var(--accent) 6%, var(--bg)); border: 1px solid var(--line); text-align: center; margin: 0 0 12px; }
+.tadabbur-ayah { margin: 0; }
+.tadabbur-ref { margin: 10px 0 0; color: var(--muted); opacity: 1; }
+.tadabbur-tafsir { margin: 0 0 12px; padding: 14px 16px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--bg); }
+.tadabbur-src { margin: 0 0 6px; font-size: 12px; font-weight: 800; color: var(--muted); }
+.tadabbur-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
 .act-scroll { overflow-x: auto; padding: 4px 2px 8px; }
 .act-grid { display: flex; gap: 3px; width: max-content; margin: 0 auto; direction: ltr; }
 .act-col { display: grid; gap: 3px; }
@@ -1580,7 +1587,7 @@ const UI_LANGS = {
 const RTL_UI_LANGS = new Set(['ar', 'ur', 'fa']);
 const STR = {
     ar: {
-        a11y_skip: 'تخطَّ إلى المحتوى', a11y_theme_sheet: 'اختيار المظهر', a11y_theme: 'تغيير المظهر', a11y_account: 'حساب', a11y_brand: 'القرآن الكريم — الرئيسية', a11y_nav: 'التنقل', a11y_speed: 'سرعة التلاوة', a11y_time: 'وقت التنبيه', a11y_title: 'عنوان التنبيه', a11y_stop: 'إيقاف التلاوة', a11y_del_reminder: 'احذف تنبيه', a11y_save_place: 'احفظ موضعك عند الآية', a11y_listen_verse: 'استمع للآية', a11y_tafsir_verse: 'تفسير الآية', a11y_copy_verse: 'نسخ الآية', a11y_share_verse: 'مشاركة الآية', a11y_page_num: 'رقم الصفحة', ph_reminder: 'مثل: أذكار الصباح', fin_title: 'خاتمة السورة', fin_note: 'تقبل الله منك قراءتك', fin_times: 'عدد مرات الإتمام', fin_toast: 'أتممت السورة، تقبل الله منك', dw_title: 'ورد اليوم', dw_goal: 'هدف اليوم', dw_listen: 'الاستماع اليوم: {n}', dw_min: 'دقيقة', dw_of: 'من', week_dots: 'مواظبتك في آخر ٧ أيام', backup_title: 'نسخة احتياطية محلية', backup_note: 'نزّل تقدمك في ملف صغير، أو استعده على هذا الجهاز. الملف يبقى بين يديك', backup_export: 'تنزيل نسخة', backup_import: 'استعادة من ملف', backup_confirm_q: 'سيستبدل هذا بياناتك الحالية على هذا الجهاز. متابعة؟', backup_yes: 'نعم، استبدل', backup_cancel: 'إلغاء', backup_bad_file: 'هذا الملف ليس نسخة صالحة من التطبيق', backup_done: 'نُزّلت النسخة', dw_done: 'أتممت ورد اليوم، تقبل الله منك', dw_toast: 'أتممت ورد اليوم، تقبل الله منك', dawn_kicker: 'نور الصباح',
+        a11y_skip: 'تخطَّ إلى المحتوى', a11y_theme_sheet: 'اختيار المظهر', a11y_theme: 'تغيير المظهر', a11y_account: 'حساب', a11y_brand: 'القرآن الكريم — الرئيسية', a11y_nav: 'التنقل', a11y_speed: 'سرعة التلاوة', a11y_time: 'وقت التنبيه', a11y_title: 'عنوان التنبيه', a11y_stop: 'إيقاف التلاوة', a11y_del_reminder: 'احذف تنبيه', a11y_save_place: 'احفظ موضعك عند الآية', a11y_listen_verse: 'استمع للآية', a11y_tafsir_verse: 'تفسير الآية', a11y_copy_verse: 'نسخ الآية', a11y_share_verse: 'مشاركة الآية', a11y_page_num: 'رقم الصفحة', ph_reminder: 'مثل: أذكار الصباح', fin_title: 'خاتمة السورة', fin_note: 'تقبل الله منك قراءتك', fin_times: 'عدد مرات الإتمام', fin_toast: 'أتممت السورة، تقبل الله منك', dw_title: 'ورد اليوم', dw_goal: 'هدف اليوم', dw_listen: 'الاستماع اليوم: {n}', dw_min: 'دقيقة', dw_of: 'من', week_dots: 'مواظبتك في آخر ٧ أيام', backup_title: 'نسخة احتياطية محلية', backup_note: 'نزّل تقدمك في ملف صغير، أو استعده على هذا الجهاز. الملف يبقى بين يديك', backup_export: 'تنزيل نسخة', backup_import: 'استعادة من ملف', backup_confirm_q: 'سيستبدل هذا بياناتك الحالية على هذا الجهاز. متابعة؟', backup_yes: 'نعم، استبدل', backup_cancel: 'إلغاء', backup_bad_file: 'هذا الملف ليس نسخة صالحة من التطبيق', backup_done: 'نُزّلت النسخة', tadabbur_title: 'آية للتدبر', tadabbur_open: 'آية للتدبر', tadabbur_another: 'آية أخرى', tadabbur_context: 'اقرأها في سياقها', tadabbur_empty: 'آيات التدبر تأتي مما تصفحته على هذا الجهاز، حتى تعمل بلا إنترنت. افتح سورة أولًا', tadabbur_no_tafsir: 'التفسير غير متاح الآن', dw_done: 'أتممت ورد اليوم، تقبل الله منك', dw_toast: 'أتممت ورد اليوم، تقبل الله منك', dawn_kicker: 'نور الصباح',
         tab_surahs: 'السور', tab_prayer: 'الصلاة', tab_continue: 'متابعة', tab_account: 'حسابي', tab_signin: 'تسجيل دخول',
         listen_surah: 'استمع للسورة', resume_listen: 'تابع الاستماع من الآية {n}', resume_place: 'تابع القراءة من الآية {n}', listen_page: 'استمع للصفحة', listen_juz: 'استمع للجزء', listen: 'استمع',
         pause: 'إيقاف مؤقت', resume: 'استئناف', resume_rec: 'استئناف التلاوة',
@@ -1782,7 +1789,7 @@ const STR = {
         btn_retry: 'أعد المحاولة', btn_myloc: 'استخدم موقعي', btn_clear: 'مسح', btn_confirm_again: 'اضغط مرة أخرى للتأكيد', btn_reset_all: 'مسح كل بيانات التطبيق',
     },
     en: {
-        a11y_skip: 'Skip to content', a11y_theme_sheet: 'Choose a theme', a11y_theme: 'Change theme', a11y_account: 'Account', a11y_brand: 'Quran, home', a11y_nav: 'Navigation', a11y_speed: 'Recitation speed', a11y_time: 'Reminder time', a11y_title: 'Reminder title', a11y_stop: 'Stop recitation', a11y_del_reminder: 'Delete reminder', a11y_save_place: 'Save your place at verse', a11y_listen_verse: 'Listen to verse', a11y_tafsir_verse: 'Verse tafsir', a11y_copy_verse: 'Copy verse', a11y_share_verse: 'Share verse', a11y_page_num: 'Page number', ph_reminder: 'e.g. Morning adhkar', fin_title: 'End of the surah', fin_note: 'May Allah accept your reading', fin_times: 'Times completed', fin_toast: 'Surah completed, may Allah accept it', dw_title: "Today's wird", dw_goal: "Today's goal", dw_listen: 'Listening today: {n}', dw_min: 'min', dw_of: 'of', week_dots: 'Your last 7 days', backup_title: 'Local backup', backup_note: 'Download your progress as a small file, or restore it on this device. The file stays in your hands', backup_export: 'Download backup', backup_import: 'Restore from file', backup_confirm_q: 'This replaces your current data on this device. Continue?', backup_yes: 'Yes, replace', backup_cancel: 'Cancel', backup_bad_file: 'This file is not a valid app backup', backup_done: 'Backup downloaded', dw_done: "Today's wird done, may Allah accept it", dw_toast: "Today's wird done, may Allah accept it", dawn_kicker: 'Morning light',
+        a11y_skip: 'Skip to content', a11y_theme_sheet: 'Choose a theme', a11y_theme: 'Change theme', a11y_account: 'Account', a11y_brand: 'Quran, home', a11y_nav: 'Navigation', a11y_speed: 'Recitation speed', a11y_time: 'Reminder time', a11y_title: 'Reminder title', a11y_stop: 'Stop recitation', a11y_del_reminder: 'Delete reminder', a11y_save_place: 'Save your place at verse', a11y_listen_verse: 'Listen to verse', a11y_tafsir_verse: 'Verse tafsir', a11y_copy_verse: 'Copy verse', a11y_share_verse: 'Share verse', a11y_page_num: 'Page number', ph_reminder: 'e.g. Morning adhkar', fin_title: 'End of the surah', fin_note: 'May Allah accept your reading', fin_times: 'Times completed', fin_toast: 'Surah completed, may Allah accept it', dw_title: "Today's wird", dw_goal: "Today's goal", dw_listen: 'Listening today: {n}', dw_min: 'min', dw_of: 'of', week_dots: 'Your last 7 days', backup_title: 'Local backup', backup_note: 'Download your progress as a small file, or restore it on this device. The file stays in your hands', backup_export: 'Download backup', backup_import: 'Restore from file', backup_confirm_q: 'This replaces your current data on this device. Continue?', backup_yes: 'Yes, replace', backup_cancel: 'Cancel', backup_bad_file: 'This file is not a valid app backup', backup_done: 'Backup downloaded', tadabbur_title: 'A verse to reflect on', tadabbur_open: 'Reflect on a verse', tadabbur_another: 'Another verse', tadabbur_context: 'Read it in context', tadabbur_empty: 'Reflection verses come from what you have opened on this device, so they work offline. Open a surah first', tadabbur_no_tafsir: 'Tafsir is not available right now', dw_done: "Today's wird done, may Allah accept it", dw_toast: "Today's wird done, may Allah accept it", dawn_kicker: 'Morning light',
         tab_surahs: 'Surahs', tab_prayer: 'Prayer', tab_continue: 'Continue', tab_account: 'My account', tab_signin: 'Sign in',
         listen_surah: 'Listen to the surah', resume_listen: 'Continue listening from verse {n}', resume_place: 'Continue reading from verse {n}', listen_page: 'Listen to the page', listen_juz: 'Listen to the juz', listen: 'Listen',
         pause: 'Pause', resume: 'Resume', resume_rec: 'Resume recitation',
@@ -1984,7 +1991,7 @@ const STR = {
         btn_retry: 'Try again', btn_myloc: 'Use my location', btn_clear: 'Clear', btn_confirm_again: 'Tap again to confirm', btn_reset_all: 'Erase all app data',
     },
     fr: {
-        a11y_skip: 'Aller au contenu', a11y_theme_sheet: 'Choisir un thème', a11y_theme: 'Changer de thème', a11y_account: 'Compte', a11y_brand: 'Coran, accueil', a11y_nav: 'Navigation', a11y_speed: 'Vitesse de récitation', a11y_time: 'Heure du rappel', a11y_title: 'Titre du rappel', a11y_stop: 'Arrêter la récitation', a11y_del_reminder: 'Supprimer le rappel', a11y_save_place: 'Enregistrer la position au verset', a11y_listen_verse: 'Écouter le verset', a11y_tafsir_verse: 'Tafsir du verset', a11y_copy_verse: 'Copier le verset', a11y_share_verse: 'Partager le verset', a11y_page_num: 'Numéro de page', ph_reminder: 'ex. Adhkar du matin', fin_title: 'Fin de la sourate', fin_note: "Qu'Allah accepte ta lecture", fin_times: 'Fois terminée', fin_toast: "Sourate terminée, qu'Allah l'accepte", dw_title: 'Wird du jour', dw_goal: 'Objectif du jour', dw_listen: 'Écoute du jour : {n}', dw_min: 'min', dw_of: 'sur', week_dots: 'Vos 7 derniers jours', backup_title: 'Sauvegarde locale', backup_note: 'Télécharge ta progression dans un petit fichier, ou restaure-la sur cet appareil', backup_export: 'Télécharger', backup_import: 'Restaurer depuis un fichier', backup_confirm_q: 'Cela remplace tes données actuelles sur cet appareil. Continuer ?', backup_yes: 'Oui, remplacer', backup_cancel: 'Annuler', backup_bad_file: 'Ce fichier n\'est pas une sauvegarde valide', backup_done: 'Sauvegarde téléchargée', dw_done: "Wird du jour terminé, qu'Allah l'accepte", dw_toast: "Wird du jour terminé, qu'Allah l'accepte", dawn_kicker: 'Lumière du matin',
+        a11y_skip: 'Aller au contenu', a11y_theme_sheet: 'Choisir un thème', a11y_theme: 'Changer de thème', a11y_account: 'Compte', a11y_brand: 'Coran, accueil', a11y_nav: 'Navigation', a11y_speed: 'Vitesse de récitation', a11y_time: 'Heure du rappel', a11y_title: 'Titre du rappel', a11y_stop: 'Arrêter la récitation', a11y_del_reminder: 'Supprimer le rappel', a11y_save_place: 'Enregistrer la position au verset', a11y_listen_verse: 'Écouter le verset', a11y_tafsir_verse: 'Tafsir du verset', a11y_copy_verse: 'Copier le verset', a11y_share_verse: 'Partager le verset', a11y_page_num: 'Numéro de page', ph_reminder: 'ex. Adhkar du matin', fin_title: 'Fin de la sourate', fin_note: "Qu'Allah accepte ta lecture", fin_times: 'Fois terminée', fin_toast: "Sourate terminée, qu'Allah l'accepte", dw_title: 'Wird du jour', dw_goal: 'Objectif du jour', dw_listen: 'Écoute du jour : {n}', dw_min: 'min', dw_of: 'sur', week_dots: 'Vos 7 derniers jours', backup_title: 'Sauvegarde locale', backup_note: 'Télécharge ta progression dans un petit fichier, ou restaure-la sur cet appareil', backup_export: 'Télécharger', backup_import: 'Restaurer depuis un fichier', backup_confirm_q: 'Cela remplace tes données actuelles sur cet appareil. Continuer ?', backup_yes: 'Oui, remplacer', backup_cancel: 'Annuler', backup_bad_file: 'Ce fichier n\'est pas une sauvegarde valide', backup_done: 'Sauvegarde téléchargée', tadabbur_title: 'Un verset pour méditer', tadabbur_open: 'Méditer un verset', tadabbur_another: 'Un autre verset', tadabbur_context: 'Le lire en contexte', tadabbur_empty: 'Les versets de méditation viennent de ce que tu as ouvert sur cet appareil, pour fonctionner hors ligne. Ouvre d\'abord une sourate', tadabbur_no_tafsir: 'Le tafsir n\'est pas disponible pour le moment', dw_done: "Wird du jour terminé, qu'Allah l'accepte", dw_toast: "Wird du jour terminé, qu'Allah l'accepte", dawn_kicker: 'Lumière du matin',
         tab_surahs: 'Sourates', tab_prayer: 'Prière', tab_continue: 'Reprendre', tab_account: 'Mon compte', tab_signin: 'Connexion',
         listen_surah: 'Écouter la sourate', resume_listen: 'Reprendre l\'écoute au verset {n}', resume_place: 'Reprendre la lecture au verset {n}', listen_page: 'Écouter la page', listen_juz: 'Écouter le juz', listen: 'Écouter',
         pause: 'Pause', resume: 'Reprendre', resume_rec: 'Reprendre la récitation',
@@ -2006,7 +2013,7 @@ const STR = {
         echo_title: 'Échos du verset', echo_open: 'Début identique', echo_end: 'Fin identique', echo_none: 'Aucun verset enregistré sur cet appareil ne partage exactement son début ou sa fin.', echo_cov: 'Comparaison faite sur votre appareil, parmi les textes des sourates enregistrés.', 
     },
     es: {
-        a11y_skip: 'Saltar al contenido', a11y_theme_sheet: 'Elegir tema', a11y_theme: 'Cambiar tema', a11y_account: 'Cuenta', a11y_brand: 'Corán, inicio', a11y_nav: 'Navegación', a11y_speed: 'Velocidad de recitación', a11y_time: 'Hora del recordatorio', a11y_title: 'Título del recordatorio', a11y_stop: 'Detener recitación', a11y_del_reminder: 'Eliminar recordatorio', a11y_save_place: 'Guardar posición en el versículo', a11y_listen_verse: 'Escuchar versículo', a11y_tafsir_verse: 'Tafsir del versículo', a11y_copy_verse: 'Copiar versículo', a11y_share_verse: 'Compartir versículo', a11y_page_num: 'Número de página', ph_reminder: 'ej. Adhkar de la mañana', fin_title: 'Fin de la sura', fin_note: 'Que Alá acepte tu lectura', fin_times: 'Veces completada', fin_toast: 'Sura completada, que Alá la acepte', dw_title: 'Wird de hoy', dw_goal: 'Meta de hoy', dw_listen: 'Escucha de hoy: {n}', dw_min: 'min', dw_of: 'de', week_dots: 'Tus últimos 7 días', backup_title: 'Copia local', backup_note: 'Descarga tu progreso en un archivo pequeño, o restaúralo en este dispositivo', backup_export: 'Descargar copia', backup_import: 'Restaurar desde archivo', backup_confirm_q: 'Esto reemplaza tus datos actuales en este dispositivo. ¿Continuar?', backup_yes: 'Sí, reemplazar', backup_cancel: 'Cancelar', backup_bad_file: 'Este archivo no es una copia válida de la app', backup_done: 'Copia descargada', dw_done: 'Wird de hoy completado, que Alá lo acepte', dw_toast: 'Wird de hoy completado, que Alá lo acepte', dawn_kicker: 'Luz del amanecer',
+        a11y_skip: 'Saltar al contenido', a11y_theme_sheet: 'Elegir tema', a11y_theme: 'Cambiar tema', a11y_account: 'Cuenta', a11y_brand: 'Corán, inicio', a11y_nav: 'Navegación', a11y_speed: 'Velocidad de recitación', a11y_time: 'Hora del recordatorio', a11y_title: 'Título del recordatorio', a11y_stop: 'Detener recitación', a11y_del_reminder: 'Eliminar recordatorio', a11y_save_place: 'Guardar posición en el versículo', a11y_listen_verse: 'Escuchar versículo', a11y_tafsir_verse: 'Tafsir del versículo', a11y_copy_verse: 'Copiar versículo', a11y_share_verse: 'Compartir versículo', a11y_page_num: 'Número de página', ph_reminder: 'ej. Adhkar de la mañana', fin_title: 'Fin de la sura', fin_note: 'Que Alá acepte tu lectura', fin_times: 'Veces completada', fin_toast: 'Sura completada, que Alá la acepte', dw_title: 'Wird de hoy', dw_goal: 'Meta de hoy', dw_listen: 'Escucha de hoy: {n}', dw_min: 'min', dw_of: 'de', week_dots: 'Tus últimos 7 días', backup_title: 'Copia local', backup_note: 'Descarga tu progreso en un archivo pequeño, o restaúralo en este dispositivo', backup_export: 'Descargar copia', backup_import: 'Restaurar desde archivo', backup_confirm_q: 'Esto reemplaza tus datos actuales en este dispositivo. ¿Continuar?', backup_yes: 'Sí, reemplazar', backup_cancel: 'Cancelar', backup_bad_file: 'Este archivo no es una copia válida de la app', backup_done: 'Copia descargada', tadabbur_title: 'Un versículo para reflexionar', tadabbur_open: 'Reflexionar un versículo', tadabbur_another: 'Otro versículo', tadabbur_context: 'Leerlo en contexto', tadabbur_empty: 'Los versículos de reflexión vienen de lo que abriste en este dispositivo, para funcionar sin conexión. Abre primero una sura', tadabbur_no_tafsir: 'El tafsir no está disponible ahora', dw_done: 'Wird de hoy completado, que Alá lo acepte', dw_toast: 'Wird de hoy completado, que Alá lo acepte', dawn_kicker: 'Luz del amanecer',
         tab_surahs: 'Suras', tab_prayer: 'Oración', tab_continue: 'Continuar', tab_account: 'Mi cuenta', tab_signin: 'Iniciar sesión',
         listen_surah: 'Escuchar la sura', resume_listen: 'Seguir escuchando desde el versículo {n}', resume_place: 'Seguir leyendo desde el versículo {n}', listen_page: 'Escuchar la página', listen_juz: 'Escuchar el juz', listen: 'Escuchar',
         pause: 'Pausar', resume: 'Reanudar', resume_rec: 'Reanudar recitación',
@@ -2028,7 +2035,7 @@ const STR = {
         echo_title: 'Ecos del versículo', echo_open: 'Comienzo idéntico', echo_end: 'Final idéntico', echo_none: 'Ningún versículo guardado en este dispositivo comparte su comienzo o final exacto.', echo_cov: 'La comparación se hace en tu dispositivo, entre los textos de suras guardados.', 
     },
     ur: {
-        a11y_skip: 'مواد پر جائیں', a11y_theme_sheet: 'تھیم منتخب کریں', a11y_theme: 'تھیم تبدیل کریں', a11y_account: 'اکاؤنٹ', a11y_brand: 'قرآن کریم، ہوم', a11y_nav: 'نیویگیشن', a11y_speed: 'تلاوت کی رفتار', a11y_time: 'یاد دہانی کا وقت', a11y_title: 'یاد دہانی کا عنوان', a11y_stop: 'تلاوت بند کریں', a11y_del_reminder: 'یاد دہانی حذف کریں', a11y_save_place: 'آیت پر مقام محفوظ کریں', a11y_listen_verse: 'آیت سنیں', a11y_tafsir_verse: 'آیت کی تفسیر', a11y_copy_verse: 'آیت نقل کریں', a11y_share_verse: 'آیت شیئر کریں', a11y_page_num: 'صفحہ نمبر', ph_reminder: 'مثلاً: صبح کے اذکار', fin_title: 'سورہ کا اختتام', fin_note: 'اللہ آپ کی تلاوت قبول فرمائے', fin_times: 'مکمل کرنے کی تعداد', fin_toast: 'سورہ مکمل ہوا، اللہ قبول فرمائے', dw_title: 'آج کا ورد', dw_goal: 'آج کا ہدف', dw_listen: 'آج کی سماعت: {n}', dw_min: 'منٹ', dw_of: 'میں سے', week_dots: 'آپ کے آخری 7 دن', backup_title: 'مقامی بیک اپ', backup_note: 'اپنی پیش رفت ایک چھوٹی فائل میں ڈاؤن لوڈ کریں، یا اسی آلہ پر بحال کریں', backup_export: 'بیک اپ ڈاؤن لوڈ کریں', backup_import: 'فائل سے بحال کریں', backup_confirm_q: 'یہ اس آلہ پر آپ کا موجودہ ڈیٹا بدل دے گا۔ جاری رکھیں؟', backup_yes: 'ہاں، بدلیں', backup_cancel: 'منسوخ', backup_bad_file: 'یہ فائل درست بیک اپ نہیں ہے', backup_done: 'بیک اپ ڈاؤن لوڈ ہو گیا', dw_done: 'آج کا ورد مکمل، اللہ قبول فرمائے', dw_toast: 'آج کا ورد مکمل، اللہ قبول فرمائے', dawn_kicker: 'صبح کی روشنی',
+        a11y_skip: 'مواد پر جائیں', a11y_theme_sheet: 'تھیم منتخب کریں', a11y_theme: 'تھیم تبدیل کریں', a11y_account: 'اکاؤنٹ', a11y_brand: 'قرآن کریم، ہوم', a11y_nav: 'نیویگیشن', a11y_speed: 'تلاوت کی رفتار', a11y_time: 'یاد دہانی کا وقت', a11y_title: 'یاد دہانی کا عنوان', a11y_stop: 'تلاوت بند کریں', a11y_del_reminder: 'یاد دہانی حذف کریں', a11y_save_place: 'آیت پر مقام محفوظ کریں', a11y_listen_verse: 'آیت سنیں', a11y_tafsir_verse: 'آیت کی تفسیر', a11y_copy_verse: 'آیت نقل کریں', a11y_share_verse: 'آیت شیئر کریں', a11y_page_num: 'صفحہ نمبر', ph_reminder: 'مثلاً: صبح کے اذکار', fin_title: 'سورہ کا اختتام', fin_note: 'اللہ آپ کی تلاوت قبول فرمائے', fin_times: 'مکمل کرنے کی تعداد', fin_toast: 'سورہ مکمل ہوا، اللہ قبول فرمائے', dw_title: 'آج کا ورد', dw_goal: 'آج کا ہدف', dw_listen: 'آج کی سماعت: {n}', dw_min: 'منٹ', dw_of: 'میں سے', week_dots: 'آپ کے آخری 7 دن', backup_title: 'مقامی بیک اپ', backup_note: 'اپنی پیش رفت ایک چھوٹی فائل میں ڈاؤن لوڈ کریں، یا اسی آلہ پر بحال کریں', backup_export: 'بیک اپ ڈاؤن لوڈ کریں', backup_import: 'فائل سے بحال کریں', backup_confirm_q: 'یہ اس آلہ پر آپ کا موجودہ ڈیٹا بدل دے گا۔ جاری رکھیں؟', backup_yes: 'ہاں، بدلیں', backup_cancel: 'منسوخ', backup_bad_file: 'یہ فائل درست بیک اپ نہیں ہے', backup_done: 'بیک اپ ڈاؤن لوڈ ہو گیا', tadabbur_title: 'غور و فکر کے لیے ایک آیت', tadabbur_open: 'ایک آیت پر غور کریں', tadabbur_another: 'ایک اور آیت', tadabbur_context: 'اسے سیاق میں پڑھیں', tadabbur_empty: 'غور و فکر کی آیات اسی آلہ پر آپ کی کھولی ہوئی سورتوں سے آتی ہیں تاکہ بغیر انٹرنیٹ کام کریں۔ پہلے ایک سورت کھولیں', tadabbur_no_tafsir: 'تفسیر ابھی دستیاب نہیں ہے', dw_done: 'آج کا ورد مکمل، اللہ قبول فرمائے', dw_toast: 'آج کا ورد مکمل، اللہ قبول فرمائے', dawn_kicker: 'صبح کی روشنی',
         tab_surahs: 'سورتیں', tab_prayer: 'نماز', tab_continue: 'جاری رکھیں', tab_account: 'میرا اکاؤنٹ', tab_signin: 'لاگ اِن',
         listen_surah: 'سورت سنیں', resume_listen: 'آیت {n} سے سماعت جاری کریں', resume_place: 'آیت {n} سے مطالعہ جاری کریں', listen_page: 'صفحہ سنیں', listen_juz: 'پارہ سنیں', listen: 'سنیں',
         pause: 'وقفہ', resume: 'جاری رکھیں', resume_rec: 'تلاوت جاری رکھیں',
@@ -2050,7 +2057,7 @@ const STR = {
         echo_title: 'آیت کی مشابہت', echo_open: 'ایک جیسا آغاز', echo_end: 'ایک جیسا اختتام', echo_none: 'آپ کے ڈیوائس پر محفوظ کوئی آیت اس آیت کا عین آغاز یا اختتام نہیں بانٹتی۔', echo_cov: 'موازنہ آپ کے ڈیوائس پر محفوظ سورتوں کے متون میں ہوتا ہے۔', 
     },
     id: {
-        a11y_skip: 'Lewati ke konten', a11y_theme_sheet: 'Pilih tema', a11y_theme: 'Ganti tema', a11y_account: 'Akun', a11y_brand: 'Quran, beranda', a11y_nav: 'Navigasi', a11y_speed: 'Kecepatan bacaan', a11y_time: 'Waktu pengingat', a11y_title: 'Judul pengingat', a11y_stop: 'Hentikan bacaan', a11y_del_reminder: 'Hapus pengingat', a11y_save_place: 'Simpan posisi di ayat', a11y_listen_verse: 'Dengarkan ayat', a11y_tafsir_verse: 'Tafsir ayat', a11y_copy_verse: 'Salin ayat', a11y_share_verse: 'Bagikan ayat', a11y_page_num: 'Nomor halaman', ph_reminder: 'mis. Zikir pagi', fin_title: 'Akhir surah', fin_note: 'Semoga Allah menerima bacaanmu', fin_times: 'Kali diselesaikan', fin_toast: 'Surah selesai, semoga Allah menerimanya', dw_title: 'Wirid hari ini', dw_goal: 'Target hari ini', dw_listen: 'Mendengarkan hari ini: {n}', dw_min: 'menit', dw_of: 'dari', week_dots: '7 hari terakhir Anda', backup_title: 'Cadangan lokal', backup_note: 'Unduh progresmu sebagai berkas kecil, atau pulihkan di perangkat ini', backup_export: 'Unduh cadangan', backup_import: 'Pulihkan dari berkas', backup_confirm_q: 'Ini mengganti data saat ini di perangkat ini. Lanjutkan?', backup_yes: 'Ya, ganti', backup_cancel: 'Batal', backup_bad_file: 'Berkas ini bukan cadangan aplikasi yang valid', backup_done: 'Cadangan terunduh', dw_done: 'Wirid hari ini selesai, semoga Allah menerimanya', dw_toast: 'Wirid hari ini selesai, semoga Allah menerimanya', dawn_kicker: 'Cahaya fajar',
+        a11y_skip: 'Lewati ke konten', a11y_theme_sheet: 'Pilih tema', a11y_theme: 'Ganti tema', a11y_account: 'Akun', a11y_brand: 'Quran, beranda', a11y_nav: 'Navigasi', a11y_speed: 'Kecepatan bacaan', a11y_time: 'Waktu pengingat', a11y_title: 'Judul pengingat', a11y_stop: 'Hentikan bacaan', a11y_del_reminder: 'Hapus pengingat', a11y_save_place: 'Simpan posisi di ayat', a11y_listen_verse: 'Dengarkan ayat', a11y_tafsir_verse: 'Tafsir ayat', a11y_copy_verse: 'Salin ayat', a11y_share_verse: 'Bagikan ayat', a11y_page_num: 'Nomor halaman', ph_reminder: 'mis. Zikir pagi', fin_title: 'Akhir surah', fin_note: 'Semoga Allah menerima bacaanmu', fin_times: 'Kali diselesaikan', fin_toast: 'Surah selesai, semoga Allah menerimanya', dw_title: 'Wirid hari ini', dw_goal: 'Target hari ini', dw_listen: 'Mendengarkan hari ini: {n}', dw_min: 'menit', dw_of: 'dari', week_dots: '7 hari terakhir Anda', backup_title: 'Cadangan lokal', backup_note: 'Unduh progresmu sebagai berkas kecil, atau pulihkan di perangkat ini', backup_export: 'Unduh cadangan', backup_import: 'Pulihkan dari berkas', backup_confirm_q: 'Ini mengganti data saat ini di perangkat ini. Lanjutkan?', backup_yes: 'Ya, ganti', backup_cancel: 'Batal', backup_bad_file: 'Berkas ini bukan cadangan aplikasi yang valid', backup_done: 'Cadangan terunduh', tadabbur_title: 'Ayat untuk direnungkan', tadabbur_open: 'Renungkan satu ayat', tadabbur_another: 'Ayat lainnya', tadabbur_context: 'Baca dalam konteks', tadabbur_empty: 'Ayat renungan berasal dari yang pernah kamu buka di perangkat ini, agar bekerja tanpa internet. Buka satu surah dulu', tadabbur_no_tafsir: 'Tafsir tidak tersedia saat ini', dw_done: 'Wirid hari ini selesai, semoga Allah menerimanya', dw_toast: 'Wirid hari ini selesai, semoga Allah menerimanya', dawn_kicker: 'Cahaya fajar',
         tab_surahs: 'Surah', tab_prayer: 'Sholat', tab_continue: 'Lanjutkan', tab_account: 'Akun saya', tab_signin: 'Masuk',
         listen_surah: 'Dengarkan surah', resume_listen: 'Lanjutkan mendengarkan dari ayat {n}', resume_place: 'Lanjutkan membaca dari ayat {n}', listen_page: 'Dengarkan halaman', listen_juz: 'Dengarkan juz', listen: 'Dengarkan',
         pause: 'Jeda', resume: 'Lanjutkan', resume_rec: 'Lanjutkan tilawah',
@@ -6113,6 +6120,7 @@ function paintHome(chapters) {
             h('span', { class: 'hero-skip', text: '←' })));
     }
     view.append(hero);
+    view.append(h('p', { class: 'tadabbur-line' }, h('a', { class: 'map-link', href: '#/tadabbur' }, t('tadabbur_open'))));
     view.append(dailyWirdCard());
     view.append(wirdCard(chapters));
     const plan = readHifzPlan();
@@ -10130,6 +10138,80 @@ function showTerms() {
     window.scrollTo(0, 0);
 }
 
+/* ---------- tadabbur ---------- */
+// Verse text comes only from loadSurah, which is cache-backed: whatever the person has
+// already opened on this device works fully offline, and no text is ever stored by us.
+async function tadabburPick() {
+    for (let attempt = 0; attempt < 8; attempt += 1) {
+        const s = 1 + Math.floor(Math.random() * 114);
+        try {
+            const surah = await loadSurah(s);
+            const verses = (surah.verses || []).filter((item) => {
+                const words = String(item.text || '').split(/\s+/).filter(Boolean).length;
+                return item.text && words >= 2 && words <= 40;
+            });
+            if (!verses.length) continue;
+            return { surah: s, verse: verses[Math.floor(Math.random() * verses.length)] };
+        } catch (error) { /* not on this device yet: try another */ }
+    }
+    return null;
+}
+
+async function showTadabbur() {
+    ++token;
+    stopAudio();
+    document.title = `${t('tadabbur_title')} — ${t('app_title')}`;
+    const mine = token;
+    const view = h('div', { class: 'view reader' });
+    renderTabBar('home');
+    view.append(
+        h('nav', { class: 'nav' }, h('a', { class: 'nav-link', href: '#/' }, t('all_surahs'))),
+        h('div', { class: 'review-head' }, h('h1', { class: 'review-title', text: t('tadabbur_title') })));
+    const slot = h('div', {});
+    view.append(slot);
+    app.replaceChildren(view);
+    const paintPick = async () => {
+        slot.replaceChildren(loadingBox(t('load_list')));
+        const pick = await tadabburPick();
+        if (mine !== token) return;
+        if (!pick) {
+            slot.replaceChildren(h('p', { class: 'hifz-hint', text: t('tadabbur_empty') }));
+            return;
+        }
+        if (!state.chapters) {
+            try { state.chapters = await loadChapters(); } catch (error) { /* offline without cache: name falls back */ }
+            if (mine !== token) return;
+        }
+        const surahName = state.chapters ? surahNameOf(state.chapters, pick.surah) : '';
+        const tafsirBox = h('div', { class: 'tadabbur-tafsir', hidden: true });
+        const tafsirBtn = h('button', { type: 'button', class: 'button button-secondary', onclick: async () => {
+            if (!tafsirBox.hidden) { tafsirBox.hidden = true; return; }
+            tafsirBox.hidden = false;
+            tafsirBox.textContent = t('load_list');
+            try {
+                const result = await loadTafsir(pick.surah, pick.verse.number);
+                if (mine !== token) return;
+                tafsirBox.replaceChildren(
+                    h('p', { class: 'tadabbur-src', text: result.name }),
+                    h('p', { class: 'tafsir-text', text: result.text }));
+            } catch (error) {
+                if (mine !== token) return;
+                tafsirBox.replaceChildren(h('p', { class: 'hifz-hint', text: t('tadabbur_no_tafsir') }));
+            }
+        } }, t('tafsir'));
+        slot.replaceChildren(
+            h('div', { class: 'tadabbur-card' },
+                h('p', { class: 'hero-ayah tadabbur-ayah', text: pick.verse.text }),
+                h('p', { class: 'hero-ref tadabbur-ref', text: `${t('surah_word')} ${surahName} · ${t('bm_verse')} ${arabicNumber(pick.verse.number)}` })),
+            tafsirBox,
+            h('div', { class: 'tadabbur-actions' },
+                h('button', { type: 'button', class: 'button', onclick: paintPick }, t('tadabbur_another')),
+                h('a', { class: 'button button-secondary', href: `#/surah/${pick.surah}/${pick.verse.number}` }, t('tadabbur_context')),
+                tafsirBtn));
+    };
+    paintPick();
+}
+
 function route() {
     const hash = location.hash.replace(/^#\/?/, '');
     for (const stale of document.querySelectorAll('.reader-progress')) stale.remove();
@@ -10181,6 +10263,10 @@ function route() {
     }
     if (hash === 'story') {
         showStory();
+        return;
+    }
+    if (hash === 'tadabbur') {
+        showTadabbur();
         return;
     }
     const witnessMatch = /^witness(?:\/(\d{1,3}))?$/.exec(hash);
