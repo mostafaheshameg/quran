@@ -307,6 +307,7 @@ a { color: inherit; }
 .page-head { padding: 22px 2px 4px; }
 .page-title { margin: 0; font-size: 26px; line-height: 1.3; font-weight: 700; letter-spacing: -0.01em; }
 .page-meta { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+.surah-mastery { margin-top: 2px; }
 .page-intro { margin: 12px 0 0; font-size: 14.5px; color: var(--muted); }
 .section-label { margin: 22px 2px 10px; font-size: 12px; letter-spacing: .04em; color: var(--muted); }
 .section-title { margin: 22px 2px 8px; font-size: 19px; font-weight: 700; }
@@ -1659,7 +1660,7 @@ const STR = {
         plan_btn: 'خطّط لختمة الحفظ', plan_active: 'ختمة الحفظ', plan_change: 'غيّر', plan_stop: 'إيقاف الخطة', plan_eta: 'الإتمام المتوقع', plan_done: 'أتممتَ حفظ القرآن كاملًا، تقبّل الله', plan_one: 'آية', plan_many: 'آيات', plan_daily: 'يوميًا',
         pray_review_title: 'راجعها في صلاتك', pray_review_hint: 'اقرأها في سنّتك أو قيامك لتثبيتها في الذاكرة', pray_review_verses: 'الآيات', pray_review_open: 'افتحها',
         harvest_btn: 'شارك حصيلة أسبوعك',
-        badge_done: 'أتقنتَها كاملة',
+        badge_done: 'أتقنتَها كاملة', surah_mastery: 'أتقنتَ {solid} من {total}',
         notify_night: 'همسة ما قبل النوم', notify_night_note: 'قبل النوم: آية واحدة — الأضعف في حفظك — لتثبيتها في الذاكرة',
         majlis_line: 'مجلسك هذا الأسبوع كان مع {surah} بصوت {reciter}',
         seed_line: 'أكثر آية سمعتها هذا الأسبوع: {ref}', seed_btn: 'ابدأ حفظها',
@@ -1861,7 +1862,7 @@ const STR = {
         plan_btn: 'Plan your hifz khatma', plan_active: 'Hifz khatma', plan_change: 'Change', plan_stop: 'Stop the plan', plan_eta: 'Projected completion', plan_done: 'You have memorized the entire Quran', plan_one: 'verse', plan_many: 'verses', plan_daily: 'daily',
         pray_review_title: 'Review it in prayer', pray_review_hint: 'Recite it in your sunnah or qiyam to lock it into memory', pray_review_verses: 'verses', pray_review_open: 'Open',
         harvest_btn: 'Share your weekly harvest',
-        badge_done: 'Fully memorized',
+        badge_done: 'Fully memorized', surah_mastery: 'Mastered {solid} of {total}',
         notify_night: 'Bedtime whisper', notify_night_note: 'Before sleep: one verse, the weakest in your memorization, to lock it in overnight',
         majlis_line: 'Your majlis this week was with {surah}, in the voice of {reciter}',
         seed_line: 'Your most-listened verse this week: {ref}', seed_btn: 'Start memorizing it',
@@ -2042,6 +2043,7 @@ const STR = {
         st_settings: 'Paramètres',        st_settings_note: 'Tout est enregistré sur votre appareil',        st_reading: 'Lecture',        st_font: 'Taille de la police des versets',        st_tafsir_sec: 'Tafsir',        st_tafsir_btn: 'Bouton tafsir dans la sourate',
         search_results: 'Résultats de recherche',
         echo_title: 'Échos du verset', echo_open: 'Début identique', echo_end: 'Fin identique', echo_none: 'Aucun verset enregistré sur cet appareil ne partage exactement son début ou sa fin.', echo_cov: 'Comparaison faite sur votre appareil, parmi les textes des sourates enregistrés.', 
+        grade_q: 'Verset maîtrisé ?', grade_solid: 'Maîtrisé', grade_almost: 'Presque', grade_again: 'À refaire', badge_done: 'Mémorisée entièrement', surah_mastery: '{solid} sur {total} maîtrisés',
     },
     es: {
         a11y_skip: 'Saltar al contenido', a11y_theme_sheet: 'Elegir tema', a11y_theme: 'Cambiar tema', a11y_account: 'Cuenta', a11y_brand: 'Corán, inicio', a11y_nav: 'Navegación', a11y_speed: 'Velocidad de recitación', a11y_time: 'Hora del recordatorio', a11y_title: 'Título del recordatorio', a11y_stop: 'Detener recitación', a11y_del_reminder: 'Eliminar recordatorio', a11y_save_place: 'Guardar posición en el versículo', a11y_listen_verse: 'Escuchar versículo', a11y_tafsir_verse: 'Tafsir del versículo', a11y_copy_verse: 'Copiar versículo', a11y_share_verse: 'Compartir versículo', a11y_page_num: 'Número de página', ph_reminder: 'ej. Adhkar de la mañana', fin_title: 'Fin de la sura', fin_note: 'Que Alá acepte tu lectura', fin_times: 'Veces completada', fin_toast: 'Sura completada, que Alá la acepte', dw_title: 'Wird de hoy', dw_goal: 'Meta de hoy', dw_listen: 'Escucha de hoy: {n}', dw_min: 'min', dw_of: 'de', week_dots: 'Tus últimos 7 días', backup_title: 'Copia local', backup_note: 'Descarga tu progreso en un archivo pequeño, o restaúralo en este dispositivo', backup_export: 'Descargar copia', backup_import: 'Restaurar desde archivo', backup_confirm_q: 'Esto reemplaza tus datos actuales en este dispositivo. ¿Continuar?', backup_yes: 'Sí, reemplazar', backup_cancel: 'Cancelar', backup_bad_file: 'Este archivo no es una copia válida de la app', backup_done: 'Copia descargada', tadabbur_title: 'Un versículo para reflexionar', tadabbur_open: 'Reflexionar un versículo', tadabbur_another: 'Otro versículo', tadabbur_context: 'Leerlo en contexto', tadabbur_empty: 'Los versículos de reflexión vienen de lo que abriste en este dispositivo, para funcionar sin conexión. Abre primero una sura', tadabbur_no_tafsir: 'El tafsir no está disponible ahora', tasbih_title: 'Tasbih', tasbih_tap: 'Toca para contar', tasbih_reset: 'Reiniciar', tasbih_done: 'Hecho, que Allah lo acepte', tasbih_free: 'Sin meta', pin_ayah: 'Fijar', a11y_pin_ayah: 'Fijar el versículo en inicio', pin_ayah_done: 'Versículo fijado en inicio', pin_ayah_remove: 'Quitar fijado', pin_ayah_kicker: 'Tu versículo fijado', st_large_text: 'Letra grande con un toque', st_large_text_note: 'Agranda el texto de los versículos y el interlineado', share_app_note: 'Envía el enlace de la app a quien quieras', st_mushaf_font: 'Fuente del mushaf', font_amiri: 'Amiri', font_hafs: 'Medina', recite_webview: 'Estás en el navegador interno de una app (como Facebook o WhatsApp) y el micrófono no funciona ahí. Abre el enlace en Chrome o Safari, o evalúa tu recitación con los botones de abajo.', diag_copy: 'Copiar diagnóstico', diag_copied: 'Diagnóstico copiado, envíanoslo', font_credit: 'Fuente Medina del Complejo del Rey Fahd para la Impresión del Noble Corán', dw_done: 'Wird de hoy completado, que Alá lo acepte', dw_toast: 'Wird de hoy completado, que Alá lo acepte', dawn_kicker: 'Luz del amanecer',
@@ -2064,6 +2066,7 @@ const STR = {
         st_settings: 'Ajustes',        st_settings_note: 'Todo se guarda en tu dispositivo',        st_reading: 'Lectura',        st_font: 'Tamaño de letra de los versículos',        st_tafsir_sec: 'Tafsir',        st_tafsir_btn: 'Botón de tafsir en la sura',
         search_results: 'Resultados de búsqueda',
         echo_title: 'Ecos del versículo', echo_open: 'Comienzo idéntico', echo_end: 'Final idéntico', echo_none: 'Ningún versículo guardado en este dispositivo comparte su comienzo o final exacto.', echo_cov: 'La comparación se hace en tu dispositivo, entre los textos de suras guardados.', 
+        grade_q: '¿Dominaste el versículo?', grade_solid: 'Dominado', grade_almost: 'Casi', grade_again: 'Otra vez', badge_done: 'Memorizada por completo', surah_mastery: '{solid} de {total} dominados',
     },
     ur: {
         a11y_skip: 'مواد پر جائیں', a11y_theme_sheet: 'تھیم منتخب کریں', a11y_theme: 'تھیم تبدیل کریں', a11y_account: 'اکاؤنٹ', a11y_brand: 'قرآن کریم، ہوم', a11y_nav: 'نیویگیشن', a11y_speed: 'تلاوت کی رفتار', a11y_time: 'یاد دہانی کا وقت', a11y_title: 'یاد دہانی کا عنوان', a11y_stop: 'تلاوت بند کریں', a11y_del_reminder: 'یاد دہانی حذف کریں', a11y_save_place: 'آیت پر مقام محفوظ کریں', a11y_listen_verse: 'آیت سنیں', a11y_tafsir_verse: 'آیت کی تفسیر', a11y_copy_verse: 'آیت نقل کریں', a11y_share_verse: 'آیت شیئر کریں', a11y_page_num: 'صفحہ نمبر', ph_reminder: 'مثلاً: صبح کے اذکار', fin_title: 'سورہ کا اختتام', fin_note: 'اللہ آپ کی تلاوت قبول فرمائے', fin_times: 'مکمل کرنے کی تعداد', fin_toast: 'سورہ مکمل ہوا، اللہ قبول فرمائے', dw_title: 'آج کا ورد', dw_goal: 'آج کا ہدف', dw_listen: 'آج کی سماعت: {n}', dw_min: 'منٹ', dw_of: 'میں سے', week_dots: 'آپ کے آخری 7 دن', backup_title: 'مقامی بیک اپ', backup_note: 'اپنی پیش رفت ایک چھوٹی فائل میں ڈاؤن لوڈ کریں، یا اسی آلہ پر بحال کریں', backup_export: 'بیک اپ ڈاؤن لوڈ کریں', backup_import: 'فائل سے بحال کریں', backup_confirm_q: 'یہ اس آلہ پر آپ کا موجودہ ڈیٹا بدل دے گا۔ جاری رکھیں؟', backup_yes: 'ہاں، بدلیں', backup_cancel: 'منسوخ', backup_bad_file: 'یہ فائل درست بیک اپ نہیں ہے', backup_done: 'بیک اپ ڈاؤن لوڈ ہو گیا', tadabbur_title: 'غور و فکر کے لیے ایک آیت', tadabbur_open: 'ایک آیت پر غور کریں', tadabbur_another: 'ایک اور آیت', tadabbur_context: 'اسے سیاق میں پڑھیں', tadabbur_empty: 'غور و فکر کی آیات اسی آلہ پر آپ کی کھولی ہوئی سورتوں سے آتی ہیں تاکہ بغیر انٹرنیٹ کام کریں۔ پہلے ایک سورت کھولیں', tadabbur_no_tafsir: 'تفسیر ابھی دستیاب نہیں ہے', tasbih_title: 'تسبیح', tasbih_tap: 'گننے کے لیے دبائیں', tasbih_reset: 'صفر کریں', tasbih_done: 'ہو گیا، اللہ قبول کرے', tasbih_free: 'کوئی ہدف نہیں', pin_ayah: 'پن کریں', a11y_pin_ayah: 'آیت ہوم پر پن کریں', pin_ayah_done: 'آیت ہوم پر پن ہو گئی', pin_ayah_remove: 'پن ہٹائیں', pin_ayah_kicker: 'آپ کی پن کی ہوئی آیت', st_large_text: 'ایک چھونے سے بڑا خط', st_large_text_note: 'آیات کا خط اور سطروں کا فاصلہ بڑا کرتا ہے', share_app_note: 'ایپ کا لنک اپنے پیاروں کو بھیجیں', st_mushaf_font: 'مصحف کا خط', font_amiri: 'امیری', font_hafs: 'مدینہ', recite_webview: 'آپ کسی ایپ کے اندرونی براؤزر (جیسے فیس بک یا واٹس ایپ) میں ہیں اور مائیک وہاں کام نہیں کرتا۔ لنک کروم یا سفاری میں کھولیں، یا نیچے کے بٹنوں سے اپنی تلاوت کا خود جائزہ لیں۔', diag_copy: 'تشخیص نقل کریں', diag_copied: 'تشخیص نقل ہو گئی، ہمیں بھیجیں', font_credit: 'مدینہ کا خط، شاہ فہد قرآن پرنٹنگ کمپلیکس', dw_done: 'آج کا ورد مکمل، اللہ قبول فرمائے', dw_toast: 'آج کا ورد مکمل، اللہ قبول فرمائے', dawn_kicker: 'صبح کی روشنی',
@@ -2086,6 +2089,7 @@ const STR = {
         st_settings: 'ترتیبات',        st_settings_note: 'سب کچھ آپ کے ڈیوائس پر محفوظ ہوتا ہے',        st_reading: 'مطالعہ',        st_font: 'آیات کے فونٹ کا سائز',        st_tafsir_sec: 'تفسیر',        st_tafsir_btn: 'سورہ میں تفسیر کا بٹن',
         search_results: 'تلاش کے نتائج',
         echo_title: 'آیت کی مشابہت', echo_open: 'ایک جیسا آغاز', echo_end: 'ایک جیسا اختتام', echo_none: 'آپ کے ڈیوائس پر محفوظ کوئی آیت اس آیت کا عین آغاز یا اختتام نہیں بانٹتی۔', echo_cov: 'موازنہ آپ کے ڈیوائس پر محفوظ سورتوں کے متون میں ہوتا ہے۔', 
+        grade_q: 'آیت یاد ہو گئی؟', grade_solid: 'مکمل', grade_almost: 'تقریباً', grade_again: 'دوبارہ', badge_done: 'مکمل حفظ', surah_mastery: '{total} میں سے {solid} مکمل',
     },
     id: {
         a11y_skip: 'Lewati ke konten', a11y_theme_sheet: 'Pilih tema', a11y_theme: 'Ganti tema', a11y_account: 'Akun', a11y_brand: 'Quran, beranda', a11y_nav: 'Navigasi', a11y_speed: 'Kecepatan bacaan', a11y_time: 'Waktu pengingat', a11y_title: 'Judul pengingat', a11y_stop: 'Hentikan bacaan', a11y_del_reminder: 'Hapus pengingat', a11y_save_place: 'Simpan posisi di ayat', a11y_listen_verse: 'Dengarkan ayat', a11y_tafsir_verse: 'Tafsir ayat', a11y_copy_verse: 'Salin ayat', a11y_share_verse: 'Bagikan ayat', a11y_page_num: 'Nomor halaman', ph_reminder: 'mis. Zikir pagi', fin_title: 'Akhir surah', fin_note: 'Semoga Allah menerima bacaanmu', fin_times: 'Kali diselesaikan', fin_toast: 'Surah selesai, semoga Allah menerimanya', dw_title: 'Wirid hari ini', dw_goal: 'Target hari ini', dw_listen: 'Mendengarkan hari ini: {n}', dw_min: 'menit', dw_of: 'dari', week_dots: '7 hari terakhir Anda', backup_title: 'Cadangan lokal', backup_note: 'Unduh progresmu sebagai berkas kecil, atau pulihkan di perangkat ini', backup_export: 'Unduh cadangan', backup_import: 'Pulihkan dari berkas', backup_confirm_q: 'Ini mengganti data saat ini di perangkat ini. Lanjutkan?', backup_yes: 'Ya, ganti', backup_cancel: 'Batal', backup_bad_file: 'Berkas ini bukan cadangan aplikasi yang valid', backup_done: 'Cadangan terunduh', tadabbur_title: 'Ayat untuk direnungkan', tadabbur_open: 'Renungkan satu ayat', tadabbur_another: 'Ayat lainnya', tadabbur_context: 'Baca dalam konteks', tadabbur_empty: 'Ayat renungan berasal dari yang pernah kamu buka di perangkat ini, agar bekerja tanpa internet. Buka satu surah dulu', tadabbur_no_tafsir: 'Tafsir tidak tersedia saat ini', tasbih_title: 'Tasbih', tasbih_tap: 'Ketuk untuk menghitung', tasbih_reset: 'Atur ulang', tasbih_done: 'Selesai, semoga Allah menerimanya', tasbih_free: 'Tanpa target', pin_ayah: 'Sematkan', a11y_pin_ayah: 'Sematkan ayat ke beranda', pin_ayah_done: 'Ayat disematkan ke beranda', pin_ayah_remove: 'Lepas sematan', pin_ayah_kicker: 'Ayat sematanmu', st_large_text: 'Huruf besar satu ketukan', st_large_text_note: 'Memperbesar huruf ayat dan spasi baris', share_app_note: 'Kirim tautan aplikasi ke orang tersayang', st_mushaf_font: 'Huruf mushaf', font_amiri: 'Amiri', font_hafs: 'Madinah', recite_webview: 'Anda berada di browser dalam aplikasi (seperti Facebook atau WhatsApp), dan mikrofon tidak berfungsi di sana. Buka tautan di Chrome atau Safari, atau nilai bacaan Anda sendiri dengan tombol di bawah.', diag_copy: 'Salin diagnostik', diag_copied: 'Diagnostik tersalin, kirimkan kepada kami', font_credit: 'Huruf Madinah dari King Fahd Glorious Quran Printing Complex', dw_done: 'Wirid hari ini selesai, semoga Allah menerimanya', dw_toast: 'Wirid hari ini selesai, semoga Allah menerimanya', dawn_kicker: 'Cahaya fajar',
@@ -2108,6 +2112,7 @@ const STR = {
         st_settings: 'Pengaturan',        st_settings_note: 'Semua tersimpan di perangkat Anda',        st_reading: 'Membaca',        st_font: 'Ukuran huruf ayat',        st_tafsir_sec: 'Tafsir',        st_tafsir_btn: 'Tombol tafsir dalam surah',
         search_results: 'Hasil pencarian',
         echo_title: 'Kemiripan ayat', echo_open: 'Pembuka identik', echo_end: 'Penutup identik', echo_none: 'Tidak ada ayat tersimpan di perangkat ini yang memiliki pembuka atau penutup yang sama persis.', echo_cov: 'Perbandingan dilakukan di perangkat Anda, pada teks surah yang tersimpan.', 
+        grade_q: 'Ayat dikuasai?', grade_solid: 'Lancar', grade_almost: 'Hampir', grade_again: 'Ulangi', badge_done: 'Dihafal sepenuhnya', surah_mastery: '{solid} dari {total} dikuasai',
     },
     tr: {
         tab_surahs: 'Sureler', tab_prayer: 'Namaz', tab_continue: 'Sürdür', tab_account: 'Hesabım', tab_signin: 'Giriş yap',
@@ -2945,6 +2950,14 @@ function versesLabel(count) {
     return `${arabicNumber(count)} آية`;
 }
 
+// The {total} half of the surah mastery line: numeral + "verses" noun for the active UI language.
+function masteryTotalLabel(n) {
+    if (state.uiLang === 'fr') return `${arabicNumber(n)} versets`;
+    if (state.uiLang === 'es') return `${arabicNumber(n)} versículos`;
+    if (state.uiLang === 'ur') return `${arabicNumber(n)} آیات`;
+    if (state.uiLang === 'id') return `${arabicNumber(n)} ayat`;
+    return versesLabel(n);
+}
 function minutesLabel(count) {
     if (state.uiLang === 'en') return count === 1 ? '1 minute' : `${count} minutes`;
     if (count === 1) return 'دقيقة واحدة';
@@ -7319,7 +7332,12 @@ function paintReader(id, surah, failed) {
         h('div', { class: 'reader-head-row' },
             h('div', {},
                 h('h1', { class: 'page-title', text: `${t('surah_word')} ${chapter.name_arabic}` }),
-                h('p', { class: 'page-meta', text: `${versesLabel(chapter.verses_count)} · ${placeLabel(chapter.revelation_place)}` })),
+                h('p', { class: 'page-meta', text: `${versesLabel(chapter.verses_count)} · ${placeLabel(chapter.revelation_place)}` }),
+                // Quiet mastery line: only when this surah has any recite grades, counting only
+                // grades still effective after decay, so the number always agrees with the dots.
+                worstGradeBySurah().has(id)
+                    ? h('p', { class: 'page-meta surah-mastery', text: t('surah_mastery').replace('{solid}', arabicNumber(solidCountsBySurah().get(id) || 0)).replace('{total}', masteryTotalLabel(chapter.verses_count)) })
+                    : null),
             h('div', { class: 'head-actions' },
                 h('button', { type: 'button', class: 'icon-btn', 'aria-label': t('info_surah'), onclick: () => openSurahInfo(chapter) }, icon(ICONS.info)),
                 back())),
