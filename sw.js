@@ -3,7 +3,7 @@
 // App shell and Quran data are cached separately: the shell updates with the app, the data keeps every
 // surah and recitation a reader has already opened so the app works with no connection.
 
-const VERSION = 'quran-v125';
+const VERSION = 'quran-v126';
 const SHELL = `${VERSION}-shell`;
 // The data cache has a fixed name so downloaded surahs and recitations survive every
 // app update; older per-version data caches are migrated below, then purged.
@@ -18,6 +18,7 @@ const SHELL_FILES = [
     './icon-maskable-512.png',
     './badge-96.png',
     './amiri-quran.woff2',
+    './uthmanic-hafs.woff2',
 ];
 
 self.addEventListener('install', (event) => {
