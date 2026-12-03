@@ -1566,6 +1566,11 @@ html[data-face="modern"] .avatar-btn { border-radius: 14px; }
 .ayah-num { min-width: 44px; min-height: 44px; }
 .nav-link { min-height: 44px; }
 .ayah-tafsir { min-height: 44px; }
+
+
+/* v143: pointer under the surah error card to the offline download in settings. */
+.error-hint { text-align: center; margin: 10px 16px 0; font-size: 14px; color: var(--muted); }
+.error-hint a { color: inherit; }
 </style>
 </head>
 <body>
@@ -7315,7 +7320,10 @@ function paintReader(id, surah, failed) {
         document.title = t('err_surah_title');
         view.append(
             h('nav', { class: 'nav' }, back(), h('span', { class: 'nav-pages' }, previous(), next())),
-            errorBox(t('err_surah_title'), t('err_surah_body'), () => showReader(id)));
+            errorBox(t('err_surah_title'), t('err_surah_body'), () => showReader(id)),
+            // A reader who lands here may not know the whole text can be saved for offline
+            // reading; the pointer reuses the existing settings strings, so no new keys.
+            h('p', { class: 'error-hint' }, h('a', { href: '#/settings' }, `${t('st_off_note1')} — ${t('st_settings')}`)));
         app.replaceChildren(view);
         return;
     }
