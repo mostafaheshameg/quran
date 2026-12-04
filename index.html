@@ -9,7 +9,7 @@
 <meta property="og:title" content="القرآن الكريم — قراءة واستماع">
 <meta property="og:description" content="اقرأ سور القرآن الكريم بالرسم العثماني واستمع للتلاوة آية بآية، مع التفسير والترجمات ومواقيت الصلاة، ويعمل بلا إنترنت.">
 <meta name="author" content="Mostafa Hesham">
-<meta name="copyright" content="© 2026 Mostafa Hesham, all rights reserved">
+<meta name="copyright" content="© ٢٠٢٦ Mostafa Hesham, all rights reserved">
 <meta name="theme-color" content="#0f3d3e">
 <meta name="color-scheme" content="light dark">
 <link rel="preload" href="./amiri-quran.woff2" as="font" type="font/woff2" crossorigin>
@@ -1606,7 +1606,7 @@ html[data-face="modern"] .avatar-btn { border-radius: 14px; }
 <p lang="en" dir="ltr">Read the Holy Quran in the Uthmani script and listen to verse-by-verse recitation, with tafsir, translations, memorization mode, khatma plans, prayer times and qibla direction. Works offline after saving surahs to your device.</p>
 </section>
 </div>
-<footer class="site-foot"><span>© 2026 مصطفى هشام. جميع الحقوق محفوظة.</span><a href="#/terms">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث.</span></footer>
+<footer class="site-foot"><span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span><a href="#/terms">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث.</span></footer>
 <noscript><p style="padding:16px">هذا التطبيق يحتاج إلى تفعيل JavaScript لعرض القراءة والتلاوة. This app needs JavaScript enabled.</p></noscript>
 <script>
 'use strict';
@@ -6092,6 +6092,55 @@ async function disableNotifications() {
     saveNotify({ enabled: false });
 }
 
+
+const AR_DIGITS = '\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669';
+function arDigits(text) {
+    return String(text).replace(/[0-9]/g, (d) => AR_DIGITS[Number(d)]);
+}
+function arTimeLabel(hm) {
+    const m = /^(\d{1,2}):(\d{2})$/.exec(String(hm || ''));
+    if (!m) return String(hm || '');
+    let hh = Number(m[1]) % 24;
+    const mm = m[2];
+    const pm = hh >= 12;
+    hh = hh % 12;
+    if (hh === 0) hh = 12;
+    return arDigits(hh) + ':' + arDigits(mm) + ' ' + (pm ? '\u0645' : '\u0635');
+}
+// Arabic 12-hour control: keeps the stored value as HH:MM so nothing else changes.
+function arTimeControl(value, onChange) {
+    const box = h('div', { class: 'arTime' });
+    const state = { value: /^\d{2}:\d{2}$/.test(value || '') ? value : '08:00' };
+    const hourSel = h('select', { class: 'arTime-h', 'aria-label': '\u0627\u0644\u0633\u0627\u0639\u0629' });
+    for (let i = 1; i <= 12; i += 1) hourSel.append(h('option', { value: String(i), text: arDigits(i) }));
+    const minSel = h('select', { class: 'arTime-m', 'aria-label': '\u0627\u0644\u062f\u0642\u064a\u0642\u0629' });
+    for (let i = 0; i < 60; i += 1) minSel.append(h('option', { value: String(i), text: (i < 10 ? '\u0660' : '') + arDigits(i) }));
+    const ampm = h('button', { type: 'button', class: 'arTime-p', 'aria-label': '\u0635/\u0645' });
+    const sync = () => {
+        const parts = state.value.split(':');
+        let hh = Number(parts[0]) % 12;
+        if (hh === 0) hh = 12;
+        hourSel.value = String(hh);
+        minSel.value = String(Number(parts[1]) || 0);
+        ampm.textContent = Number(parts[0]) >= 12 ? '\u0645' : '\u0635';
+    };
+    const apply = () => {
+        let hh = Number(hourSel.value) % 12;
+        if (ampm.textContent === '\u0645') hh += 12;
+        const mm = String(minSel.value).padStart(2, '0');
+        state.value = String(hh).padStart(2, '0') + ':' + mm;
+        box.dataset.value = state.value;
+        if (onChange) onChange(state.value);
+    };
+    hourSel.onchange = apply;
+    minSel.onchange = apply;
+    ampm.onclick = () => { ampm.textContent = ampm.textContent === '\u0645' ? '\u0635' : '\u0645'; apply(); };
+    box.append(hourSel, h('span', { class: 'arTime-c', text: ':' }), minSel, ampm);
+    box.dataset.value = state.value;
+    sync();
+    return box;
+}
+
 function notifyCard() {
     const prefs = readNotify();
     const note = h('p', { class: 'setting-note' });
@@ -6115,14 +6164,9 @@ function notifyCard() {
         });
         return sw;
     };
-    const mkTime = (key) => h('input', {
-        type: 'time', class: 'repeat-input time-input', value: readNotify()[key],
-        'aria-label': t('a11y_time'),
-        onchange: (event) => {
-            if (!/^\d{2}:\d{2}$/.test(event.target.value)) return;
-            const next = saveNotify({ [key]: event.target.value });
-            if (next.enabled) syncSubscription();
-        },
+    const mkTime = (key) => arTimeControl(readNotify()[key], (val) => {
+        const next = saveNotify({ [key]: val });
+        if (next.enabled) syncSubscription();
     });
 
     const prayerHint = readPlace()
@@ -6227,7 +6271,7 @@ function notifyCard() {
 function customRemindersCard() {
     const listBox = h('div', {});
     const titleInput = h('input', { type: 'text', class: 'name-input', placeholder: t('ph_reminder'), maxlength: '60', 'aria-label': t('a11y_title') });
-    const timeInput = h('input', { type: 'time', class: 'repeat-input time-input', value: '07:00', 'aria-label': t('a11y_time') });
+    const timeInput = arTimeControl('07:00', null);
 
     const paintList = () => {
         const items = readCustomReminders();
@@ -6237,7 +6281,7 @@ function customRemindersCard() {
         }
         listBox.replaceChildren(...items.map((item) => h('div', { class: 'reminder-row' },
             h('span', { class: 'reminder-title', text: item.title }),
-            h('span', { class: 'reminder-time', text: item.time }),
+            h('span', { class: 'reminder-time', text: arTimeLabel(item.time) }),
             h('button', {
                 type: 'button', class: 'reminder-del', 'aria-label': `${t('a11y_del_reminder')} ${item.title}`,
                 onclick: () => { saveCustomReminders(readCustomReminders().filter((x) => x.id !== item.id)); paintList(); },
@@ -6248,10 +6292,11 @@ function customRemindersCard() {
         onclick: () => {
             const title = titleInput.value.trim();
             if (!title) { toast(t('toast_need_title')); return; }
-            if (!/^\d{2}:\d{2}$/.test(timeInput.value)) { toast(t('toast_need_time')); return; }
+            const timeVal = timeInput.dataset.value || '07:00';
+            if (!/^\d{2}:\d{2}$/.test(timeVal)) { toast(t('toast_need_time')); return; }
             const items = readCustomReminders();
             if (items.length >= 20) { toast(t('toast_max')); return; }
-            items.push({ id: `r${Date.now().toString(36)}`, title, time: timeInput.value });
+            items.push({ id: `r${Date.now().toString(36)}`, title, time: timeVal });
             saveCustomReminders(items);
             titleInput.value = '';
             paintList();
@@ -10880,7 +10925,7 @@ function showTerms() {
     document.title = `${en ? 'Terms and privacy' : 'الشروط والخصوصية'} — ${t('app_title')}`;
     const view = en ? h('div', { class: 'view legal' },
         h('h1', { text: 'Terms and privacy' }),
-        h('p', { text: '© 2026 Mostafa Hesham, all rights reserved. This app is developed by Mostafa Hesham.' }),
+        h('p', { text: '© ٢٠٢٦ Mostafa Hesham, all rights reserved. This app is developed by Mostafa Hesham.' }),
         h('h2', { text: 'Your data' }),
         h('p', { text: 'Your last reading position, bookmarks, settings, and activity are stored on your device. If you sign in, they are stored in your own account and sync only between your devices. We do not sell your data or share it with anyone.' }),
         h('p', { text: 'If you are not signed in, clearing your browser\'s site data deletes that copy permanently.' }),
@@ -10897,7 +10942,7 @@ function showTerms() {
         h('p', {}, h('a', { href: '#/' }, 'Back to home')))
     : h('div', { class: 'view legal' },
         h('h1', { text: 'الشروط والخصوصية' }),
-        h('p', { text: '© 2026 Mostafa Hesham، جميع الحقوق محفوظة. هذا التطبيق من تطوير مصطفى هشام.' }),
+        h('p', { text: '© ٢٠٢٦ Mostafa Hesham، جميع الحقوق محفوظة. هذا التطبيق من تطوير مصطفى هشام.' }),
         h('h2', { text: 'بياناتك' }),
         h('p', { text: 'آخر موضع قراءة، والعلامات، والإعدادات، ونشاطك تُحفظ على جهازك. إذا سجّلت الدخول تُحفظ في حسابك الخاص وتتزامن بين أجهزتك فقط. لا نبيع بياناتك ولا نشاركها مع أحد.' }),
         h('h2', { text: 'الحساب' }),
@@ -11155,5 +11200,13 @@ if ('serviceWorker' in navigator) {
 })();
 </script>
 
+
+<style id="qr-artime-css">
+.arTime{display:flex;align-items:center;gap:4px;min-height:44px}
+.arTime select{min-height:44px;padding:0 4px;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:inherit;font-family:inherit;font-size:15px;font-weight:800}
+.arTime-c{font-weight:800;opacity:.6}
+.arTime-p{min-height:44px;min-width:46px;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:inherit;font-family:inherit;font-weight:800;font-size:15px;cursor:pointer}
+.reminder-row .reminder-time{direction:rtl}
+</style>
 </body>
 </html>
