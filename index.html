@@ -1028,6 +1028,25 @@ html[dir='rtl'] .result-arrow { display: inline-block; transform: scaleX(-1); }
 .wird-week span.on { background: var(--brand); border-color: var(--brand); }
 .wird-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .wird-empty p { margin: 6px 0 0; }
+/* ورد الأسرة: الحلقات SVG داخلي، فتُرسم بلا صور ولا خطوط وتعليم بلا إنترنت */
+.fam-head { display: flex; align-items: center; gap: 12px; padding: 12px 16px 6px; }
+.fam-ring { flex: none; display: block; }
+.fam-ring .ring-bg { fill: none; stroke: var(--bg-2); stroke-width: 4; }
+.fam-ring .ring-fg { fill: none; stroke: var(--brand); stroke-width: 4; stroke-linecap: round; transition: stroke-dashoffset .35s ease; }
+.fam-head-text { min-width: 0; }
+.fam-head-text .setting-note { margin: 0 0 4px; }
+.fam-members { list-style: none; margin: 0; padding: 0 8px 4px; }
+.fam-member { display: flex; align-items: center; gap: 10px; padding: 4px 8px; }
+.fam-member + .fam-member { border-top: 1px solid var(--line); }
+.fam-member-name { flex: 1; min-width: 0; font-size: 14.5px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fam-open { min-height: 44px; }
+.fam-add:disabled { opacity: .45; cursor: default; }
+.fam-juz { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 2px; }
+.fam-juz button { min-width: 44px; min-height: 44px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
+.fam-juz button.on { background: var(--brand); border-color: var(--brand); color: var(--on-brand); }
+.fam-form { display: flex; flex-direction: column; gap: 8px; margin: 8px 0 2px; }
+.fam-form .audio-row { gap: 8px; }
+.fam-form .translation-select { flex: 1; min-width: 0; }
 
 .prayer-card {
     display: flex; align-items: center; justify-content: space-between; gap: 12px;
@@ -1157,6 +1176,10 @@ html[data-face="modern"] .avatar-btn { border-radius: 14px; }
 
 .verses.hifz .ayah-text { filter: blur(7px); -webkit-user-select: none; user-select: none; transition: filter .3s ease; }
 .verses.hifz .ayah.revealed .ayah-text { filter: none; }
+/* وضع الحفظ كلمة بعد كلمة: كل كلمة تحمل تمويهها، فالضغط يكشف واحدة واحدة بلا قفزة في التنسيق */
+.verses.hifz .ayah-text.split { filter: none; }
+.verses.hifz .ayah-text.split .hw { filter: blur(7px); -webkit-user-select: none; user-select: none; transition: filter .28s ease; }
+.verses.hifz .ayah-text.split .hw.on { filter: none; }
 
 /* word-by-word meanings */
 .ayah-text .w { cursor: pointer; border-radius: 6px; padding: 0 2px; transition: background .15s ease; }
@@ -1635,6 +1658,8 @@ const UI_LANGS = {
 const RTL_UI_LANGS = new Set(['ar', 'ur', 'fa']);
 const STR = {
     ar: {
+
+        fam_title: 'ورد الأسرة', fam_note: 'ختمة مشتركة على هذا الجهاز: كل فرد يأخذ أجزاءه، وتقدّم الجميع يُحفظ بلا حساب ولا إنترنت.', fam_add: 'إضافة فرد', fam_from: 'من الجزء', fam_to: 'إلى الجزء', fam_progress: '{d} من {t}', fam_empty: 'لم يُضف أحد بعد. أضف أول فرد ليبدأ ورد الأسرة.', fam_remove: 'حذف الفرد', hifz_hint_words: 'كلمة بعد كلمة: اضغط الآية فيظهر التالي، وموضعك محفوظ لكل سورة.',
         a11y_skip: 'تخطَّ إلى المحتوى', a11y_theme_sheet: 'اختيار المظهر', a11y_theme: 'تغيير المظهر', a11y_account: 'حساب', a11y_brand: 'القرآن الكريم — الرئيسية', a11y_nav: 'التنقل', a11y_speed: 'سرعة التلاوة', a11y_time: 'وقت التنبيه', a11y_title: 'عنوان التنبيه', a11y_stop: 'إيقاف التلاوة', a11y_del_reminder: 'احذف تنبيه', a11y_save_place: 'احفظ موضعك عند الآية', a11y_listen_verse: 'استمع للآية', a11y_tafsir_verse: 'تفسير الآية', a11y_copy_verse: 'نسخ الآية', a11y_share_verse: 'مشاركة الآية', a11y_page_num: 'رقم الصفحة', ph_reminder: 'مثل: أذكار الصباح', fin_title: 'خاتمة السورة', fin_note: 'تقبل الله منك قراءتك', fin_times: 'عدد مرات الإتمام', fin_toast: 'أتممت السورة، تقبل الله منك', dw_title: 'ورد اليوم', dw_goal: 'هدف اليوم', dw_listen: 'الاستماع اليوم: {n}', dw_min: 'دقيقة', dw_of: 'من', week_dots: 'مواظبتك في آخر ٧ أيام', backup_title: 'نسخة احتياطية محلية', backup_note: 'نزّل تقدمك في ملف صغير، أو استعده على هذا الجهاز. الملف يبقى بين يديك', backup_export: 'تنزيل نسخة', backup_import: 'استعادة من ملف', backup_confirm_q: 'سيستبدل هذا بياناتك الحالية على هذا الجهاز. متابعة؟', backup_yes: 'نعم، استبدل', backup_cancel: 'إلغاء', backup_bad_file: 'هذا الملف ليس نسخة صالحة من التطبيق', backup_done: 'نُزّلت النسخة', tadabbur_title: 'آية للتدبر', tadabbur_open: 'آية للتدبر', tadabbur_another: 'آية أخرى', tadabbur_context: 'اقرأها في سياقها', tadabbur_empty: 'آيات التدبر تأتي مما تصفحته على هذا الجهاز، حتى تعمل بلا إنترنت. افتح سورة أولًا', tadabbur_no_tafsir: 'التفسير غير متاح الآن', tasbih_title: 'المسبحة', tasbih_tap: 'اضغط للتسبيح', tasbih_reset: 'تصفير', tasbih_done: 'تمّت، تقبّل الله', tasbih_free: 'بلا هدف', pin_ayah: 'تثبيت', a11y_pin_ayah: 'ثبّت الآية في الرئيسية', pin_ayah_done: 'ثُبّتت الآية في الرئيسية', pin_ayah_remove: 'أزل التثبيت', pin_ayah_kicker: 'آيتك المثبتة', st_large_text: 'خط كبير بلمسة', st_large_text_note: 'يكبّر خط الآيات وتباعد الأسطر لقراءة أريح', share_app_note: 'أرسل رابط التطبيق لمن تحب', st_mushaf_font: 'خط المصحف', font_amiri: 'أميري', font_hafs: 'خط المدينة', dw_done: 'أتممت ورد اليوم، تقبل الله منك', dw_toast: 'أتممت ورد اليوم، تقبل الله منك', dawn_kicker: 'نور الصباح',
         tab_surahs: 'السور', tab_prayer: 'الصلاة', tab_continue: 'متابعة', tab_account: 'حسابي', tab_signin: 'تسجيل دخول',
         listen_surah: 'استمع للسورة', resume_listen: 'تابع الاستماع من الآية {n}', resume_place: 'تابع القراءة من الآية {n}', listen_page: 'استمع للصفحة', listen_juz: 'استمع للجزء', listen: 'استمع',
@@ -1838,6 +1863,8 @@ const STR = {
         btn_retry: 'أعد المحاولة', btn_myloc: 'استخدم موقعي', btn_clear: 'مسح', btn_confirm_again: 'اضغط مرة أخرى للتأكيد', btn_reset_all: 'مسح كل بيانات التطبيق',
     },
     en: {
+
+        fam_title: 'Family wird', fam_note: 'A shared khatma on this device: each person takes their juzs, and progress is saved with no account and no internet.', fam_add: 'Add a person', fam_from: 'From juz', fam_to: 'To juz', fam_progress: '{d} of {t}', fam_empty: 'Nobody added yet. Add the first person to start the family wird.', fam_remove: 'Remove', hifz_hint_words: 'Word by word: tap the verse to uncover the next word, and your place is saved for every surah.',
         a11y_skip: 'Skip to content', a11y_theme_sheet: 'Choose a theme', a11y_theme: 'Change theme', a11y_account: 'Account', a11y_brand: 'Quran, home', a11y_nav: 'Navigation', a11y_speed: 'Recitation speed', a11y_time: 'Reminder time', a11y_title: 'Reminder title', a11y_stop: 'Stop recitation', a11y_del_reminder: 'Delete reminder', a11y_save_place: 'Save your place at verse', a11y_listen_verse: 'Listen to verse', a11y_tafsir_verse: 'Verse tafsir', a11y_copy_verse: 'Copy verse', a11y_share_verse: 'Share verse', a11y_page_num: 'Page number', ph_reminder: 'e.g. Morning adhkar', fin_title: 'End of the surah', fin_note: 'May Allah accept your reading', fin_times: 'Times completed', fin_toast: 'Surah completed, may Allah accept it', dw_title: "Today's wird", dw_goal: "Today's goal", dw_listen: 'Listening today: {n}', dw_min: 'min', dw_of: 'of', week_dots: 'Your last 7 days', backup_title: 'Local backup', backup_note: 'Download your progress as a small file, or restore it on this device. The file stays in your hands', backup_export: 'Download backup', backup_import: 'Restore from file', backup_confirm_q: 'This replaces your current data on this device. Continue?', backup_yes: 'Yes, replace', backup_cancel: 'Cancel', backup_bad_file: 'This file is not a valid app backup', backup_done: 'Backup downloaded', tadabbur_title: 'A verse to reflect on', tadabbur_open: 'Reflect on a verse', tadabbur_another: 'Another verse', tadabbur_context: 'Read it in context', tadabbur_empty: 'Reflection verses come from what you have opened on this device, so they work offline. Open a surah first', tadabbur_no_tafsir: 'Tafsir is not available right now', tasbih_title: 'Tasbih', tasbih_tap: 'Tap to count', tasbih_reset: 'Reset', tasbih_done: 'Done, may Allah accept it', tasbih_free: 'No goal', pin_ayah: 'Pin', a11y_pin_ayah: 'Pin verse to home', pin_ayah_done: 'Verse pinned to home', pin_ayah_remove: 'Unpin', pin_ayah_kicker: 'Your pinned verse', st_large_text: 'Large text in one tap', st_large_text_note: 'Makes verse text and line spacing bigger for easier reading', share_app_note: 'Send the app link to someone you love', st_mushaf_font: 'Mushaf font', font_amiri: 'Amiri', font_hafs: 'Madinah', dw_done: "Today's wird done, may Allah accept it", dw_toast: "Today's wird done, may Allah accept it", dawn_kicker: 'Morning light',
         tab_surahs: 'Surahs', tab_prayer: 'Prayer', tab_continue: 'Continue', tab_account: 'My account', tab_signin: 'Sign in',
         listen_surah: 'Listen to the surah', resume_listen: 'Continue listening from verse {n}', resume_place: 'Continue reading from verse {n}', listen_page: 'Listen to the page', listen_juz: 'Listen to the juz', listen: 'Listen',
@@ -2041,6 +2068,8 @@ const STR = {
         btn_retry: 'Try again', btn_myloc: 'Use my location', btn_clear: 'Clear', btn_confirm_again: 'Tap again to confirm', btn_reset_all: 'Erase all app data',
     },
     fr: {
+
+        fam_title: 'Wird de la famille', fam_note: 'Une khatma partagée sur cet appareil : chacun prend ses juz, et la progression est enregistrée sans compte ni internet.', fam_add: 'Ajouter une personne', fam_from: 'Du juz', fam_to: 'Au juz', fam_progress: '{d} sur {t}', fam_empty: 'Personne pour le moment. Ajoutez la première personne pour commencer le wird de la famille.', fam_remove: 'Retirer', hifz_hint_words: 'Mot à mot : touchez le verset pour révéler le mot suivant, et votre place est enregistrée pour chaque sourate.',
         a11y_skip: 'Aller au contenu', a11y_theme_sheet: 'Choisir un thème', a11y_theme: 'Changer de thème', a11y_account: 'Compte', a11y_brand: 'Coran, accueil', a11y_nav: 'Navigation', a11y_speed: 'Vitesse de récitation', a11y_time: 'Heure du rappel', a11y_title: 'Titre du rappel', a11y_stop: 'Arrêter la récitation', a11y_del_reminder: 'Supprimer le rappel', a11y_save_place: 'Enregistrer la position au verset', a11y_listen_verse: 'Écouter le verset', a11y_tafsir_verse: 'Tafsir du verset', a11y_copy_verse: 'Copier le verset', a11y_share_verse: 'Partager le verset', a11y_page_num: 'Numéro de page', ph_reminder: 'ex. Adhkar du matin', fin_title: 'Fin de la sourate', fin_note: "Qu'Allah accepte ta lecture", fin_times: 'Fois terminée', fin_toast: "Sourate terminée, qu'Allah l'accepte", dw_title: 'Wird du jour', dw_goal: 'Objectif du jour', dw_listen: 'Écoute du jour : {n}', dw_min: 'min', dw_of: 'sur', week_dots: 'Vos 7 derniers jours', backup_title: 'Sauvegarde locale', backup_note: 'Télécharge ta progression dans un petit fichier, ou restaure-la sur cet appareil', backup_export: 'Télécharger', backup_import: 'Restaurer depuis un fichier', backup_confirm_q: 'Cela remplace tes données actuelles sur cet appareil. Continuer ?', backup_yes: 'Oui, remplacer', backup_cancel: 'Annuler', backup_bad_file: 'Ce fichier n\'est pas une sauvegarde valide', backup_done: 'Sauvegarde téléchargée', tadabbur_title: 'Un verset pour méditer', tadabbur_open: 'Méditer un verset', tadabbur_another: 'Un autre verset', tadabbur_context: 'Le lire en contexte', tadabbur_empty: 'Les versets de méditation viennent de ce que tu as ouvert sur cet appareil, pour fonctionner hors ligne. Ouvre d\'abord une sourate', tadabbur_no_tafsir: 'Le tafsir n\'est pas disponible pour le moment', tasbih_title: 'Tasbih', tasbih_tap: 'Touche pour compter', tasbih_reset: 'Remise à zéro', tasbih_done: 'Terminé, qu\'Allah l\'accepte', tasbih_free: 'Sans objectif', pin_ayah: 'Épingler', a11y_pin_ayah: 'Épingler le verset à l\'accueil', pin_ayah_done: 'Verset épinglé à l\'accueil', pin_ayah_remove: 'Désépingler', pin_ayah_kicker: 'Ton verset épinglé', st_large_text: 'Grands caractères en un geste', st_large_text_note: 'Agrandit le texte des versets et l\'interligne', share_app_note: 'Envoie le lien de l\'app à un proche', st_mushaf_font: 'Police du mushaf', font_amiri: 'Amiri', font_hafs: 'Madinah', recite_webview: 'Vous êtes dans le navigateur intégré d\'une app (comme Facebook ou WhatsApp), et le micro n\'y fonctionne pas. Ouvrez le lien dans Chrome ou Safari, ou évaluez votre récitation vous-même avec les boutons ci-dessous.', diag_copy: 'Copier le diagnostic', diag_copied: 'Diagnostic copié, envoyez-le-nous', font_credit: 'Police Madinah du Complexe du Roi Fahd pour l\'impression du Saint Coran', dw_done: "Wird du jour terminé, qu'Allah l'accepte", dw_toast: "Wird du jour terminé, qu'Allah l'accepte", dawn_kicker: 'Lumière du matin',
         tab_surahs: 'Sourates', tab_prayer: 'Prière', tab_continue: 'Reprendre', tab_account: 'Mon compte', tab_signin: 'Connexion',
         listen_surah: 'Écouter la sourate', resume_listen: 'Reprendre l\'écoute au verset {n}', resume_place: 'Reprendre la lecture au verset {n}', listen_page: 'Écouter la page', listen_juz: 'Écouter le juz', listen: 'Écouter',
@@ -2065,6 +2094,8 @@ const STR = {
         note_title: 'Votre note sur le verset {n}', note_ph: 'Écris ta note ici…', note_save: 'Enregistrer', note_del: 'Supprimer la note', note_saved: 'Note enregistrée', note_deleted: 'Note supprimée', a11y_note_verse: 'Note sur le verset',
     },
     es: {
+
+        fam_title: 'Wird familiar', fam_note: 'Una jatma compartida en este dispositivo: cada persona toma sus yuz, y el progreso se guarda sin cuenta ni internet.', fam_add: 'Añadir persona', fam_from: 'Desde el yuz', fam_to: 'Hasta el yuz', fam_progress: '{d} de {t}', fam_empty: 'Todavía no hay nadie. Añade a la primera persona para empezar el wird familiar.', fam_remove: 'Quitar', hifz_hint_words: 'Palabra por palabra: toca el versículo para descubrir la siguiente palabra, y tu lugar queda guardado en cada sura.',
         a11y_skip: 'Saltar al contenido', a11y_theme_sheet: 'Elegir tema', a11y_theme: 'Cambiar tema', a11y_account: 'Cuenta', a11y_brand: 'Corán, inicio', a11y_nav: 'Navegación', a11y_speed: 'Velocidad de recitación', a11y_time: 'Hora del recordatorio', a11y_title: 'Título del recordatorio', a11y_stop: 'Detener recitación', a11y_del_reminder: 'Eliminar recordatorio', a11y_save_place: 'Guardar posición en el versículo', a11y_listen_verse: 'Escuchar versículo', a11y_tafsir_verse: 'Tafsir del versículo', a11y_copy_verse: 'Copiar versículo', a11y_share_verse: 'Compartir versículo', a11y_page_num: 'Número de página', ph_reminder: 'ej. Adhkar de la mañana', fin_title: 'Fin de la sura', fin_note: 'Que Alá acepte tu lectura', fin_times: 'Veces completada', fin_toast: 'Sura completada, que Alá la acepte', dw_title: 'Wird de hoy', dw_goal: 'Meta de hoy', dw_listen: 'Escucha de hoy: {n}', dw_min: 'min', dw_of: 'de', week_dots: 'Tus últimos 7 días', backup_title: 'Copia local', backup_note: 'Descarga tu progreso en un archivo pequeño, o restaúralo en este dispositivo', backup_export: 'Descargar copia', backup_import: 'Restaurar desde archivo', backup_confirm_q: 'Esto reemplaza tus datos actuales en este dispositivo. ¿Continuar?', backup_yes: 'Sí, reemplazar', backup_cancel: 'Cancelar', backup_bad_file: 'Este archivo no es una copia válida de la app', backup_done: 'Copia descargada', tadabbur_title: 'Un versículo para reflexionar', tadabbur_open: 'Reflexionar un versículo', tadabbur_another: 'Otro versículo', tadabbur_context: 'Leerlo en contexto', tadabbur_empty: 'Los versículos de reflexión vienen de lo que abriste en este dispositivo, para funcionar sin conexión. Abre primero una sura', tadabbur_no_tafsir: 'El tafsir no está disponible ahora', tasbih_title: 'Tasbih', tasbih_tap: 'Toca para contar', tasbih_reset: 'Reiniciar', tasbih_done: 'Hecho, que Allah lo acepte', tasbih_free: 'Sin meta', pin_ayah: 'Fijar', a11y_pin_ayah: 'Fijar el versículo en inicio', pin_ayah_done: 'Versículo fijado en inicio', pin_ayah_remove: 'Quitar fijado', pin_ayah_kicker: 'Tu versículo fijado', st_large_text: 'Letra grande con un toque', st_large_text_note: 'Agranda el texto de los versículos y el interlineado', share_app_note: 'Envía el enlace de la app a quien quieras', st_mushaf_font: 'Fuente del mushaf', font_amiri: 'Amiri', font_hafs: 'Medina', recite_webview: 'Estás en el navegador interno de una app (como Facebook o WhatsApp) y el micrófono no funciona ahí. Abre el enlace en Chrome o Safari, o evalúa tu recitación con los botones de abajo.', diag_copy: 'Copiar diagnóstico', diag_copied: 'Diagnóstico copiado, envíanoslo', font_credit: 'Fuente Medina del Complejo del Rey Fahd para la Impresión del Noble Corán', dw_done: 'Wird de hoy completado, que Alá lo acepte', dw_toast: 'Wird de hoy completado, que Alá lo acepte', dawn_kicker: 'Luz del amanecer',
         tab_surahs: 'Suras', tab_prayer: 'Oración', tab_continue: 'Continuar', tab_account: 'Mi cuenta', tab_signin: 'Iniciar sesión',
         listen_surah: 'Escuchar la sura', resume_listen: 'Seguir escuchando desde el versículo {n}', resume_place: 'Seguir leyendo desde el versículo {n}', listen_page: 'Escuchar la página', listen_juz: 'Escuchar el juz', listen: 'Escuchar',
@@ -2089,6 +2120,8 @@ const STR = {
         note_title: 'Tu nota sobre el versículo {n}', note_ph: 'Escribe tu nota aquí…', note_save: 'Guardar', note_del: 'Eliminar nota', note_saved: 'Nota guardada', note_deleted: 'Nota eliminada', a11y_note_verse: 'Nota sobre el versículo',
     },
     ur: {
+
+        fam_title: 'خاندانی ورد', fam_note: 'اسی آلے پر مشترکہ ختمہ: ہر فرد اپنے پارے لیتا ہے، اور سب کی پیش رفت بغیر اکاؤنٹ اور بغیر انٹرنیٹ محفوظ رہتی ہے۔', fam_add: 'فرد شامل کریں', fam_from: 'پارے سے', fam_to: 'پارے تک', fam_progress: '{d} میں سے {t}', fam_empty: 'ابھی کوئی شامل نہیں۔ خاندانی ورد شروع کرنے کے لیے پہلا فرد شامل کریں۔', fam_remove: 'فرد ہٹائیں', hifz_hint_words: 'ایک ایک لفظ: آیت کو چھوئیں تو اگلا لفظ کھلتا ہے، اور ہر سورت میں آپ کی جگہ محفوظ رہتی ہے۔',
         a11y_skip: 'مواد پر جائیں', a11y_theme_sheet: 'تھیم منتخب کریں', a11y_theme: 'تھیم تبدیل کریں', a11y_account: 'اکاؤنٹ', a11y_brand: 'قرآن کریم، ہوم', a11y_nav: 'نیویگیشن', a11y_speed: 'تلاوت کی رفتار', a11y_time: 'یاد دہانی کا وقت', a11y_title: 'یاد دہانی کا عنوان', a11y_stop: 'تلاوت بند کریں', a11y_del_reminder: 'یاد دہانی حذف کریں', a11y_save_place: 'آیت پر مقام محفوظ کریں', a11y_listen_verse: 'آیت سنیں', a11y_tafsir_verse: 'آیت کی تفسیر', a11y_copy_verse: 'آیت نقل کریں', a11y_share_verse: 'آیت شیئر کریں', a11y_page_num: 'صفحہ نمبر', ph_reminder: 'مثلاً: صبح کے اذکار', fin_title: 'سورہ کا اختتام', fin_note: 'اللہ آپ کی تلاوت قبول فرمائے', fin_times: 'مکمل کرنے کی تعداد', fin_toast: 'سورہ مکمل ہوا، اللہ قبول فرمائے', dw_title: 'آج کا ورد', dw_goal: 'آج کا ہدف', dw_listen: 'آج کی سماعت: {n}', dw_min: 'منٹ', dw_of: 'میں سے', week_dots: 'آپ کے آخری 7 دن', backup_title: 'مقامی بیک اپ', backup_note: 'اپنی پیش رفت ایک چھوٹی فائل میں ڈاؤن لوڈ کریں، یا اسی آلہ پر بحال کریں', backup_export: 'بیک اپ ڈاؤن لوڈ کریں', backup_import: 'فائل سے بحال کریں', backup_confirm_q: 'یہ اس آلہ پر آپ کا موجودہ ڈیٹا بدل دے گا۔ جاری رکھیں؟', backup_yes: 'ہاں، بدلیں', backup_cancel: 'منسوخ', backup_bad_file: 'یہ فائل درست بیک اپ نہیں ہے', backup_done: 'بیک اپ ڈاؤن لوڈ ہو گیا', tadabbur_title: 'غور و فکر کے لیے ایک آیت', tadabbur_open: 'ایک آیت پر غور کریں', tadabbur_another: 'ایک اور آیت', tadabbur_context: 'اسے سیاق میں پڑھیں', tadabbur_empty: 'غور و فکر کی آیات اسی آلہ پر آپ کی کھولی ہوئی سورتوں سے آتی ہیں تاکہ بغیر انٹرنیٹ کام کریں۔ پہلے ایک سورت کھولیں', tadabbur_no_tafsir: 'تفسیر ابھی دستیاب نہیں ہے', tasbih_title: 'تسبیح', tasbih_tap: 'گننے کے لیے دبائیں', tasbih_reset: 'صفر کریں', tasbih_done: 'ہو گیا، اللہ قبول کرے', tasbih_free: 'کوئی ہدف نہیں', pin_ayah: 'پن کریں', a11y_pin_ayah: 'آیت ہوم پر پن کریں', pin_ayah_done: 'آیت ہوم پر پن ہو گئی', pin_ayah_remove: 'پن ہٹائیں', pin_ayah_kicker: 'آپ کی پن کی ہوئی آیت', st_large_text: 'ایک چھونے سے بڑا خط', st_large_text_note: 'آیات کا خط اور سطروں کا فاصلہ بڑا کرتا ہے', share_app_note: 'ایپ کا لنک اپنے پیاروں کو بھیجیں', st_mushaf_font: 'مصحف کا خط', font_amiri: 'امیری', font_hafs: 'مدینہ', recite_webview: 'آپ کسی ایپ کے اندرونی براؤزر (جیسے فیس بک یا واٹس ایپ) میں ہیں اور مائیک وہاں کام نہیں کرتا۔ لنک کروم یا سفاری میں کھولیں، یا نیچے کے بٹنوں سے اپنی تلاوت کا خود جائزہ لیں۔', diag_copy: 'تشخیص نقل کریں', diag_copied: 'تشخیص نقل ہو گئی، ہمیں بھیجیں', font_credit: 'مدینہ کا خط، شاہ فہد قرآن پرنٹنگ کمپلیکس', dw_done: 'آج کا ورد مکمل، اللہ قبول فرمائے', dw_toast: 'آج کا ورد مکمل، اللہ قبول فرمائے', dawn_kicker: 'صبح کی روشنی',
         tab_surahs: 'سورتیں', tab_prayer: 'نماز', tab_continue: 'جاری رکھیں', tab_account: 'میرا اکاؤنٹ', tab_signin: 'لاگ اِن',
         listen_surah: 'سورت سنیں', resume_listen: 'آیت {n} سے سماعت جاری کریں', resume_place: 'آیت {n} سے مطالعہ جاری کریں', listen_page: 'صفحہ سنیں', listen_juz: 'پارہ سنیں', listen: 'سنیں',
@@ -2113,6 +2146,8 @@ const STR = {
         note_title: 'آیت {n} پر آپ کا خیال', note_ph: 'اپنا خیال یہاں لکھیں…', note_save: 'محفوظ کریں', note_del: 'خیال حذف کریں', note_saved: 'خیال محفوظ ہو گیا', note_deleted: 'خیال حذف ہو گیا', a11y_note_verse: 'آیت پر خیال',
     },
     id: {
+
+        fam_title: 'Wirid keluarga', fam_note: 'Khatma bersama di perangkat ini: setiap orang mengambil juznya, dan kemajuan semua tersimpan tanpa akun dan tanpa internet.', fam_add: 'Tambah orang', fam_from: 'Dari juz', fam_to: 'Sampai juz', fam_progress: '{d} dari {t}', fam_empty: 'Belum ada siapa pun. Tambahkan orang pertama untuk memulai wirid keluarga.', fam_remove: 'Hapus orang', hifz_hint_words: 'Kata demi kata: ketuk ayat untuk membuka kata berikutnya, dan posisimu tersimpan di setiap surah.',
         a11y_skip: 'Lewati ke konten', a11y_theme_sheet: 'Pilih tema', a11y_theme: 'Ganti tema', a11y_account: 'Akun', a11y_brand: 'Quran, beranda', a11y_nav: 'Navigasi', a11y_speed: 'Kecepatan bacaan', a11y_time: 'Waktu pengingat', a11y_title: 'Judul pengingat', a11y_stop: 'Hentikan bacaan', a11y_del_reminder: 'Hapus pengingat', a11y_save_place: 'Simpan posisi di ayat', a11y_listen_verse: 'Dengarkan ayat', a11y_tafsir_verse: 'Tafsir ayat', a11y_copy_verse: 'Salin ayat', a11y_share_verse: 'Bagikan ayat', a11y_page_num: 'Nomor halaman', ph_reminder: 'mis. Zikir pagi', fin_title: 'Akhir surah', fin_note: 'Semoga Allah menerima bacaanmu', fin_times: 'Kali diselesaikan', fin_toast: 'Surah selesai, semoga Allah menerimanya', dw_title: 'Wirid hari ini', dw_goal: 'Target hari ini', dw_listen: 'Mendengarkan hari ini: {n}', dw_min: 'menit', dw_of: 'dari', week_dots: '7 hari terakhir Anda', backup_title: 'Cadangan lokal', backup_note: 'Unduh progresmu sebagai berkas kecil, atau pulihkan di perangkat ini', backup_export: 'Unduh cadangan', backup_import: 'Pulihkan dari berkas', backup_confirm_q: 'Ini mengganti data saat ini di perangkat ini. Lanjutkan?', backup_yes: 'Ya, ganti', backup_cancel: 'Batal', backup_bad_file: 'Berkas ini bukan cadangan aplikasi yang valid', backup_done: 'Cadangan terunduh', tadabbur_title: 'Ayat untuk direnungkan', tadabbur_open: 'Renungkan satu ayat', tadabbur_another: 'Ayat lainnya', tadabbur_context: 'Baca dalam konteks', tadabbur_empty: 'Ayat renungan berasal dari yang pernah kamu buka di perangkat ini, agar bekerja tanpa internet. Buka satu surah dulu', tadabbur_no_tafsir: 'Tafsir tidak tersedia saat ini', tasbih_title: 'Tasbih', tasbih_tap: 'Ketuk untuk menghitung', tasbih_reset: 'Atur ulang', tasbih_done: 'Selesai, semoga Allah menerimanya', tasbih_free: 'Tanpa target', pin_ayah: 'Sematkan', a11y_pin_ayah: 'Sematkan ayat ke beranda', pin_ayah_done: 'Ayat disematkan ke beranda', pin_ayah_remove: 'Lepas sematan', pin_ayah_kicker: 'Ayat sematanmu', st_large_text: 'Huruf besar satu ketukan', st_large_text_note: 'Memperbesar huruf ayat dan spasi baris', share_app_note: 'Kirim tautan aplikasi ke orang tersayang', st_mushaf_font: 'Huruf mushaf', font_amiri: 'Amiri', font_hafs: 'Madinah', recite_webview: 'Anda berada di browser dalam aplikasi (seperti Facebook atau WhatsApp), dan mikrofon tidak berfungsi di sana. Buka tautan di Chrome atau Safari, atau nilai bacaan Anda sendiri dengan tombol di bawah.', diag_copy: 'Salin diagnostik', diag_copied: 'Diagnostik tersalin, kirimkan kepada kami', font_credit: 'Huruf Madinah dari King Fahd Glorious Quran Printing Complex', dw_done: 'Wirid hari ini selesai, semoga Allah menerimanya', dw_toast: 'Wirid hari ini selesai, semoga Allah menerimanya', dawn_kicker: 'Cahaya fajar',
         tab_surahs: 'Surah', tab_prayer: 'Sholat', tab_continue: 'Lanjutkan', tab_account: 'Akun saya', tab_signin: 'Masuk',
         listen_surah: 'Dengarkan surah', resume_listen: 'Lanjutkan mendengarkan dari ayat {n}', resume_place: 'Lanjutkan membaca dari ayat {n}', listen_page: 'Dengarkan halaman', listen_juz: 'Dengarkan juz', listen: 'Dengarkan',
@@ -2137,6 +2172,8 @@ const STR = {
         note_title: 'Catatanmu di ayat {n}', note_ph: 'Tulis catatanmu di sini…', note_save: 'Simpan', note_del: 'Hapus catatan', note_saved: 'Catatan tersimpan', note_deleted: 'Catatan dihapus', a11y_note_verse: 'Catatan di ayat',
     },
     tr: {
+
+        fam_title: 'Aile virdi', fam_note: 'Bu cihazda ortak hatim: herkes kendi cüzlerini alır, ilerleme hesapsız ve internetsiz kaydedilir.', fam_add: 'Kişi ekle', fam_from: 'Cüzden', fam_to: 'Cüze', fam_progress: '{t} içinde {d}', fam_empty: 'Henüz kimse yok. Aile virdini başlatmak için ilk kişiyi ekleyin.', fam_remove: 'Kişiyi kaldır', hifz_hint_words: 'Kelime kelime: sıradaki kelime için ayete dokunun; konumunuz her surede kaydedilir.',
         tab_surahs: 'Sureler', tab_prayer: 'Namaz', tab_continue: 'Sürdür', tab_account: 'Hesabım', tab_signin: 'Giriş yap',
         listen_surah: 'Sureyi dinle', listen_page: 'Sayfayı dinle', listen_juz: 'Cüzü dinle', listen: 'Dinle',
         pause: 'Duraklat', resume: 'Sürdür', resume_rec: 'Tilaveti sürdür',
@@ -2156,6 +2193,8 @@ const STR = {
         search_results: 'Arama sonuçları',
     },
     bn: {
+
+        fam_title: 'পারিবারিক ওয়ারদ', fam_note: 'এই ডিভাইসে একটি শেয়ার করা খতমা: প্রত্যেকে নিজের জুজ নেয়, আর সবার অগ্রগতি অ্যাকাউন্ট ও ইন্টারনেট ছাড়াই সংরক্ষিত থাকে।', fam_add: 'একজন যোগ করুন', fam_from: 'জুজ থেকে', fam_to: 'জুজ পর্যন্ত', fam_progress: '{t} এর মধ্যে {d}', fam_empty: 'এখনো কেউ নেই। পারিবারিক ওয়ারদ শুরু করতে প্রথমজনকে যোগ করুন।', fam_remove: 'সরিয়ে ফেলুন', hifz_hint_words: 'শব্দ ধরে ধরে: পরের শব্দ দেখতে আয়াতে চাপ দিন, আর প্রতিটি সূরায় আপনার জায়গা সংরক্ষিত থাকে।',
         tab_surahs: 'সূরা', tab_prayer: 'সালাত', tab_continue: 'চালিয়ে যান', tab_account: 'আমার অ্যাকাউন্ট', tab_signin: 'সাইন ইন',
         listen_surah: 'সূরা শুনুন', listen_page: 'পৃষ্ঠা শুনুন', listen_juz: 'পারা শুনুন', listen: 'শুনুন',
         pause: 'বিরতি', resume: 'আবার শুরু', resume_rec: 'তিলাওয়াত চালিয়ে যান',
@@ -2175,6 +2214,8 @@ const STR = {
         search_results: 'অনুসন্ধানের ফলাফল',
     },
     ru: {
+
+        fam_title: 'Семейный вирд', fam_note: 'Общий хатм на этом устройстве: каждый берёт свои джузы, а прогресс сохраняется без аккаунта и без интернета.', fam_add: 'Добавить человека', fam_from: 'С джуза', fam_to: 'По джуз', fam_progress: '{d} из {t}', fam_empty: 'Пока никого нет. Добавьте первого, чтобы начать семейный вирд.', fam_remove: 'Удалить', hifz_hint_words: 'Слово за словом: коснитесь аята, чтобы открыть следующее слово; место сохраняется для каждой суры.',
         tab_surahs: 'Суры', tab_prayer: 'Намаз', tab_continue: 'Продолжить', tab_account: 'Мой аккаунт', tab_signin: 'Войти',
         listen_surah: 'Слушать суру', listen_page: 'Слушать страницу', listen_juz: 'Слушать джуз', listen: 'Слушать',
         pause: 'Пауза', resume: 'Продолжить', resume_rec: 'Продолжить чтение',
@@ -2194,6 +2235,8 @@ const STR = {
         search_results: 'Результаты поиска',
     },
     de: {
+
+        fam_title: 'Familien-Wird', fam_note: 'Ein gemeinsamer Khatm auf diesem Gerät: Jeder nimmt seine Dschuz, und der Fortschritt wird ohne Konto und ohne Internet gespeichert.', fam_add: 'Person hinzufügen', fam_from: 'Von Dschuz', fam_to: 'Bis Dschuz', fam_progress: '{d} von {t}', fam_empty: 'Noch niemand dabei. Füge die erste Person hinzu, um den Familien-Wird zu beginnen.', fam_remove: 'Entfernen', hifz_hint_words: 'Wort für Wort: Tippe den Vers an, um das nächste Wort aufzudecken; deine Stelle bleibt für jede Sure gespeichert.',
         tab_surahs: 'Suren', tab_prayer: 'Gebet', tab_continue: 'Fortsetzen', tab_account: 'Mein Konto', tab_signin: 'Anmelden',
         listen_surah: 'Sure anhören', listen_page: 'Seite anhören', listen_juz: 'Dschuz anhören', listen: 'Anhören',
         pause: 'Pause', resume: 'Fortsetzen', resume_rec: 'Rezitation fortsetzen',
@@ -2213,6 +2256,8 @@ const STR = {
         search_results: 'Suchergebnisse',
     },
     fa: {
+
+        fam_title: 'ورد خانواده', fam_note: 'ختمه مشترک روی همین دستگاه: هر کس جزءهای خودش را برمی\u200cدارد و پیشرفت همه بدون حساب و بدون اینترنت ذخیره می\u200cشود.', fam_add: 'افزودن نفر', fam_from: 'از جزء', fam_to: 'تا جزء', fam_progress: '{d} از {t}', fam_empty: 'هنوز کسی اضافه نشده است. برای شروع ورد خانواده اولین نفر را اضافه کنید.', fam_remove: 'حذف نفر', hifz_hint_words: 'کلمه به کلمه: آیه را لمس کنید تا کلمه بعدی آشکار شود، و جای شما در هر سوره ذخیره می\u200cشود.',
         tab_surahs: 'سوره‌ها', tab_prayer: 'نماز', tab_continue: 'ادامه', tab_account: 'حساب من', tab_signin: 'ورود',
         listen_surah: 'شنیدن سوره', listen_page: 'شنیدن صفحه', listen_juz: 'شنیدن جزء', listen: 'شنیدن',
         pause: 'مکث', resume: 'ادامه', resume_rec: 'ادامه تلاوت',
@@ -2232,6 +2277,8 @@ const STR = {
         search_results: 'نتایج جستجو',
     },
     ms: {
+
+        fam_title: 'Wirid keluarga', fam_note: 'Khatam bersama pada peranti ini: setiap orang mengambil juznya, dan kemajuan semua disimpan tanpa akaun dan tanpa internet.', fam_add: 'Tambah orang', fam_from: 'Dari juz', fam_to: 'Hingga juz', fam_progress: '{d} daripada {t}', fam_empty: 'Belum ada sesiapa. Tambah orang pertama untuk memulakan wirid keluarga.', fam_remove: 'Buang orang', hifz_hint_words: 'Perkataan demi perkataan: ketik ayat untuk membuka perkataan seterusnya, dan tempat anda disimpan bagi setiap surah.',
         tab_surahs: 'Surah', tab_prayer: 'Solat', tab_continue: 'Sambung', tab_account: 'Akaun saya', tab_signin: 'Log masuk',
         listen_surah: 'Dengar surah', listen_page: 'Dengar halaman', listen_juz: 'Dengar juzuk', listen: 'Dengar',
         pause: 'Jeda', resume: 'Sambung', resume_rec: 'Sambung bacaan',
@@ -2251,6 +2298,8 @@ const STR = {
         search_results: 'Hasil carian',
     },
     hi: {
+
+        fam_title: 'परिवार वर्द', fam_note: 'इस डिवाइस पर साझा ख़त्मा: हर व्यक्ति अपने जुज़ लेता है, और सबकी प्रगति बिना खाते और बिना इंटरनेट सुरक्षित रहती है।', fam_add: 'व्यक्ति जोड़ें', fam_from: 'जुज़ से', fam_to: 'जुज़ तक', fam_progress: '{t} में से {d}', fam_empty: 'अभी कोई नहीं है। परिवार वर्द शुरू करने के लिए पहला व्यक्ति जोड़ें।', fam_remove: 'हटाएँ', hifz_hint_words: 'शब्द दर शब्द: अगला शब्द खोलने के लिए आयत को छुएँ, और हर सूरह में आपकी जगह सुरक्षित रहती है।',
         tab_surahs: 'सूरतें', tab_prayer: 'नमाज़', tab_continue: 'जारी रखें', tab_account: 'मेरा खाता', tab_signin: 'साइन इन',
         listen_surah: 'सूरत सुनें', listen_page: 'पृष्ठ सुनें', listen_juz: 'पारा सुनें', listen: 'सुनें',
         pause: 'रोकें', resume: 'जारी रखें', resume_rec: 'तिलावत जारी रखें',
@@ -4430,6 +4479,7 @@ function toggleCloze(row, verse) {
     const numBtn = p.querySelector('.ayah-num');
     if (p.dataset.clozed) {
         delete p.dataset.clozed;
+        p.classList.remove('split');
         p.replaceChildren(verse.text, ' ');
         if (numBtn) p.append(numBtn);
         return;
@@ -4450,6 +4500,50 @@ function toggleCloze(row, verse) {
     });
     p.replaceChildren(...parts);
     if (numBtn) p.append(numBtn);
+}
+
+/* ---------- وضع الحفظ: كلمة بعد كلمة ---------- */
+// Every word of an ayah becomes its own node, so one tap uncovers one word and the place a
+// reader stopped at is kept for each surah. Display only: the words are the fetched verse
+// string split on spaces, never rewritten or reordered.
+const HIFZ_POS_KEY = 'quran.hifzpos.v1';
+function readHifzPos() {
+    try {
+        const raw = JSON.parse(localStorage.getItem(HIFZ_POS_KEY) || '{}');
+        return raw && typeof raw === 'object' ? raw : {};
+    } catch (error) { return {}; }
+}
+function saveHifzPos(surah, ayah, revealed) {
+    const map = readHifzPos();
+    map[surah] = { a: ayah, r: Math.max(0, Math.round(Number(revealed) || 0)), t: Date.now() };
+    try { localStorage.setItem(HIFZ_POS_KEY, JSON.stringify(map)); } catch (error) { /* storage may be blocked */ }
+}
+function hifzWords(verse) {
+    return String(verse.text || '').split(/\s+/).filter(Boolean);
+}
+function paintHifzWords(row, verse, revealed) {
+    const p = row.querySelector('.ayah-text');
+    if (!p) return;
+    const numBtn = p.querySelector('.ayah-num');
+    const words = hifzWords(verse);
+    const shown = Math.max(0, Math.min(words.length, Math.round(Number(revealed) || 0)));
+    const parts = [];
+    words.forEach((word, index) => parts.push(h('span', { class: index < shown ? 'hw on' : 'hw', text: word }), ' '));
+    p.replaceChildren(...parts);
+    if (numBtn) p.append(numBtn);
+    p.classList.add('split');
+    row.dataset.rev = String(shown);
+    row.classList.toggle('revealed', shown >= words.length);
+}
+function paintPlainAyah(row, verse) {
+    const p = row.querySelector('.ayah-text');
+    if (!p) return;
+    const numBtn = p.querySelector('.ayah-num');
+    p.classList.remove('split');
+    p.replaceChildren(verse.text, ' ');
+    if (numBtn) p.append(numBtn);
+    delete row.dataset.rev;
+    row.classList.remove('revealed');
 }
 
 function applyWords(row, verse, on) {
@@ -7351,6 +7445,13 @@ function paintReader(id, surah, failed) {
     }
 
     const chapter = surah.chapter;
+    // This surah's own hifz bookmark: the ayah and the word the reader stopped at.
+    const hifzSaved = (() => {
+        const hit = readHifzPos()[id];
+        return hit && Number.isFinite(Number(hit.a)) ? { a: Number(hit.a), r: Math.max(0, Number(hit.r) || 0) } : null;
+    })();
+    const hifzRestoreAyah = hifzSaved ? hifzSaved.a : 0;
+    const hifzRestoreWords = hifzSaved ? hifzSaved.r : 0;
     markActivity();
     state.readerChapterName = chapter.name_arabic;
     state.readerVerseCount = chapter.verses_count;
@@ -7408,7 +7509,11 @@ function paintReader(id, surah, failed) {
     const hifzAllBtn = h('button', { type: 'button', class: 'hifz-all-btn', onclick: () => {
         const rows = [...verses.querySelectorAll('.ayah')];
         const reveal = rows.some((row) => !row.classList.contains('revealed'));
-        for (const row of rows) row.classList.toggle('revealed', reveal);
+        for (const row of rows) {
+            const verse = surah.verses.find((item) => item.number === Number(row.dataset.num));
+            if (verse) paintHifzWords(row, verse, reveal ? hifzWords(verse).length : 0);
+            else row.classList.toggle('revealed', reveal);
+        }
         hifzAllBtn.textContent = reveal ? t('hifz_hide_all') : t('hifz_show_all');
     } }, t('hifz_show_all'));
     const certBtn = h('button', { type: 'button', class: 'cert-btn', hidden: true,
@@ -7416,7 +7521,19 @@ function paintReader(id, surah, failed) {
     const drillPanel = h('div', { class: 'drill-panel', hidden: true });
     const drillBtn = h('button', { type: 'button', class: 'drill-btn', onclick: () => startDrill() }, t('drill_btn'));
     const witnessBtn = h('button', { type: 'button', class: 'cert-btn', onclick: () => { location.hash = `#/witness/${id}`; } }, t('witness_link'));
-    const hifzHint = h('p', { class: 'hifz-hint', hidden: true }, icon(ICONS.eye), h('span', { text: t('hifz_hint') }), masteryCounts, hifzAllBtn, drillBtn, certBtn, witnessBtn);
+    const hifzHint = h('p', { class: 'hifz-hint', hidden: true }, icon(ICONS.eye), h('span', { text: t('hifz_hint_words') }), masteryCounts, hifzAllBtn, drillBtn, certBtn, witnessBtn);
+    // Leaving word meanings when memorisation starts: the two modes both rewrite the verse
+    // line, so only one of them can own it at a time.
+    const leaveWordsMode = () => {
+        if (!verses.classList.contains('words')) return;
+        verses.classList.remove('words');
+        wordsToggle.classList.remove('is-playing');
+        wordsToggle.setAttribute('aria-pressed', 'false');
+        for (const row of verses.querySelectorAll('.ayah')) {
+            const verse = surah.verses.find((item) => item.number === Number(row.dataset.num));
+            if (verse) paintPlainAyah(row, verse);
+        }
+    };
     const hifzToggle = h('button', {
         type: 'button', class: 'button button-secondary', 'aria-pressed': 'false',
         onclick: () => {
@@ -7426,7 +7543,15 @@ function paintReader(id, surah, failed) {
             hifzHint.hidden = !on;
             if (!on) drillPanel.hidden = true;
             hifzAllBtn.textContent = t('hifz_show_all');
-            if (!on) for (const row of verses.querySelectorAll('.ayah.revealed')) row.classList.remove('revealed');
+            if (on) leaveWordsMode();
+            // Word by word: every ayah is split so a tap can uncover one word, and this surah
+            // reopens on the ayah and word the reader stopped at.
+            for (const row of verses.querySelectorAll('.ayah')) {
+                const verse = surah.verses.find((item) => item.number === Number(row.dataset.num));
+                if (!verse) continue;
+                if (on) paintHifzWords(row, verse, Number(row.dataset.num) === hifzRestoreAyah ? hifzRestoreWords : 0);
+                else paintPlainAyah(row, verse);
+            }
             try { localStorage.setItem(HIFZ_KEY, on ? '1' : '0'); } catch (error) { /* storage may be blocked */ }
         },
     }, t('hifz'));
@@ -7449,6 +7574,13 @@ function paintReader(id, surah, failed) {
                 wordsToggle.textContent = t('words');
             }
             hideWordPop();
+            if (on && verses.classList.contains('hifz')) {
+                verses.classList.remove('hifz');
+                hifzToggle.classList.remove('is-playing');
+                hifzToggle.setAttribute('aria-pressed', 'false');
+                hifzHint.hidden = true;
+                try { localStorage.setItem(HIFZ_KEY, '0'); } catch (error) { /* storage may be blocked */ }
+            }
             verses.classList.toggle('words', on);
             wordsToggle.classList.toggle('is-playing', on);
             wordsToggle.setAttribute('aria-pressed', String(on));
@@ -7685,7 +7817,13 @@ function paintReader(id, surah, failed) {
             onclick: (event) => {
                 if (!verses.classList.contains('hifz')) return;
                 if (event.target.closest('button') || event.target.closest('a')) return;
-                row.classList.toggle('revealed');
+                // One tap uncovers the next word; a fully uncovered ayah closes again so the
+                // reader can start it over. The place is kept for this surah.
+                const total = hifzWords(verse).length;
+                const shown = Number(row.dataset.rev || 0);
+                const next = shown >= total ? 0 : shown + 1;
+                paintHifzWords(row, verse, next);
+                saveHifzPos(id, verse.number, next);
             },
         },
             h('div', { class: 'ayah-top' },
@@ -7834,7 +7972,8 @@ function paintReader(id, surah, failed) {
     window.addEventListener('wheel', armFinish, { passive: true });
     window.addEventListener('touchmove', armFinish, { passive: true });
     window.addEventListener('keydown', armFinish);
-    // A memorization session spans surahs: restore the mode the reader left on.
+    // A memorization session spans surahs: restore the mode the reader left on, split into
+    // words again, and reopen on the ayah and word this surah was left at.
     let hifzWasOn = false;
     try { hifzWasOn = localStorage.getItem(HIFZ_KEY) === '1'; } catch (error) { /* storage may be blocked */ }
     if (hifzWasOn) {
@@ -7842,6 +7981,12 @@ function paintReader(id, surah, failed) {
         hifzToggle.classList.add('is-playing');
         hifzToggle.setAttribute('aria-pressed', 'true');
         hifzHint.hidden = false;
+        for (const row of verses.querySelectorAll('.ayah')) {
+            const verse = surah.verses.find((item) => item.number === Number(row.dataset.num));
+            if (!verse) continue;
+            paintHifzWords(row, verse, Number(row.dataset.num) === hifzRestoreAyah ? hifzRestoreWords : 0);
+        }
+        if (hifzSaved && hifzSaved.a > 1 && !state.scrollToVerse) state.scrollToVerse = hifzSaved.a;
     }
 
     if (state.translation !== 'none') {
@@ -9464,6 +9609,207 @@ function wirdCard(chapters) {
             h('a', { class: 'button', href: `#/surah/${status.from.s}/${status.from.a}`, style: 'text-decoration: none' }, status.doneToday ? t('khat_review') : t('khat_read'))));
 }
 
+/* ---------- ورد الأسرة ---------- */
+// A family reads one khatma together: each person takes a few juz, every ring shows how far
+// that person is, and all of it stays on the device, so it needs no account and no internet.
+const FAMILY_KEY = 'quran.family.v1';
+const FAMILY_JUZ = 30;
+
+function readFamily() {
+    let stored = null;
+    try { stored = JSON.parse(localStorage.getItem(FAMILY_KEY) || 'null'); } catch (error) { stored = null; }
+    const rawMembers = stored && Array.isArray(stored.members) ? stored.members : [];
+    const rawDone = stored && stored.done && typeof stored.done === 'object' ? stored.done : {};
+    const members = [];
+    for (const item of rawMembers) {
+        if (!item || typeof item.name !== 'string') continue;
+        const juzs = Array.isArray(item.juzs) ? item.juzs.filter((n) => Number.isInteger(n) && n >= 1 && n <= FAMILY_JUZ) : [];
+        if (!juzs.length) continue;
+        members.push({ id: String(item.id || item.name), name: item.name.slice(0, 24), juzs });
+        if (members.length >= 12) break;
+    }
+    const done = {};
+    for (const [key, value] of Object.entries(rawDone)) {
+        const n = Number(key);
+        if (Number.isInteger(n) && n >= 1 && n <= FAMILY_JUZ && value) done[n] = value;
+    }
+    return { members, done };
+}
+
+function saveFamily(family) {
+    try { localStorage.setItem(FAMILY_KEY, JSON.stringify(family)); } catch (error) { /* storage may be blocked */ }
+}
+
+function familyFreeJuzs(family, skipId) {
+    const taken = new Set();
+    for (const member of family.members) {
+        if (skipId && member.id === skipId) continue;
+        for (const n of member.juzs) taken.add(n);
+    }
+    return Array.from({ length: FAMILY_JUZ }, (_, i) => i + 1).filter((n) => !taken.has(n));
+}
+
+function familyDoneCount(family, juzs) {
+    return juzs.filter((n) => family.done[n]).length;
+}
+
+function familyProgressText(done, total) {
+    return t('fam_progress').replace('{d}', arabicNumber(done)).replace('{t}', arabicNumber(total));
+}
+
+// Two SVG circles: no image, no font, so the ring draws itself with no connection.
+function familyRing(done, total, size, label) {
+    const NS = 'http://www.w3.org/2000/svg';
+    const stroke = 4;
+    const r = (size - stroke) / 2;
+    const length = 2 * Math.PI * r;
+    const pct = total > 0 ? Math.min(1, Math.max(0, done / total)) : 0;
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('class', 'fam-ring');
+    svg.setAttribute('width', String(size));
+    svg.setAttribute('height', String(size));
+    svg.setAttribute('viewBox', `0 0 ${size} ${size}`);
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', label);
+    for (const [cls, offset] of [['ring-bg', null], ['ring-fg', length * (1 - pct)]]) {
+        const circle = document.createElementNS(NS, 'circle');
+        circle.setAttribute('class', cls);
+        circle.setAttribute('cx', String(size / 2));
+        circle.setAttribute('cy', String(size / 2));
+        circle.setAttribute('r', String(r));
+        if (offset !== null) {
+            circle.setAttribute('stroke-dasharray', String(length));
+            circle.setAttribute('stroke-dashoffset', String(offset));
+            circle.setAttribute('transform', `rotate(-90 ${size / 2} ${size / 2})`);
+        }
+        svg.append(circle);
+    }
+    return svg;
+}
+
+let familySheet = null;
+function closeFamilySheet() {
+    if (familySheet) { familySheet.remove(); familySheet = null; }
+}
+
+function familyWirdSection() {
+    const family = readFamily();
+    const allJuz = Array.from({ length: FAMILY_JUZ }, (_, i) => i + 1);
+    const doneAll = familyDoneCount(family, allJuz);
+    const head = h('div', { class: 'fam-head' },
+        familyRing(doneAll, FAMILY_JUZ, 56, `${t('fam_title')} ${familyProgressText(doneAll, FAMILY_JUZ)}`),
+        h('div', { class: 'fam-head-text' },
+            h('p', { class: 'setting-note', text: familyProgressText(doneAll, FAMILY_JUZ) }),
+            h('p', { class: 'setting-note', text: t('fam_note') })));
+    const list = h('ul', { class: 'fam-members' }, family.members.map((member) => {
+        const done = familyDoneCount(family, member.juzs);
+        return h('li', { class: 'fam-member' },
+            familyRing(done, member.juzs.length, 34, `${member.name} ${familyProgressText(done, member.juzs.length)}`),
+            h('span', { class: 'fam-member-name', text: member.name }),
+            h('button', {
+                type: 'button', class: 'button button-secondary fam-open',
+                'aria-label': `${t('home_juz')} — ${member.name}`,
+                onclick: () => openFamilyMemberSheet(member.id),
+            }, t('home_juz')));
+    }));
+    const addBtn = h('button', {
+        type: 'button', class: 'button fam-add', disabled: !familyFreeJuzs(family).length,
+        onclick: () => openFamilyAddSheet(),
+    }, t('fam_add'));
+    return h('section', { class: 'settings-group' },
+        h('h2', { class: 'settings-group-title', text: t('fam_title') }),
+        head,
+        family.members.length ? list : h('p', { class: 'setting-note', style: 'padding: 0 16px 10px', text: t('fam_empty') }),
+        h('div', { style: 'padding: 4px 16px 16px' }, addBtn));
+}
+
+function openFamilyAddSheet() {
+    closeFamilySheet();
+    const family = readFamily();
+    const free = familyFreeJuzs(family);
+    if (!free.length) return;
+    const nameInput = h('input', { type: 'text', class: 'name-input', placeholder: t('name_ph'), 'aria-label': t('name_label'), maxlength: '24' });
+    const juzOptions = (selected) => free.map((n) => h('option', { value: String(n), text: `${t('ijaza_juz')} ${arabicNumber(n)}`, selected: n === selected }));
+    const fromSelect = h('select', { class: 'translation-select', 'aria-label': t('fam_from') }, juzOptions(free[0]));
+    const toSelect = h('select', { class: 'translation-select', 'aria-label': t('fam_to') }, juzOptions(free[Math.min(2, free.length - 1)]));
+    const error = h('p', { class: 'setting-note', style: 'color: var(--danger)', hidden: true, text: t('name_first') });
+    const saveBtn = h('button', { type: 'button', class: 'button', onclick: () => {
+        const name = nameInput.value.trim();
+        if (!name) { error.hidden = false; return; }
+        const next = readFamily();
+        const open = familyFreeJuzs(next);
+        let from = Number(fromSelect.value);
+        let to = Number(toSelect.value);
+        if (to < from) { const swap = from; from = to; to = swap; }
+        const juzs = open.filter((n) => n >= from && n <= to);
+        if (!juzs.length) { closeFamilySheet(); return; }
+        next.members.push({ id: `m${Date.now()}`, name: name.slice(0, 24), juzs });
+        saveFamily(next);
+        closeFamilySheet();
+        paintProfile();
+    } }, t('fam_add'));
+    const backdrop = h('div', { class: 'theme-sheet-backdrop', onclick: (event) => { if (event.target === backdrop) closeFamilySheet(); } });
+    backdrop.append(h('div', { class: 'theme-sheet info-sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('fam_add') },
+        h('h2', { text: t('fam_add') }),
+        h('div', { class: 'fam-form' },
+            nameInput,
+            h('div', { class: 'audio-row' }, fromSelect, toSelect),
+            error),
+        h('div', { class: 'note-actions' }, saveBtn,
+            h('button', { type: 'button', class: 'button button-secondary', onclick: closeFamilySheet }, t('info_close')))));
+    document.body.append(backdrop);
+    familySheet = backdrop;
+    nameInput.focus();
+}
+
+function openFamilyMemberSheet(id) {
+    closeFamilySheet();
+    const family = readFamily();
+    const member = family.members.find((item) => item.id === id);
+    if (!member) return;
+    const chips = h('div', { class: 'fam-juz' });
+    const note = h('p', { class: 'setting-note' });
+    const paintChips = () => {
+        const now = readFamily();
+        note.textContent = familyProgressText(familyDoneCount(now, member.juzs), member.juzs.length);
+        chips.replaceChildren(...member.juzs.map((n) => h('button', {
+            type: 'button', class: now.done[n] ? 'on' : '', 'aria-pressed': String(Boolean(now.done[n])),
+            'aria-label': `${t('ijaza_juz')} ${arabicNumber(n)}`,
+            onclick: () => {
+                const next = readFamily();
+                if (next.done[n]) delete next.done[n];
+                else next.done[n] = Date.now();
+                saveFamily(next);
+                paintChips();
+                paintProfile();
+            },
+        }, arabicNumber(n))));
+    };
+    paintChips();
+    const removeBtn = h('button', { type: 'button', class: 'button danger-btn', onclick: () => {
+        if (removeBtn.dataset.armed !== '1') {
+            removeBtn.dataset.armed = '1';
+            removeBtn.textContent = t('btn_confirm_again');
+            return;
+        }
+        const next = readFamily();
+        next.members = next.members.filter((item) => item.id !== id);
+        for (const n of member.juzs) delete next.done[n];
+        saveFamily(next);
+        closeFamilySheet();
+        paintProfile();
+    } }, t('fam_remove'));
+    const backdrop = h('div', { class: 'theme-sheet-backdrop', onclick: (event) => { if (event.target === backdrop) closeFamilySheet(); } });
+    backdrop.append(h('div', { class: 'theme-sheet info-sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': member.name },
+        h('h2', { text: member.name }),
+        note,
+        chips,
+        h('div', { class: 'note-actions' }, removeBtn,
+            h('button', { type: 'button', class: 'button button-secondary', onclick: closeFamilySheet }, t('info_close')))));
+    document.body.append(backdrop);
+    familySheet = backdrop;
+}
+
 // Next-prayer glance card for the home page. Uses the same source and method as the
 // prayer page; if the source does not answer, the card quietly disappears.
 function homePrayerCard() {
@@ -10384,6 +10730,7 @@ function paintProfile() {
 
     // The khatma planner is local-only; it shows signed out too, so the week-card link lands on it.
     view.append(khatmaProfileSection(state.chapters));
+    view.append(familyWirdSection());
 
     if (profile) {
         const deleteButton = h('button', {
@@ -10438,7 +10785,7 @@ const GUIDES = [
                 'ابدأ كل يوم بمراجعة ما حفظته بالأمس، وراجع حفظ الأسبوع في نهايته.',
                 'اختبر نفسك بإخفاء الآية وتذكّرها قبل كشفها.',
             ]],
-            ['p', 'في التطبيق: وضع الحفظ وزر التكرار يؤديان هذه الخطوات معك أثناء قراءة أي سورة، من قائمة «أدوات السورة».'],
+            ['p', 'في التطبيق: وضع الحفظ يخفي الآية كلمة بعد كلمة وتكشفها بلمسة، وزر التكرار يعيد المقطع بصوت القارئ، من قائمة «أدوات السورة».'],
             ['link', '#/surah/78', 'جرّب مع سورة النبأ'],
         ],
     },
@@ -10460,6 +10807,7 @@ const GUIDES = [
         body: [
             ['ul', [
                 'خطة الختمة: حدّد المدة من حسابك، ويحسب لك التطبيق وردك اليومي.',
+                'ورد الأسرة: ختمة مشتركة لأهل البيت على هذا الجهاز، كل فرد يأخذ أجزاءه وتتقدّم الحلقة معه.',
                 'علامة الموضع: اضغط رقم أي آية ليُحفظ موضعك وتستأنف منه في المرة التالية.',
                 'وضع الحفظ والتكرار: من «أدوات السورة»، كرر آية أو مقطعًا حتى يثبت.',
                 'معاني الكلمات: فعّلها من «أدوات السورة» ثم اضغط أي كلمة لترى معناها (المعاني بالإنجليزية).',
