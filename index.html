@@ -8810,12 +8810,105 @@ function cardFraction(ctx, left, right, y, size, gapRatio = 0.16) {
     ctx.textAlign = prevAlign;
     ctx.direction = prevDir;
 }
-// One centred line that shrinks to fit, so a long translation never runs off the card.
+// Splits one line into at most two, choosing the most balanced break that fits. Null means
+// even two lines are too wide at this size, so the caller has to shrink.
+function cardSplit(ctx, text, maxWidth, size) {
+    ctx.font = cardFont(size);
+    if (ctx.measureText(text).width <= maxWidth) return [text];
+    const words = text.split(' ');
+    let best = null;
+    for (let i = 1; i < words.length; i += 1) {
+        const head = words.slice(0, i).join(' ');
+        const tail = words.slice(i).join(' ');
+        const headW = ctx.measureText(head).width;
+        const tailW = ctx.measureText(tail).width;
+        if (headW > maxWidth || tailW > maxWidth) continue;
+        const diff = Math.abs(headW - tailW);
+        if (!best || diff < best.diff) best = { lines: [head, tail], diff };
+    }
+    return best ? best.lines : null;
+}
+function cardFit(ctx, text, size, maxWidth) {
+    let used = size;
+    let lines = cardSplit(ctx, text, maxWidth, used);
+    if (!lines) {
+        // Two lines still too wide: shrink until they fit.
+        ctx.font = cardFont(used);
+        used = Math.max(20, Math.floor((used * maxWidth) / ctx.measureText(text).width));
+        lines = cardSplit(ctx, text, maxWidth, used) || [text];
+    }
+    return { lines, used };
+}
+// A body line: wraps to two rows when it must, and returns the extra height it took so the
+// lines below it can move down. Single-row lines return 0, so nothing moves for Arabic.
 function cardText(ctx, text, y, size, maxWidth = 880) {
+    const fit = cardFit(ctx, text, size, maxWidth);
+    ctx.font = cardFont(fit.used);
+    const step = Math.round(fit.used * 1.25);
+    fit.lines.forEach((line, index) => ctx.fillText(line, 540, y + index * step));
+    return (fit.lines.length - 1) * step;
+}
+// A title: two rows allowed, and the block stays centred on the single-row baseline, so the
+// card below it never has to move.
+function cardTitle(ctx, text, y, size, maxWidth = 552) {
+    const fit = cardFit(ctx, text, size, maxWidth);
+    ctx.font = cardFont(fit.used);
+    const step = Math.round(fit.used * 1.18);
+    // The first row sits exactly where a single-row title sat; a second row grows downwards.
+    fit.lines.forEach((line, index) => ctx.fillText(line, 540, y + index * step));
+    return (fit.lines.length - 1) * step;
+}
+// Lays a card body out as one stack. With nothing wrapped every row lands exactly on its
+// single-row position, so the Arabic cards stay pixel-identical. A wrapped title or a wrapped
+// line pushes the rows under it down by the height it took; if that would carry the last row
+// past `bottom`, the gaps between rows tighten by the same amount so the date and the footer
+// keep their place on the card.
+function cardOneLine(ctx, text, size, maxWidth) {
     ctx.font = cardFont(size);
     const width = ctx.measureText(text).width;
-    if (width > maxWidth) ctx.font = cardFont(Math.max(20, Math.floor((size * maxWidth) / width)));
-    ctx.fillText(text, 540, y);
+    if (width <= maxWidth) return { lines: [text], used: size };
+    const used = Math.max(20, Math.floor((size * maxWidth) / width));
+    ctx.font = cardFont(used);
+    return { lines: [text], used };
+}
+function cardStack(ctx, rows, top, bottom) {
+    const cells = rows.map((row) => {
+        if (row.draw) return { lines: null, used: row.size, step: Math.round(row.size * 1.22), extra: 0 };
+        const fit = row.single ? cardOneLine(ctx, row.text, row.size, row.maxWidth || 880) : cardFit(ctx, row.text, row.size, row.maxWidth || 880);
+        const step = Math.round(fit.used * 1.22);
+        return { lines: fit.lines, used: fit.used, step, extra: (fit.lines.length - 1) * step };
+    });
+    const gaps = rows.map((row, index) => (index ? row.y - rows[index - 1].y : 0));
+    const ys = [rows[0].y + top];
+    for (let i = 1; i < rows.length; i += 1) ys.push(ys[i - 1] + gaps[i] + cells[i - 1].extra);
+    const last = rows.length - 1;
+    const inkBottom = () => ys[last] + cells[last].extra + Math.round(cells[last].used * 0.28);
+    // Tighten the gaps, then relax them further, until the last row is back on the card.
+    for (const relax of [1, 0.75, 0.5]) {
+        const over = inkBottom() - bottom;
+        if (over <= 0) break;
+        const slack = gaps.map((gap, index) => {
+            if (!index) return 0;
+            const need = Math.round(cells[index].used * 0.8 + cells[index - 1].used * 0.28 + 6);
+            return Math.max(0, gap - Math.round(need * relax));
+        });
+        const total = slack.reduce((a, b) => a + b, 0);
+        if (!total) continue;
+        const take = Math.min(over, total);
+        let y = rows[0].y + top;
+        for (let i = 1; i < rows.length; i += 1) {
+            y += gaps[i] - (take * slack[i]) / total + cells[i - 1].extra;
+            ys[i] = y;
+        }
+    }
+    for (let i = 1; i < ys.length; i += 1) ys[i] = Math.round(ys[i]);
+    rows.forEach((row, index) => {
+        const y = ys[index];
+        if (row.draw) { row.draw(y); return; }
+        ctx.font = cardFont(cells[index].used);
+        if (row.fill) ctx.fillStyle = row.fill;
+        cells[index].lines.forEach((line, k) => ctx.fillText(line, 540, y + k * cells[index].step));
+    });
 }
 async function cardReady() {
     const canvas = document.createElement('canvas');
@@ -8936,13 +9029,13 @@ async function shareMasteryCert(chapter, total) {
     ctx.font = cardFont(30);
     ctx.fillText('۞', 540, 150);
     ctx.fillStyle = '#f6edd8';
-    cardText(ctx, t('cert_mastery_title'), 380, 76, 552);
-    cardText(ctx, t('cert_surah').replace('{s}', surahNameInUiLang(certChapter) || certChapter.name_arabic || ''), 560, 100);
-    cardText(ctx, t('cert_mastery_body').replace('{n}', cardNum(total)), 680, 44);
-    ctx.fillStyle = 'rgba(246,237,216,.85)';
-    cardText(ctx, hijriToday(), 780, 36);
-    ctx.fillStyle = 'rgba(216,183,106,.9)';
-    cardText(ctx, t('app_title'), 950, 34);
+    const titleExtra = cardTitle(ctx, t('cert_mastery_title'), 380, 76, 552);
+    cardStack(ctx, [
+        { y: 560, size: 100, single: true, maxWidth: 700, text: t('cert_surah').replace('{s}', surahNameInUiLang(certChapter) || certChapter.name_arabic || '') },
+        { y: 680, size: 44, text: t('cert_mastery_body').replace('{n}', cardNum(total)) },
+        { y: 780, size: 36, text: hijriToday(), fill: 'rgba(246,237,216,.85)' },
+        { y: 950, size: 34, text: t('app_title'), fill: 'rgba(216,183,106,.9)' },
+    ], titleExtra, 968);
     return cardFinish(canvas, `mastery-${chapter.id}.png`);
 }
 
@@ -8956,18 +9049,18 @@ async function shareWeeklyHarvest() {
     ctx.font = cardFont(30);
     ctx.fillText('۞', 540, 150);
     ctx.fillStyle = '#f6edd8';
-    cardText(ctx, t('harvest_title'), 350, 72, 552);
-    ctx.font = cardFont(170);
-    ctx.fillText(cardNum(meter.week), 540, 555);
-    cardText(ctx, t(meter.week === 1 ? 'harvest_week_one' : 'harvest_week_many'), 645, 44);
-    cardText(ctx, `${t('meter_title')} · ${t('card_of').replace('{a}', cardNum(meter.solid)).replace('{b}', cardNum(meter.total))}`, 730, 40);
+    const titleExtra = cardTitle(ctx, t('harvest_title'), 350, 72, 552);
+    const rows = [
+        { y: 555, size: 170, draw: (y) => { ctx.font = cardFont(170); ctx.fillText(cardNum(meter.week), 540, y); } },
+        { y: 645, size: 44, text: t(meter.week === 1 ? 'harvest_week_one' : 'harvest_week_many') },
+        { y: 730, size: 40, text: `${t('meter_title')} · ${t('card_of').replace('{a}', cardNum(meter.solid)).replace('{b}', cardNum(meter.total))}` },
+    ];
     if (plan) {
-        cardText(ctx, `${t('plan_active')} · ${t(plan.pace === 1 ? 'card_pace_one' : 'card_pace_many').replace('{n}', cardNum(plan.pace))}`, 800, 38);
+        rows.push({ y: 800, size: 38, text: `${t('plan_active')} · ${t(plan.pace === 1 ? 'card_pace_one' : 'card_pace_many').replace('{n}', cardNum(plan.pace))}` });
     }
-    ctx.fillStyle = 'rgba(246,237,216,.85)';
-    cardText(ctx, hijriToday(), 880, 36);
-    ctx.fillStyle = 'rgba(216,183,106,.9)';
-    cardText(ctx, t('app_title'), 955, 34);
+    rows.push({ y: 880, size: 36, text: hijriToday(), fill: 'rgba(246,237,216,.85)' });
+    rows.push({ y: 955, size: 34, text: t('app_title'), fill: 'rgba(216,183,106,.9)' });
+    cardStack(ctx, rows, titleExtra, 968);
     return cardFinish(canvas, 'week-harvest.png');
 }
 
@@ -9015,19 +9108,20 @@ async function shareWeeklyCard() {
     ctx.font = cardFont(30);
     ctx.fillText('۞', 540, 130);
     ctx.fillStyle = '#f6edd8';
-    cardText(ctx, t('weekcard_title'), 300, 72, 552);
-    cardFraction(ctx, cardNum(week.days), cardNum(7), 490, 150);
-    cardText(ctx, t('card_week_days'), 565, 42);
-    cardText(ctx, t('card_trained').replace('{p}', cardVerses(week.practiced)).replace('{s}', cardVerses(week.solid)), 660, 40);
+    const titleExtra = cardTitle(ctx, t('weekcard_title'), 300, 72, 552);
+    const rows = [
+        { y: 490, size: 150, draw: (y) => cardFraction(ctx, cardNum(week.days), cardNum(7), y, 150) },
+        { y: 565, size: 42, text: t('card_week_days') },
+        { y: 660, size: 40, text: t('card_trained').replace('{p}', cardVerses(week.practiced)).replace('{s}', cardVerses(week.solid)) },
+    ];
     if (week.listened) {
-        cardText(ctx, week.reciterName
+        rows.push({ y: 730, size: 40, text: week.reciterName
             ? t('card_listened_by').replace('{n}', cardVerses(week.listened)).replace('{r}', week.reciterName)
-            : t('card_listened').replace('{n}', cardVerses(week.listened)), 730, 40);
+            : t('card_listened').replace('{n}', cardVerses(week.listened)) });
     }
-    ctx.fillStyle = 'rgba(246,237,216,.85)';
-    cardText(ctx, hijriToday(), 825, 36);
-    ctx.fillStyle = 'rgba(216,183,106,.9)';
-    cardText(ctx, t('app_title'), 895, 34);
+    rows.push({ y: 825, size: 36, text: hijriToday(), fill: 'rgba(246,237,216,.85)' });
+    rows.push({ y: 895, size: 34, text: t('app_title'), fill: 'rgba(216,183,106,.9)' });
+    cardStack(ctx, rows, titleExtra, 968);
     return cardFinish(canvas, 'week-card.png');
 }
 
@@ -9068,16 +9162,15 @@ async function shareWitnessCert(memorizer, witness, surahName, pct) {
     ctx.font = cardFont(30);
     ctx.fillText('۞', 540, 130);
     ctx.fillStyle = '#f6edd8';
-    cardText(ctx, t('witness_cert_title'), 280, 66, 552);
-    ctx.font = cardFont(150);
-    ctx.fillText(`${cardNum(pct)}${pctSuffix()}`, 540, 470);
-    cardText(ctx, t('witness_cert_body').replace('{n}', memorizer), 560, 40);
-    cardText(ctx, surahName, 640, 50);
-    cardText(ctx, t('witness_cert_by').replace('{n}', witness), 720, 40);
-    ctx.fillStyle = 'rgba(246,237,216,.85)';
-    cardText(ctx, hijriToday(), 800, 36);
-    ctx.fillStyle = 'rgba(216,183,106,.9)';
-    cardText(ctx, t('app_title'), 870, 34);
+    const titleExtra = cardTitle(ctx, t('witness_cert_title'), 280, 66, 552);
+    cardStack(ctx, [
+        { y: 470, size: 150, draw: (y) => { ctx.font = cardFont(150); ctx.fillText(`${cardNum(pct)}${pctSuffix()}`, 540, y); } },
+        { y: 560, size: 40, text: t('witness_cert_body').replace('{n}', memorizer) },
+        { y: 640, size: 50, text: surahName },
+        { y: 720, size: 40, text: t('witness_cert_by').replace('{n}', witness) },
+        { y: 800, size: 36, text: hijriToday(), fill: 'rgba(246,237,216,.85)' },
+        { y: 870, size: 34, text: t('app_title'), fill: 'rgba(216,183,106,.9)' },
+    ], titleExtra, 968);
     return cardFinish(canvas, 'witness-cert.png');
 }
 async function showWitness(surahId) {
@@ -9263,16 +9356,16 @@ async function shareIjaza(juz) {
     ctx.font = cardFont(30);
     ctx.fillText('۞', 540, 130);
     ctx.fillStyle = '#f6edd8';
-    cardText(ctx, t('ijaza_cert_title'), 290, 90, 552);
+    const titleExtra = cardTitle(ctx, t('ijaza_cert_title'), 290, 90, 552);
     // The Arabic juz names ("الأول") have no equivalent elsewhere, so other languages just count.
-    cardText(ctx, uiUsesArabicScript() ? `${t('ijaza_juz')} ${JUZ_NAMES[juz - 1]}` : `${t('ijaza_juz')} ${cardNum(juz)}`, 420, 64);
-    cardText(ctx, t('ijaza_cert_body').replace('{n}', memorizer), 560, 42);
-    cardText(ctx, t('witness_cert_by').replace('{n}', witness), 650, 42);
-    cardText(ctx, t(surahs.length === 1 ? 'ijaza_cert_chain_one' : 'ijaza_cert_chain_many').replace('{n}', cardNum(surahs.length)), 730, 40);
-    ctx.fillStyle = 'rgba(246,237,216,.85)';
-    cardText(ctx, hijriToday(), 815, 36);
-    ctx.fillStyle = 'rgba(216,183,106,.9)';
-    cardText(ctx, t('app_title'), 885, 34);
+    cardStack(ctx, [
+        { y: 420, size: 64, text: uiUsesArabicScript() ? `${t('ijaza_juz')} ${JUZ_NAMES[juz - 1]}` : `${t('ijaza_juz')} ${cardNum(juz)}` },
+        { y: 560, size: 42, text: t('ijaza_cert_body').replace('{n}', memorizer) },
+        { y: 650, size: 42, text: t('witness_cert_by').replace('{n}', witness) },
+        { y: 730, size: 40, text: t(surahs.length === 1 ? 'ijaza_cert_chain_one' : 'ijaza_cert_chain_many').replace('{n}', cardNum(surahs.length)) },
+        { y: 815, size: 36, text: hijriToday(), fill: 'rgba(246,237,216,.85)' },
+        { y: 885, size: 34, text: t('app_title'), fill: 'rgba(216,183,106,.9)' },
+    ], titleExtra, 968);
     return cardFinish(canvas, 'ijaza.png');
 }
 // سيرة حفظك: your Quran story, computed entirely on-device from the local records the
@@ -9390,16 +9483,29 @@ async function shareStoryCard(facts) {
     ctx.fillText('۞', 540, 130);
     ctx.fillStyle = '#f6edd8';
     // Same place and size as the other cards' titles, shrunk to stay 24px inside the frame.
-    cardText(ctx, t('story_card_title'), 300, 72, 552);
-    const lines = facts.map(storyFactLine);
+    // A two-row title reaches further down, so the facts below it start that much lower.
+    const titleDrop = cardTitle(ctx, t('story_card_title'), 300, 72);
+    const texts = facts.map(storyFactLine);
     let size = 44;
     ctx.font = cardFont(size);
-    const maxW = Math.max(...lines.map((line) => ctx.measureText(line).width));
-    if (maxW > 860) { size = Math.max(28, Math.floor(size * 860 / maxW)); ctx.font = cardFont(size); }
-    const step = Math.min(60, Math.floor(430 / Math.max(1, lines.length)));
-    const y0 = 560 - (step * (lines.length - 1)) / 2;
+    const widest = Math.max(...texts.map((line) => ctx.measureText(line).width));
+    if (widest > 860) size = Math.max(26, Math.floor((size * 860) / widest));
+    const blocks = texts.map((line) => cardSplit(ctx, line, 860, size) || [line]);
+    const rows = blocks.reduce((all, block) => all.concat(block), []);
+    let step = Math.min(60, Math.floor(430 / Math.max(1, rows.length)));
+    // The facts sit in the band between the wrapped title and the date line. The block only
+    // moves or tightens when it would otherwise run into one of them.
+    const bandTop = 300 + titleDrop + Math.round(72 * 0.28) + 8 + Math.round(size * 0.78);
+    const bandBottom = 880 - Math.round(36 * 0.8) - 12 - Math.round(size * 0.28);
+    let y0 = 560 + (titleDrop ? 40 : 0) - (step * (rows.length - 1)) / 2;
+    if (rows.length > 1 && step * (rows.length - 1) > bandBottom - bandTop) {
+        step = Math.max(30, Math.floor((bandBottom - bandTop) / (rows.length - 1)));
+        y0 = 560 + (titleDrop ? 40 : 0) - (step * (rows.length - 1)) / 2;
+    }
+    y0 = Math.min(Math.max(y0, bandTop), Math.max(bandTop, bandBottom - step * (rows.length - 1)));
+    ctx.font = cardFont(size);
     ctx.fillStyle = 'rgba(246,237,216,.95)';
-    lines.forEach((line, i) => ctx.fillText(line, 540, y0 + i * step));
+    rows.forEach((line, i) => ctx.fillText(line, 540, y0 + i * step));
     ctx.fillStyle = 'rgba(246,237,216,.85)';
     cardText(ctx, hijriToday(), 880, 36);
     ctx.fillStyle = 'rgba(216,183,106,.9)';
