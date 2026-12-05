@@ -1466,6 +1466,12 @@ html[data-face="modern"] .avatar-btn { border-radius: 14px; }
 /* compact reader controls: two tidy rows instead of four */
 .audio-row .button { padding: 0 14px; font-size: 13.5px; }
 .audio-status { display: block; margin-top: 6px; }
+/* v159: the reciter/translation pair now lives in the surah tools panel, with a one-line
+   summary kept under the audio bar. */
+.audio-choice { margin: 6px 0 0; font-size: 12.5px; color: var(--muted); unicode-bidi: plaintext; }
+.tools-selects { display: flex; flex-direction: column; gap: 8px; margin: 0 0 12px; }
+.tools-field { display: flex; flex-direction: column; gap: 4px; }
+.tools-field-label { font-size: 12px; font-weight: 700; color: var(--muted); }
 .selects-row { display: flex; gap: 8px; margin-top: 8px; }
 .reader-controls .selects-row { flex-direction: column; }
 .selects-row .translation-select { direction: auto; }
@@ -7589,6 +7595,22 @@ function paintReader(id, surah, failed) {
         },
     }, RECITERS.map((item) => h('option', { value: item.id, text: reciterLabel(item), selected: state.reciter === item.id })));
 
+    // v159: the reciter and translation choices moved into the surah tools panel (they are
+    // settings, not every-open controls). This one line under the audio bar keeps the current
+    // pair visible so the reader never has to open the panel just to see who is reciting.
+    const reciterField = h('label', { class: 'tools-field' },
+        h('span', { class: 'tools-field-label', text: t('a11y_reciter') }), reciterSelect);
+    const translationField = h('label', { class: 'tools-field' },
+        h('span', { class: 'tools-field-label', text: t('a11y_translation') }), translationSelect);
+    const choiceRow = h('div', { class: 'tools-selects' }, reciterField, translationField);
+    const audioChoice = h('p', { class: 'audio-choice', 'data-audio-choice': '' });
+    {
+        const chosenReciter = RECITERS.find((item) => item.id === state.reciter);
+        const chosenTranslation = TRANSLATIONS.find((item) => item.id === state.translation);
+        const translationText = !chosenTranslation || chosenTranslation.id === 'none' ? t('trans_none') : chosenTranslation.label;
+        audioChoice.textContent = `${chosenReciter ? reciterLabel(chosenReciter) : ''} · ${translationText}`;
+    }
+
     const masteryCounts = h('span', { class: 'mastery-counts' });
     const hifzAllBtn = h('button', { type: 'button', class: 'hifz-all-btn', onclick: () => {
         const rows = [...verses.querySelectorAll('.ayah')];
@@ -7695,8 +7717,10 @@ function paintReader(id, surah, failed) {
                     type: 'button', class: 'button button-secondary sleep-btn', id: 'sleep-btn', 'aria-pressed': 'false',
                     'aria-label': t('sleep_btn'), onclick: () => openSleepSheet(),
                 }, icon(ICONS.moon), h('span', { 'data-sleep-label': '', text: t('sleep_btn') }))),
+            audioChoice,
             status));
     const toolsPanel = h('div', { class: 'reader-tools', hidden: true },
+        choiceRow,
         h('div', { class: 'audio-row' }, repeatToggle, hifzToggle, wordsToggle),
         h('div', { class: 'selects-row' }, speedSelect()),
         h('div', { class: 'audio-row' }, audioSaveButton(id, surah)),
@@ -7721,7 +7745,6 @@ function paintReader(id, surah, failed) {
         }, icon(ICONS.play), ' ' + t('resume_listen').replace('{n}', arabicNumber(resumeVerse))));
     const controls = h('div', { class: 'reader-controls' },
         resumeRow,
-        h('div', { class: 'selects-row' }, reciterSelect, translationSelect),
         toolsToggle,
         toolsPanel,
         audioError);
