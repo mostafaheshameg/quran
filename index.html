@@ -1859,7 +1859,7 @@ const STR = {
         khat_plan: 'خطة الختمة', khat_meta: 'اختر المدة، ويحسب لك التطبيق وردك اليومي من موضع قراءتك.', khat_custom: 'خيارات البداية في حسابك', toast_khat_started: 'بدأت خطتك، وردك اليومي جاهز', khat_start_yours: 'ابدأ خطتك',
         khat_done: 'تمّت الختمة بحمد الله', khat_done_note: 'وصلت إلى خاتمة المصحف. يمكنك بدء خطة جديدة من حسابك.',
         khat_from: 'من سورة', khat_to: 'إلى سورة', wird_done_title: 'ورد اليوم منجز، تقبّل الله', wird_today: 'وردك اليوم',
-        khat_review: 'راجع ورد اليوم', khat_read: 'اقرأ الورد', khat_end: 'إنهاء الخطة', khat_daily: 'الورد اليومي:',
+        khat_review: 'راجع ورد اليوم', khat_read: 'اقرأ الورد', khat_share: 'شارك تقدمك', khat_share_text: 'ورد اليوم: من {from} إلى {to} — {pct}٪ من الختمة.', khat_share_done: 'أتممت ورد اليوم: من {from} إلى {to} — {pct}٪ من الختمة.', khat_end: 'إنهاء الخطة', khat_daily: 'الورد اليومي:',
         khat_done_pct: 'أنجزت', khat_from_current: 'من موضعك الحالي:', khat_from_start: 'من بداية المصحف', khat_approx: 'تقريبًا.',
         khat_duration: 'المدة', khat_duration_q: 'كم يومًا تريد أن تختم فيه؟', khat_start_point: 'نقطة البداية', khat_start: 'ابدأ الخطة',
         prof_meta_google: 'بياناتك متزامنة مع حسابك', prof_meta_local: 'ملفك محفوظ على هذا الجهاز فقط',
@@ -2064,7 +2064,7 @@ const STR = {
         khat_plan: 'Khatma plan', khat_meta: 'Pick a duration and the app computes your daily portion from your reading place.', khat_custom: 'Starting-point options in your profile', toast_khat_started: 'Plan started, your daily portion is ready', khat_start_yours: 'Start your plan',
         khat_done: 'Khatma complete, praise be to God', khat_done_note: 'You reached the end of the Quran. You can start a new plan from your account.',
         khat_from: 'From surah', khat_to: 'to surah', wird_done_title: "Today's portion done, may God accept it", wird_today: 'Your daily portion',
-        khat_review: "Review today's portion", khat_read: 'Read the portion', khat_end: 'End the plan', khat_daily: 'Daily portion:',
+        khat_review: "Review today's portion", khat_read: 'Read the portion', khat_share: 'Share your progress', khat_share_text: "Today's wird: {from} to {to} — {pct}% of the khatma.", khat_share_done: "I finished today's wird: {from} to {to} — {pct}% of the khatma.", khat_end: 'End the plan', khat_daily: 'Daily portion:',
         khat_done_pct: 'Done', khat_from_current: 'From your current place:', khat_from_start: 'From the start of the Quran', khat_approx: 'approx.',
         khat_duration: 'Duration', khat_duration_q: 'In how many days do you want to finish the Quran?', khat_start_point: 'Starting point', khat_start: 'Start the plan',
         prof_meta_google: 'Your data is synced with your account', prof_meta_local: 'Your profile is saved on this device only',
@@ -9719,7 +9719,9 @@ function wirdCard(chapters) {
                 h('span', { class: 'wird-title', text: t('khat_done') }),
                 h('span', { class: 'wird-meta', text: `${arabicNumber(100)}${state.uiLang === 'en' ? '%' : '٪'}` })),
             h('p', { class: 'wird-range', text: t('khat_done_note') }),
-            h('div', { class: 'wird-progress' }, h('span', { style: 'width: 100%' })));
+            h('div', { class: 'wird-progress' }, h('span', { style: 'width: 100%' })),
+            h('div', { class: 'wird-actions' },
+                h('button', { type: 'button', class: 'button button-secondary', onclick: () => shareKhatmaProgress(status, 100) }, t('khat_share'))));
     }
     const range = `${t('khat_from')} ${surahNameOf(chapters, status.from.s)} ${t('bm_verse')} ${arabicNumber(status.from.a)} — ${t('khat_to')} ${surahNameOf(chapters, status.to.s)} ${t('bm_verse')} ${arabicNumber(status.to.a)}`;
     return h('div', { class: 'wird' },
@@ -9729,7 +9731,24 @@ function wirdCard(chapters) {
         h('p', { class: 'wird-range', text: range }),
         h('div', { class: 'wird-progress' }, h('span', { style: `width: ${pct}%` })),
         h('div', { class: 'wird-actions' },
-            h('a', { class: 'button', href: `#/surah/${status.from.s}/${status.from.a}`, style: 'text-decoration: none' }, status.doneToday ? t('khat_review') : t('khat_read'))));
+            h('a', { class: 'button', href: `#/surah/${status.from.s}/${status.from.a}`, style: 'text-decoration: none' }, status.doneToday ? t('khat_review') : t('khat_read')),
+            h('button', { type: 'button', class: 'button button-secondary', onclick: () => shareKhatmaProgress(status, pct) }, t('khat_share'))));
+}
+
+// v163: one tap shares today's portion as plain text. Nothing is sent on its own - the button is
+// the only trigger, and a reader with no khatma plan never sees it. Web Share carries the words
+// where the device has it; everywhere else the same words open in WhatsApp.
+async function shareKhatmaProgress(status, pct) {
+    const ref = (point) => `${t('surah_word')} ${surahNameOf(state.chapters, point.s)} ${t('bm_verse')} ${arabicNumber(point.a)}`;
+    // Only a portion actually read is claimed as finished; an unfinished one is shared as today's wird.
+    const text = t(status.doneToday || pct >= 100 ? 'khat_share_done' : 'khat_share_text')
+        .replace('{from}', ref(status.from))
+        .replace('{to}', ref(status.to))
+        .replace('{pct}', arabicNumber(pct));
+    if (navigator.share) {
+        try { await navigator.share({ text }); return; } catch (error) { if (error && error.name === 'AbortError') return; }
+    }
+    try { window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener'); } catch (error) { /* no window */ }
 }
 
 /* ---------- ورد الأسرة ---------- */
