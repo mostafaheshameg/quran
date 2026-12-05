@@ -2312,7 +2312,7 @@ const STR = {
         streak_row: '{n} দিন ধারাবাহিক',
     },
     ru: {
-        story_card_title: 'Ваша история заучивания', story_solid: '{n} освоено', story_start: 'Начало вашего пути: {m}', story_days: '{n} активно', story_month: 'Ваш самый активный месяц: {m}', story_streak: 'Лучшая серия: {n}', story_heard: '{n} прослушано', story_reciter: 'Ваш ближайший чтец: {name}', story_witness: '{n} с полной рецитацией', story_ijaza: '{n} непрерывной цепью',
+        story_card_title: 'Ваша история заучивания', story_solid: '{n} освоено', story_start: 'Начало вашего пути: {m}', story_days: '{n} активно', story_month: 'Ваш самый активный месяц: {m}', story_streak: 'Лучшая серия: {n}', story_heard: '{n} прослушано', story_reciter: 'Ваш ближайший чтец: {name}', story_witness: '{n} с полной рецитацией', story_ijaza: '{n} с непрерывной цепью',
         word_verse: 'аят', word_verses: 'аятов', card_of: '{a} из {b}', cert_mastery_title: 'Сертификат освоения', cert_surah: 'Сура {s}', cert_mastery_body: 'Все {n} аятов освоены самостоятельным чтением', harvest_title: 'Ваша неделя в аятах', harvest_week_one: 'аят освоен за неделю', harvest_week_many: 'аятов освоено за неделю', card_pace_one: '{n} аят в день', card_pace_many: '{n} аятов в день', card_week_days: 'Дней практики за неделю', card_trained: 'Прочитано {p} · освоено {s}', card_listened: 'Прослушано {n}', card_listened_by: 'Прослушано {n} голосом {r}', witness_cert_title: 'Сертификат полного чтения', witness_cert_body: '{n} прочитал(а) эту суру полностью', witness_cert_by: 'Свидетель: {n}', ijaza_cert_title: 'Иджаза', ijaza_cert_body: '{n} прочитал(а) все суры этого джуза полностью', ijaza_cert_chain_one: 'Непрерывной цепью из {n} суры', ijaza_cert_chain_many: 'Непрерывной цепью из {n} сур',
 
         fam_title: 'Семейный вирд', fam_note: 'Общий хатм на этом устройстве: каждый берёт свои джузы, а прогресс сохраняется без аккаунта и без интернета.', fam_add: 'Добавить человека', fam_from: 'С джуза', fam_to: 'По джуз', fam_progress: '{d} из {t}', fam_empty: 'Пока никого нет. Добавьте первого, чтобы начать семейный вирд.', fam_remove: 'Удалить', hifz_hint_words: 'Слово за словом: коснитесь аята, чтобы открыть следующее слово; место сохраняется для каждой суры.',
@@ -8936,7 +8936,7 @@ async function shareMasteryCert(chapter, total) {
     ctx.font = cardFont(30);
     ctx.fillText('۞', 540, 150);
     ctx.fillStyle = '#f6edd8';
-    cardText(ctx, t('cert_mastery_title'), 380, 76);
+    cardText(ctx, t('cert_mastery_title'), 380, 76, 552);
     cardText(ctx, t('cert_surah').replace('{s}', surahNameInUiLang(certChapter) || certChapter.name_arabic || ''), 560, 100);
     cardText(ctx, t('cert_mastery_body').replace('{n}', cardNum(total)), 680, 44);
     ctx.fillStyle = 'rgba(246,237,216,.85)';
@@ -8956,7 +8956,7 @@ async function shareWeeklyHarvest() {
     ctx.font = cardFont(30);
     ctx.fillText('۞', 540, 150);
     ctx.fillStyle = '#f6edd8';
-    cardText(ctx, t('harvest_title'), 350, 72);
+    cardText(ctx, t('harvest_title'), 350, 72, 552);
     ctx.font = cardFont(170);
     ctx.fillText(cardNum(meter.week), 540, 555);
     cardText(ctx, t(meter.week === 1 ? 'harvest_week_one' : 'harvest_week_many'), 645, 44);
@@ -9015,7 +9015,7 @@ async function shareWeeklyCard() {
     ctx.font = cardFont(30);
     ctx.fillText('۞', 540, 130);
     ctx.fillStyle = '#f6edd8';
-    cardText(ctx, t('weekcard_title'), 300, 72);
+    cardText(ctx, t('weekcard_title'), 300, 72, 552);
     cardFraction(ctx, cardNum(week.days), cardNum(7), 490, 150);
     cardText(ctx, t('card_week_days'), 565, 42);
     cardText(ctx, t('card_trained').replace('{p}', cardVerses(week.practiced)).replace('{s}', cardVerses(week.solid)), 660, 40);
@@ -9068,7 +9068,7 @@ async function shareWitnessCert(memorizer, witness, surahName, pct) {
     ctx.font = cardFont(30);
     ctx.fillText('۞', 540, 130);
     ctx.fillStyle = '#f6edd8';
-    cardText(ctx, t('witness_cert_title'), 280, 66);
+    cardText(ctx, t('witness_cert_title'), 280, 66, 552);
     ctx.font = cardFont(150);
     ctx.fillText(`${cardNum(pct)}${pctSuffix()}`, 540, 470);
     cardText(ctx, t('witness_cert_body').replace('{n}', memorizer), 560, 40);
@@ -9263,7 +9263,7 @@ async function shareIjaza(juz) {
     ctx.font = cardFont(30);
     ctx.fillText('۞', 540, 130);
     ctx.fillStyle = '#f6edd8';
-    cardText(ctx, t('ijaza_cert_title'), 290, 90);
+    cardText(ctx, t('ijaza_cert_title'), 290, 90, 552);
     // The Arabic juz names ("الأول") have no equivalent elsewhere, so other languages just count.
     cardText(ctx, uiUsesArabicScript() ? `${t('ijaza_juz')} ${JUZ_NAMES[juz - 1]}` : `${t('ijaza_juz')} ${cardNum(juz)}`, 420, 64);
     cardText(ctx, t('ijaza_cert_body').replace('{n}', memorizer), 560, 42);
