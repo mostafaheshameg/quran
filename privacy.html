@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سياسة الخصوصية — القرآن الكريم / Privacy Policy — Quran</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f3d3e'/%3E%3Cpath d='M16 8l3 6 3-6-3 10z' fill='%23c6a65e'/%3E%3C/svg%3E">
+<meta name="description" content="سياسة الخصوصية لتطبيق القرآن الكريم: ما نجمعه، ولماذا، ومع من نشاركه. Privacy policy for the Quran app.">
+<style>
+  :root{
+    --brand:#0f3d3e; --brand-2:#14504f; --gold:#c6a65e;
+    --bg:#f7f3ea; --surface:#fffdf8; --ink:#14231f; --muted:#5d6b64; --line:#e4dccd;
+    --radius:18px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Noto Kufi Arabic","Noto Sans Arabic",system-ui,-apple-system,"Segoe UI",sans-serif;
+    line-height:1.85; font-size:16px;
+  }
+  .wrap{max-width:760px; margin:0 auto; padding:20px 16px 64px}
+  header.top{
+    background:linear-gradient(135deg,var(--brand) 0%,var(--brand-2) 60%,#0b3031 100%);
+    color:#f7f3ea; border-radius:var(--radius); padding:22px 20px 20px; position:relative; overflow:hidden;
+  }
+  header.top::after{
+    content:""; position:absolute; inset-inline-end:-40px; top:-40px; width:160px; height:160px;
+    border-radius:50%; background:rgba(198,166,94,.16);
+  }
+  header.top .app{font-size:26px; font-weight:700; margin:0 0 4px}
+  header.top h1{font-size:18px; font-weight:700; margin:0; color:#efe7d4}
+  header.top p{margin:8px 0 0; font-size:13px; color:rgba(247,243,234,.78)}
+  .lang{display:flex; gap:8px; margin:16px 0 4px}
+  .lang button{
+    font:inherit; font-size:13px; font-weight:700; cursor:pointer;
+    padding:7px 14px; border-radius:999px; border:1px solid var(--line);
+    background:var(--surface); color:var(--brand);
+  }
+  .lang button[aria-pressed="true"]{background:var(--brand); color:#fff; border-color:var(--brand)}
+  article[hidden]{display:none}
+  h2{font-size:19px; margin:28px 0 8px; color:var(--brand)}
+  h3{font-size:16px; margin:18px 0 6px}
+  p{margin:8px 0}
+  ul{margin:8px 0; padding-inline-start:22px}
+  li{margin:5px 0}
+  .card{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:14px 16px; box-shadow:0 1px 3px rgba(20,35,31,.05); margin:12px 0}
+  table{width:100%; border-collapse:collapse; margin:10px 0; font-size:13px; background:var(--surface); border:1px solid var(--line); border-radius:12px; overflow:hidden; table-layout:fixed}
+  th:first-child,td:first-child{width:40%}
+  th:nth-child(2),td:nth-child(2){width:24%}
+  th:last-child,td:last-child{width:36%}
+  @media (max-width:430px){table{font-size:12.5px}}
+  th,td{padding:9px 8px; text-align:start; border-bottom:1px solid var(--line); vertical-align:top; overflow-wrap:break-word; word-break:normal}
+  p,li{overflow-wrap:anywhere}
+  a{overflow-wrap:anywhere}
+  th{background:#f2ecdd; font-weight:700; font-size:13px}
+  tr:last-child td{border-bottom:0}
+  a{color:var(--brand); text-underline-offset:3px}
+  .muted{color:var(--muted); font-size:13.5px}
+  .pill{display:inline-block; font-size:12px; font-weight:700; padding:3px 10px; border-radius:999px; background:rgba(15,61,62,.08); color:var(--brand); margin-inline-end:6px}
+  footer{margin-top:32px; padding-top:14px; border-top:1px solid var(--line); color:var(--muted); font-size:13px}
+  .en{direction:ltr; text-align:left}
+  .en ul{padding-inline-start:22px}
+  @media (prefers-color-scheme:dark){
+    :root{--bg:#0e1a18; --surface:#14241f; --ink:#e9e6dc; --muted:#a8b3ac; --line:#27382f}
+    th{background:#1a2b25}
+    .lang button{background:var(--surface); color:#e9e6dc}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <p class="app">القرآن الكريم</p>
+    <h1 id="hdr-title">سياسة الخصوصية</h1>
+    <p id="hdr-date">سارية من ٥ ديسمبر ٢٠٢٦</p>
+  </header>
+
+  <div class="lang" role="group" aria-label="Language / اللغة">
+    <button type="button" id="btn-ar" aria-pressed="true">العربية</button>
+    <button type="button" id="btn-en" aria-pressed="false">English</button>
+  </div>
+
+  <!-- ==================== ARABIC ==================== -->
+  <article id="doc-ar" lang="ar" dir="rtl">
+    <div class="card">
+      <p><strong>الخلاصة:</strong> التطبيق مجاني وبلا إعلانات، ويعمل بلا حساب. لا نبيع بياناتك ولا نشاركها مع أحد لأغراض تسويقية، ولا نستخدم أدوات تتبّع أو تحليلات. كل ما تحفظه من علامات وملاحظات وتقدّم يبقى على جهازك، إلا إذا سجّلت الدخول بنفسك فتُحفظ نسخة في حسابك الخاص لتتزامن بين أجهزتك.</p>
+    </div>
+
+    <h2>١. من نحن</h2>
+    <p>تطبيق «القرآن الكريم» تطبيق قراءة واستماع للقرآن الكريم، يطوّره ويشغّله مصطفى هشام. للتواصل بشأن الخصوصية: <a href="mailto:mostafaheshameg@gmail.com">mostafaheshameg@gmail.com</a>.</p>
+
+    <h2>٢. ما نجمعه</h2>
+
+    <h3>أ. بدون حساب (الوضع الافتراضي)</h3>
+    <p>لا نطلب اسمك ولا بريدك ولا رقم هاتفك. يُحفظ ما تستخدمه على جهازك وحده (في تخزين المتصفح/التطبيق)، ولا يخرج من جهازك:</p>
+    <ul>
+      <li>آخر موضع قراءة، والعلامات المرجعية، والملاحظات.</li>
+      <li>تقدّم الحفظ والمراجعة، وخطط الختمة، والورد اليومي، وعدّاد التسبيح.</li>
+      <li>الإعدادات: حجم الخط، والخط، والسمة، والقارئ، والترجمة، ولغة الواجهة.</li>
+      <li>المكان الذي تختاره لحساب المواقيت (إن اخترت ذلك)، والمواقيت المحسوبة مؤقتًا.</li>
+    </ul>
+
+    <h3>ب. إذا سجّلت الدخول (اختياري)</h3>
+    <p>الدخول اختياري، والتطبيق يعمل كاملًا بدونه. عند الدخول بحساب جوجل أو ببريد وكلمة مرور، نحصل على:</p>
+    <ul>
+      <li>البريد الإلكتروني، ومعرّف حساب داخلي.</li>
+      <li>الاسم والصورة إذا اخترت الدخول بحساب جوجل وكانا متاحين.</li>
+      <li>نسخة من بياناتك المذكورة في (أ) لتتزامن بين أجهزتك.</li>
+    </ul>
+    <p class="muted">تُدار الحسابات وتُخزَّن عبر خدمة Google Firebase، ولكل مستخدم مستند خاص به لا يصل إليه غيره.</p>
+
+    <h3>ج. الموقع (اختياري)</h3>
+    <p>لا نطلب موقعك إلا إذا ضغطت «استخدم موقعي» بنفسك. تُستخدم الإحداثيات على جهازك لحساب اتجاه القبلة، وتُرسَل إلى خدمة Aladhan لجلب مواقيت الصلاة، ولا نحتفظ بها على أي خادم تابع لنا.</p>
+
+    <h3>د. الإشعارات (اختياري)</h3>
+    <p>إذا فعّلت التذكيرات، نحفظ لدى خدمة إرسال الإشعارات: معرّف اشتراك الإشعارات الخاص بمتصفحك، وأوقات التذكيرات التي اخترتها، والمنطقة الزمنية، ولغة الواجهة، وإحداثيات المكان إن كنت قد اخترته (لحساب مواقيت الصلاة). تُستخدم هذه البيانات لإرسال التذكير في وقته فقط، ويمكنك إيقافها في أي وقت من الإعدادات.</p>
+
+    <h2>٣. لماذا نستخدم هذه البيانات</h2>
+    <ul>
+      <li>لتشغيل التطبيق وحفظ تقدّمك.</li>
+      <li>لمزامنة بياناتك بين أجهزتك إذا سجّلت الدخول.</li>
+      <li>لإرسال التذكيرات التي طلبتها.</li>
+      <li>لحساب مواقيت الصلاة والقبلة.</li>
+    </ul>
+    <p>لا نستخدم بياناتك للإعلانات، ولا لبناء ملفات تعريفية عنك، ولا لأي غرض تسويقي.</p>
+
+    <h2>٤. ما لا نجمعه</h2>
+    <ul>
+      <li>لا إعلانات، ولا معرّف إعلانات، ولا أدوات تتبّع من أي طرف ثالث.</li>
+      <li>لا تحليلات استخدام أو تقارير أعطال.</li>
+      <li>لا جهات اتصال، ولا صور، ولا ملفات، ولا رسائل.</li>
+      <li>لا نبيع بياناتك ولا نشاركها مع وسطاء بيانات.</li>
+    </ul>
+
+    <h2>٥. الخدمات الخارجية</h2>
+    <p>تتصل بعض الميزات بخدمات خارجية لتؤدي عملها، ويصلها الحد الأدنى اللازم فقط:</p>
+    <table>
+      <tr><th>الخدمة</th><th>ما يصلها</th><th>الغرض</th></tr>
+      <tr><td>Quran.com API</td><td>طلب السورة أو الآية فقط</td><td>نص القرآن والتلاوات والتفاسير</td></tr>
+      <tr><td>verses.quran.com</td><td>طلب ملف صوتي</td><td>تشغيل التلاوة</td></tr>
+      <tr><td>everyayah.com</td><td>طلب ملف صوتي</td><td>تشغيل التلاوة</td></tr>
+      <tr><td>Aladhan API</td><td>الإحداثيات والطريقة المختارة</td><td>حساب مواقيت الصلاة</td></tr>
+      <tr><td>Google Firebase</td><td>بيانات الحساب والبيانات المتزامنة</td><td>تسجيل الدخول والمزامنة</td></tr>
+      <tr><td>Cloudflare Workers</td><td>اشتراك الإشعارات وتفضيلاتها</td><td>إرسال التذكيرات</td></tr>
+      <tr><td>GitHub Pages</td><td>طلب الصفحات والملفات</td><td>استضافة التطبيق</td></tr>
+    </table>
+    <p class="muted">هذه الخدمات لها سياسات خصوصية خاصة بها. لا نرسل إليها أي بيانات لا تحتاجها للقيام بوظيفتها.</p>
+
+    <h2>٦. مدة الاحتفاظ</h2>
+    <p>تبقى بياناتك على جهازك حتى تمسحها. والبيانات المتزامنة تبقى في حسابك حتى تطلب حذفها. واشتراك الإشعارات يبقى حتى توقف التذكيرات أو تحذف التطبيق.</p>
+
+    <h2>٧. حذف بياناتك</h2>
+    <ul>
+      <li><strong>على جهازك:</strong> امسح بيانات الموقع/التطبيق من إعدادات المتصفح أو النظام، أو احذف التطبيق.</li>
+      <li><strong>في حسابك:</strong> أرسل رسالة إلى <a href="mailto:mostafaheshameg@gmail.com">mostafaheshameg@gmail.com</a> من البريد نفسه، ونحذف بياناتك المتزامنة خلال ٣٠ يومًا.</li>
+      <li><strong>الإشعارات:</strong> أوقفها من إعدادات التطبيق، فيُلغى الاشتراك وتُحذف تفضيلاته.</li>
+    </ul>
+
+    <h2>٨. الأمان</h2>
+    <p>كل الاتصالات مشفّرة عبر HTTPS، والوصول إلى البيانات المتزامنة مقيّد بصاحب الحساب. لا يوجد نظام يحمي بنسبة ١٠٠٪، لكننا لا نحتفظ بأكثر مما تحتاجه الميزات التي تستخدمها.</p>
+
+    <h2>٩. الأطفال</h2>
+    <p>التطبيق مناسب لجميع الأعمار، ولا يُوجَّه إلى الأطفال دون ١٣ عامًا بصفة خاصة. لا نجمع بيانات عن الأطفال عن قصد، ولا إعلانات فيه أصلًا. إذا لاحظت أن طفلًا أدخل بيانات، راسلنا ونحذفها.</p>
+
+    <h2>١٠. الإعلانات</h2>
+    <p>لا توجد إعلانات في التطبيق الآن. إذا أُضيفت مستقبلًا فسيُحدَّث هذا الإعلان وهذه الصفحة قبل ذلك.</p>
+
+    <h2>١١. تغييرات على هذه السياسة</h2>
+    <p>قد نحدّث الصفحة عند تغيّر التطبيق، ويظهر تاريخ السريان أعلى الصفحة. التغييرات الجوهرية سنعلنها داخل التطبيق.</p>
+
+    <h2>١٢. التواصل</h2>
+    <p>لأي سؤال أو طلب: <a href="mailto:mostafaheshameg@gmail.com">mostafaheshameg@gmail.com</a>.</p>
+  </article>
+
+  <!-- ==================== ENGLISH ==================== -->
+  <article id="doc-en" lang="en" dir="ltr" class="en" hidden>
+    <div class="card">
+      <p><strong>In short:</strong> the app is free, has no ads, and works without an account. We do not sell your data, do not share it for marketing, and use no trackers or analytics. Everything you save stays on your device, unless you sign in yourself, in which case a copy is kept in your own account so it can sync between your devices.</p>
+    </div>
+
+    <h2>1. Who we are</h2>
+    <p>Quran (القرآن الكريم) is a reading and listening app for the Quran, built and run by Mostafa Hesham. Privacy contact: <a href="mailto:mostafaheshameg@gmail.com">mostafaheshameg@gmail.com</a>.</p>
+
+    <h2>2. What we collect</h2>
+
+    <h3>a. Without an account (the default)</h3>
+    <p>We do not ask for your name, email or phone number. What you use is stored on your device only (in the app's local storage) and never leaves it:</p>
+    <ul>
+      <li>Your last reading position, bookmarks and notes.</li>
+      <li>Memorisation and review progress, reading plans, daily portions and the tasbih counter.</li>
+      <li>Settings: text size, font, theme, reciter, translation and interface language.</li>
+      <li>The place you pick for prayer times (if you pick one), and the calculated times cached for the day.</li>
+    </ul>
+
+    <h3>b. If you sign in (optional)</h3>
+    <p>Signing in is optional and the app is fully usable without it. When you sign in with Google, or with an email and password, we receive:</p>
+    <ul>
+      <li>Your email address and an internal account ID.</li>
+      <li>Your name and profile picture if you sign in with Google and they are available.</li>
+      <li>A copy of the data listed in (a), so it can sync between your devices.</li>
+    </ul>
+    <p class="muted">Accounts and synced data are handled by Google Firebase. Each user has their own record, and access rules restrict it to that user.</p>
+
+    <h3>c. Location (optional)</h3>
+    <p>We only ask for your location when you tap "use my location". The coordinates are used on your device for the qibla direction and sent to the Aladhan service to fetch prayer times. We do not keep them on any server of ours.</p>
+
+    <h3>d. Notifications (optional)</h3>
+    <p>If you turn reminders on, we store with our notification service: your browser's push subscription identifier, the reminder times you chose, your time zone, your interface language, and the coordinates of your chosen place if you set one (to compute prayer times). This is used only to deliver the reminder on time, and you can turn it off at any time in settings.</p>
+
+    <h2>3. Why we use it</h2>
+    <ul>
+      <li>To run the app and keep your progress.</li>
+      <li>To sync your data between your devices when you sign in.</li>
+      <li>To send the reminders you asked for.</li>
+      <li>To calculate prayer times and the qibla direction.</li>
+    </ul>
+    <p>We do not use your data for advertising, do not build a profile of you, and do not use it for marketing.</p>
+
+    <h2>4. What we do not collect</h2>
+    <ul>
+      <li>No ads, no advertising ID, no third-party trackers.</li>
+      <li>No usage analytics and no crash reporting.</li>
+      <li>No contacts, photos, files or messages.</li>
+      <li>We do not sell your data or share it with data brokers.</li>
+    </ul>
+
+    <h2>5. Third-party services</h2>
+    <p>Some features call outside services to work. They receive only the minimum needed:</p>
+    <table>
+      <tr><th>Service</th><th>What it receives</th><th>Why</th></tr>
+      <tr><td>Quran.com API</td><td>Surah / verse request</td><td>Quran text, recitations and translations</td></tr>
+      <tr><td>verses.quran.com</td><td>Audio file request</td><td>Playing recitation</td></tr>
+      <tr><td>everyayah.com</td><td>Audio file request</td><td>Playing recitation</td></tr>
+      <tr><td>Aladhan API</td><td>Coordinates + method</td><td>Prayer times</td></tr>
+      <tr><td>Google Firebase</td><td>Account + synced data</td><td>Sign-in and sync</td></tr>
+      <tr><td>Cloudflare Workers</td><td>Push subscription</td><td>Delivering reminders</td></tr>
+      <tr><td>GitHub Pages</td><td>Page and file requests</td><td>Hosting</td></tr>
+    </table>
+    <p class="muted">These services have their own privacy policies. We do not send them anything they do not need to do their job.</p>
+
+    <h2>6. How long we keep it</h2>
+    <p>Data on your device stays until you clear it. Synced data stays in your account until you ask us to delete it. A push subscription stays until you turn reminders off or uninstall the app.</p>
+
+    <h2>7. Deleting your data</h2>
+    <ul>
+      <li><strong>On your device:</strong> clear the site/app data in your browser or system settings, or uninstall the app.</li>
+      <li><strong>In your account:</strong> email <a href="mailto:mostafaheshameg@gmail.com">mostafaheshameg@gmail.com</a> from the same address and we delete your synced data within 30 days.</li>
+      <li><strong>Notifications:</strong> turn them off in the app and the subscription and its preferences are removed.</li>
+    </ul>
+
+    <h2>8. Security</h2>
+    <p>All traffic is encrypted over HTTPS, and access to synced data is restricted to the account that owns it. No system is 100% secure, but we do not keep more than the features you use need.</p>
+
+    <h2>9. Children</h2>
+    <p>The app suits all ages and is not specifically directed to children under 13. We do not knowingly collect data about children, and there are no ads. If you believe a child entered data, write to us and we will delete it.</p>
+
+    <h2>10. Ads</h2>
+    <p>There are no ads in the app today. If ads are ever added, this notice and this page will be updated before that happens.</p>
+
+    <h2>11. Changes to this policy</h2>
+    <p>We may update this page as the app changes; the effective date at the top shows the current version. Material changes will be announced inside the app.</p>
+
+    <h2>12. Contact</h2>
+    <p>Any question or request: <a href="mailto:mostafaheshameg@gmail.com">mostafaheshameg@gmail.com</a>.</p>
+  </article>
+
+  <footer>
+    <p>© 2026 Mostafa Hesham · <a href="https://mostafaheshameg.github.io/quran/">التطبيق / The app</a></p>
+  </footer>
+</div>
+
+<script>
+(function(){
+  var ar = document.getElementById('doc-ar');
+  var en = document.getElementById('doc-en');
+  var bAr = document.getElementById('btn-ar');
+  var bEn = document.getElementById('btn-en');
+  function set(lang){
+    var isAr = lang === 'ar';
+    ar.hidden = !isAr;
+    en.hidden = isAr;
+    bAr.setAttribute('aria-pressed', String(isAr));
+    bEn.setAttribute('aria-pressed', String(!isAr));
+    document.documentElement.lang = lang;
+    document.documentElement.dir = isAr ? 'rtl' : 'ltr';
+    document.title = isAr
+      ? 'سياسة الخصوصية — القرآن الكريم'
+      : 'Privacy Policy — Quran';
+    document.getElementById('hdr-title').textContent = isAr ? 'سياسة الخصوصية' : 'Privacy Policy';
+    document.getElementById('hdr-date').textContent = isAr ? 'سارية من ٥ ديسمبر ٢٠٢٦' : 'Effective 5 December 2026';
+  }
+  bAr.addEventListener('click', function(){ set('ar'); });
+  bEn.addEventListener('click', function(){ set('en'); });
+  var nav = (navigator.language || 'ar').toLowerCase();
+  set(nav.indexOf('ar') === 0 ? 'ar' : 'en');
+})();
+</script>
+</body>
+</html>
