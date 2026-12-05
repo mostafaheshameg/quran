@@ -1824,7 +1824,7 @@ const STR = {
         prayer_meta: 'بتوقيت جهازك · طريقة الحساب المصرية', next_prayer: 'الصلاة القادمة',
         err_prayer_title: 'تعذّر تحميل المواقيت', err_prayer_body: 'لم تصل المواقيت من المصدر. تحقق من اتصالك بالإنترنت، ثم حاول مرة أخرى.',
         pr_fajr: 'الفجر', pr_sunrise: 'الشروق', pr_dhuhr: 'الظهر', pr_asr: 'العصر', pr_maghrib: 'المغرب', pr_isha: 'العشاء',
-        am: 'ص', pm: 'م', pin_add: 'ثبّت سورة {name} في الرئيسية', pin_remove: 'أزل سورة {name} من المثبتة', rec_surah: 'تلاوة السورة', cd_in: 'بعد', cd_h: 'س', cd_and: 'و', cd_m: 'د', tomorrow: 'غدًا',
+        am: 'ص', pm: 'م', nt_ayah_title: 'آية اليوم',  nt_ayah_body: 'آية جديدة بانتظارك. افتح التطبيق واقرأها.',  nt_wird_title: 'وردك اليومي',  nt_wird_body: 'لسه مكملتش وردك النهاردة. دقيقتين يفرقوا.',  nt_kahf_title: 'سورة الكهف',  nt_kahf_body: 'يوم الجمعة: وقت قراءة سورة الكهف.',  nt_review_title: 'جلسة المراجعة',  nt_review_body: 'آيات تحتاج مراجعة: {n} — ابدأ جلسة اليوم قبل أن تخفت أكثر.',  nt_night_title: 'همسة ما قبل النوم',  nt_night_body: 'آية الليلة: {ref} — ٣٠ ثانية قبل النوم تثبّتها في الذاكرة.',  nt_pre_title: 'اقترب وقت الصلاة',  nt_pre_body: 'تبقّى ١٥ دقيقة على أذان {prayer}.',  nt_adhan_title: 'أذان {prayer}',  nt_adhan_body: 'حان الآن وقت صلاة {prayer}{place}.',  nt_unsupported: 'التنبيهات لا تعمل في هذه النسخة (متصفح داخلي أو نسخة قديمة من التطبيق). ثبّت النسخة الجديدة من تطبيق «القرآن الكريم» من الزر تحت — فيها التنبيهات والأذان بصوت، حتى والتطبيق مقفول.', pin_add: 'ثبّت سورة {name} في الرئيسية', pin_remove: 'أزل سورة {name} من المثبتة', rec_surah: 'تلاوة السورة', cd_in: 'بعد', cd_h: 'س', cd_and: 'و', cd_m: 'د', tomorrow: 'غدًا',
         qibla: 'القبلة', qibla_from_north: 'من الشمال',
         qibla_note: 'الاتجاه محسوب من موقعك نحو الكعبة المشرفة. وجّه هاتفك نحو السهم عند الصلاة.',
         loc_fail: 'تعذّر تحديد الموقع', place_calc: 'المواقيت محسوبة لـ', default_place: 'موقع افتراضي (مصر)',
@@ -2029,7 +2029,7 @@ const STR = {
         prayer_meta: 'Device time · Egyptian calculation method', next_prayer: 'Next prayer',
         err_prayer_title: 'Could not load prayer times', err_prayer_body: 'Prayer times did not arrive from the source. Check your internet connection, then try again.',
         pr_fajr: 'Fajr', pr_sunrise: 'Sunrise', pr_dhuhr: 'Dhuhr', pr_asr: 'Asr', pr_maghrib: 'Maghrib', pr_isha: 'Isha',
-        am: 'AM', pm: 'PM', pin_add: 'Pin surah {name} on the home screen', pin_remove: 'Remove surah {name} from pinned', rec_surah: 'Surah recitation', cd_in: 'in', cd_h: 'h', cd_and: 'and', cd_m: 'm', tomorrow: 'tomorrow',
+        am: 'AM', pm: 'PM', nt_ayah_title: 'Verse of the day',  nt_ayah_body: 'A new verse is waiting for you. Open the app and read it.',  nt_wird_title: 'Your daily wird',  nt_wird_body: 'You have not finished today’s portion yet. Two minutes make a difference.',  nt_kahf_title: 'Surat Al-Kahf',  nt_kahf_body: 'Friday: time to read Surat Al-Kahf.',  nt_review_title: 'Review session',  nt_review_body: 'Verses to review: {n} — start today’s session before they fade.',  nt_night_title: 'A whisper before sleep',  nt_night_body: 'Tonight’s verse: {ref} — 30 seconds before sleep to fix it in memory.',  nt_pre_title: 'Prayer time is near',  nt_pre_body: '15 minutes until {prayer}.',  nt_adhan_title: '{prayer} adhan',  nt_adhan_body: 'It is time for {prayer}{place}.',  nt_unsupported: 'Notifications do not work in this version (in-app browser or an old build). Install the new build of the Quran app from the button below — it brings notifications and the adhan with sound, even when the app is closed.', pin_add: 'Pin surah {name} on the home screen', pin_remove: 'Remove surah {name} from pinned', rec_surah: 'Surah recitation', cd_in: 'in', cd_h: 'h', cd_and: 'and', cd_m: 'm', tomorrow: 'tomorrow',
         qibla: 'Qibla', qibla_from_north: 'from north',
         qibla_note: 'The direction is calculated from your location toward the Kaaba. Point your phone toward the arrow when praying.',
         loc_fail: 'Could not determine your location', place_calc: 'Times calculated for', default_place: 'Default location (Egypt)',
@@ -5939,7 +5939,7 @@ function likelyInAppBrowser() {
 }
 const APK_URL = 'https://mostafaheshameg.github.io/apps/apk/quran.apk';
 function unsupportedNote() {
-    return 'التنبيهات لا تعمل في هذه النسخة (متصفح داخلي أو نسخة قديمة من التطبيق). ثبّت النسخة الجديدة من تطبيق «القرآن الكريم» من الزر تحت — فيها التنبيهات والأذان بصوت، حتى والتطبيق مقفول.';
+    return t('nt_unsupported');
 }
 // Inside the Android app (v7+) the shell injects window.AndroidApp with a native scheduler, so the
 // page talks to it instead of Web Push and the in-app-browser warning never applies there.
@@ -5958,29 +5958,29 @@ async function scheduleNativeNotifications() {
     let adhan = {};
     try { adhan = JSON.parse(localStorage.getItem('mh.adhan.v1')) || {}; } catch (error) { adhan = {}; }
     const items = [];
-    if (prefs.enabled && prefs.ayah) items.push({ id: 'mh-ayah', at: nativeNextAt(prefs.ayahTime || '08:00'), title: 'آية اليوم', body: 'آية جديدة بانتظارك. افتح التطبيق واقرأها.', sound: '', repeat: 'daily' });
-    if (prefs.enabled && prefs.wird) items.push({ id: 'mh-wird', at: nativeNextAt(prefs.wirdTime || '21:00'), title: 'وردك اليومي', body: 'لسه مكملتش وردك النهاردة. دقيقتين يفرقوا.', sound: '', repeat: 'daily' });
+    if (prefs.enabled && prefs.ayah) items.push({ id: 'mh-ayah', at: nativeNextAt(prefs.ayahTime || '08:00'), title: t('nt_ayah_title'), body: t('nt_ayah_body'), sound: '', repeat: 'daily' });
+    if (prefs.enabled && prefs.wird) items.push({ id: 'mh-wird', at: nativeNextAt(prefs.wirdTime || '21:00'), title: t('nt_wird_title'), body: t('nt_wird_body'), sound: '', repeat: 'daily' });
     if (prefs.enabled && prefs.kahf) {
         const k = new Date();
         const add = (5 - k.getDay() + 7) % 7;
         let kt = nativeToTs(prefs.kahfTime || '10:00', add);
         if (kt < Date.now()) kt = nativeToTs(prefs.kahfTime || '10:00', add + 7);
-        items.push({ id: 'mh-kahf', at: kt, title: 'سورة الكهف', body: 'يوم الجمعة: وقت قراءة سورة الكهف.', sound: '' });
+        items.push({ id: 'mh-kahf', at: kt, title: t('nt_kahf_title'), body: t('nt_kahf_body'), sound: '' });
     }
     if (prefs.enabled && prefs.review) {
         const pending = reviewQueue().length;
-        if (pending) items.push({ id: 'mh-review', at: nativeNextAt(prefs.reviewTime || '20:00'), title: 'جلسة المراجعة', body: `آيات تحتاج مراجعة: ${arabicNumber(pending)} — ابدأ جلسة اليوم قبل أن تخفت أكثر.`, sound: '', repeat: 'daily' });
+        if (pending) items.push({ id: 'mh-review', at: nativeNextAt(prefs.reviewTime || '20:00'), title: t('nt_review_title'), body: t('nt_review_body').replace('{n}', arabicNumber(pending)), sound: '', repeat: 'daily' });
     }
     if (prefs.enabled && prefs.night) {
         const pick = nightWhisperPick();
         if (pick) {
-            let label = `سورة ${pick.surah}`;
+            let label = `${t('surah_word')} ${arabicNumber(pick.surah)}`;
             try {
                 const chs = await loadChapters();
                 const ch = chs && chs.find((item) => item.id === pick.surah);
-                if (ch) label = `سورة ${ch.name_arabic}`;
+                if (ch) label = `${t('surah_word')} ${surahNameInUiLang(ch)}`;
             } catch (error) { /* keep the numeric label */ }
-            items.push({ id: 'mh-night', at: nativeNextAt(prefs.nightTime || '22:30'), title: 'همسة ما قبل النوم', body: `آية الليلة: ${label} · الآية ${arabicNumber(pick.number)} — ٣٠ ثانية قبل النوم تثبّتها في الذاكرة.`, sound: '', repeat: 'daily' });
+            items.push({ id: 'mh-night', at: nativeNextAt(prefs.nightTime || '22:30'), title: t('nt_night_title'), body: t('nt_night_body').replace('{ref}', `${label} · ${t('bm_verse')} ${arabicNumber(pick.number)}`), sound: '', repeat: 'daily' });
         }
     }
     const wantPrayer = place && ((prefs.enabled && prefs.prayer) || adhan.master);
@@ -5994,8 +5994,8 @@ async function scheduleNativeNotifications() {
                 const hm = (tm[pr[0]] || '').replace(/\s*\(.*\)/, '');
                 if (!/^\d{1,2}:\d{2}$/.test(hm)) return;
                 const at = nativeToTs(hm, day);
-                if (prefs.enabled && prefs.prayer) items.push({ id: `mh-pre-${pr[0]}-${day}`, at: at - 900000, title: 'اقترب وقت الصلاة', body: `تبقّى ١٥ دقيقة على أذان ${pr[1]}.`, sound: '' });
-                if (adhan.master && adhan[pr[0]] !== false) items.push({ id: `mh-adhan-${pr[0]}-${day}`, at, title: `أذان ${pr[1]}`, body: `حان الآن وقت صلاة ${pr[1]}${place.label ? ' — ' + place.label : ''}.`, sound: 'adhan' });
+                if (prefs.enabled && prefs.prayer) items.push({ id: `mh-pre-${pr[0]}-${day}`, at: at - 900000, title: t('nt_pre_title'), body: t('nt_pre_body').replace('{prayer}', t('pr_' + pr[0].toLowerCase())), sound: '' });
+                if (adhan.master && adhan[pr[0]] !== false) items.push({ id: `mh-adhan-${pr[0]}-${day}`, at, title: t('nt_adhan_title').replace('{prayer}', t('pr_' + pr[0].toLowerCase())), body: t('nt_adhan_body').replace('{prayer}', t('pr_' + pr[0].toLowerCase())).replace('{place}', place.label ? ' — ' + place.label : ''), sound: 'adhan' });
             });
         });
     }
@@ -6031,6 +6031,7 @@ function notifyPrefsPayload() {
         reviewUrl: 'https://mostafaheshameg.github.io/quran/#/review',
         reminders: readCustomReminders().map((item) => ({ id: item.id, time: item.time, title: item.title, url: 'https://mostafaheshameg.github.io/quran/' })),
         tz,
+        lang: state.uiLang || readUiLang(),
         lat: place ? place.lat : undefined,
         lon: place ? place.lon : undefined,
     };
