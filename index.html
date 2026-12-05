@@ -1608,6 +1608,19 @@ html[data-face="modern"] .avatar-btn { border-radius: 14px; }
 /* v143: pointer under the surah error card to the offline download in settings. */
 .error-hint { text-align: center; margin: 10px 16px 0; font-size: 14px; color: var(--muted); }
 .error-hint a { color: inherit; }
+
+/* v162: the 44px touch minimum now covers every control a reader taps, not only the three
+   from v141. Only the box grows - icons, colours, corners and type stay exactly as they are.
+   The switch keeps its 40px pill: the extra height is a transparent hit area, so a settings
+   row looks identical while a thumb no longer has to land on the pill itself. */
+.button, .icon-btn, .avatar-btn, .appbar-brand, .ayah-play, .ayah-share,
+.pin-btn, .wird-day, .map-link, .mode-chip, .avatar-choice, .translation-select,
+.seg-btn, .tab, .search, .hero-share-btn, .plan-toggle, .search-chip,
+.setting-range, [role='tab'], .seg button { min-height: 44px; }
+.icon-btn, .avatar-btn, .pin-btn, .wird-day, .mode-chip, .avatar-choice,
+.ayah-note-btn { min-width: 44px; }
+.search-chip { display: inline-flex; align-items: center; }
+.switch::before { content: ''; position: absolute; inset: -4px -6px; border-radius: 999px; }
 </style>
 </head>
 <body>
