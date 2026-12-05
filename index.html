@@ -760,7 +760,7 @@ html[dir='rtl'] .result-arrow { display: inline-block; transform: scaleX(-1); }
 .hero-kicker-row .hero-kicker { margin: 0; }
 .hero-streak { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; background: color-mix(in srgb, var(--on-brand) 14%, transparent); color: inherit; font-size: 12px; font-weight: 700; white-space: nowrap; }
 .hero-streak svg { width: 13px; height: 13px; display: block; }
-.hero-kicker { margin: 0 0 8px; font-size: 12px; font-weight: 700; letter-spacing: .06em; opacity: .8; }
+.hero-kicker { margin: 0 0 8px; font-size: 12px; font-weight: 700; letter-spacing: .06em; opacity: .8; white-space: nowrap; }
 /* v157: the hero card clips its overflow; the verse scales with the screen so the ink keeps a
    safe margin from the frame on 320px phones instead of running into it. */
 .hero-ayah { margin: 0; font-family: var(--arabic); font-size: clamp(20px, 6.4vw, 24px); line-height: 2; }
@@ -6476,7 +6476,14 @@ function paintHome(chapters) {
     const heroRef = h('p', { class: 'hero-ref' });
     const streak = readStreak();
     // Arabic dual reads without the numeral: «مواظبة منذ يومان», not «منذ ٢ يومان».
-    const streakChip = streak > 0 ? h('span', { class: 'hero-streak' }, icon(ICONS.star), h('span', { text: streak === 2 && state.uiLang !== 'en' ? `${t('streak_since')} ${daysWord(2)}` : `${t('streak_since')} ${arabicNumber(streak)} ${daysWord(streak)}` })) : null;
+    // v158: the chip carries just the count so the kicker stays on one line on 320px phones;
+    // the full sentence stays for screen readers and on hover.
+    const streakWord = streak === 2 && state.uiLang !== 'en' ? daysWord(2) : `${arabicNumber(streak)} ${daysWord(streak)}`;
+    const streakPhrase = `${t('streak_since')} ${streakWord}`;
+    const streakChip = streak > 0 ? h('span', { class: 'hero-streak', title: streakPhrase },
+        icon(ICONS.star),
+        h('span', { 'aria-hidden': 'true', text: streakWord }),
+        h('span', { class: 'sr-only', text: streakPhrase })) : null;
     hero.append(h('div', { class: 'hero-kicker-row' }, h('p', { class: 'hero-kicker', text: dawnActiveNow() ? t('dawn_kicker') : t('notify_ayah') }), streakChip), heroAyah, heroRef);
     let recent = readRecent();
     if (!recent && state.last) recent = { type: 'surah', id: state.last.surah, verse: state.last.verse };
