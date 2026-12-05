@@ -11175,8 +11175,8 @@ if ('serviceWorker' in navigator) {
 </script>
 
 <style id="qr-fs-css">
-#qrFs{position:fixed;inset-inline-start:14px;bottom:calc(env(safe-area-inset-bottom) + 88px);z-index:60;display:flex;flex-direction:column;gap:8px}
-#qrFs button{width:48px;height:48px;border-radius:14px;border:1px solid var(--line,#e3e0d8);background:var(--card,#fff);color:inherit;font-family:inherit;font-weight:800;font-size:15px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.10);display:grid;place-items:center}
+#qrFs{position:static;display:flex;flex-direction:row;gap:8px;justify-content:flex-start;margin:12px 0 6px;padding:0}
+#qrFs button{flex:none;width:48px;height:48px;border-radius:14px;border:1px solid var(--line,#e3e0d8);background:var(--card,#fff);color:inherit;font-family:inherit;font-weight:800;font-size:15px;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.06);display:grid;place-items:center}
 #qrFs button:active{transform:scale(.96)}
 #qrToast{position:fixed;inset-inline:16px;bottom:calc(env(safe-area-inset-bottom) + 20px);z-index:99;background:#111;color:#fff;padding:12px 16px;border-radius:14px;font-size:13px;text-align:center}
 </style>
@@ -11188,15 +11188,30 @@ if ('serviceWorker' in navigator) {
   function set(v){v=Math.max(22,Math.min(52,v));try{localStorage.setItem(K,v)}catch(e){}apply(v);toast('حجم الخط: '+v+'px')}
   function toast(m){var d=document.createElement('div');d.id='qrToast';d.textContent=m;document.body.appendChild(d);setTimeout(function(){try{d.remove()}catch(e){}},1800)}
   function build(){
-    if(document.getElementById('qrFs'))return;
-    var w=document.createElement('div');w.id='qrFs';
+    var w=document.getElementById('qrFs');
+    if(w)return w;
+    w=document.createElement('div');w.id='qrFs';
     w.innerHTML='<button type="button" id="qrBig" aria-label="تكبير خط المصحف">أ+</button><button type="button" id="qrSml" aria-label="تصغير خط المصحف">أ−</button>';
-    document.body.appendChild(w);
     w.querySelector('#qrBig').addEventListener('click',function(){set(get()+4)});
     w.querySelector('#qrSml').addEventListener('click',function(){set(get()-4)});
+    return w;
   }
+  // الأزرار تسكن داخل الصفحة لا فوق النص: تحت كروت الرئيسية، وتحت أدوات السورة،
+  // وفي بقية الصفحات في آخر المحتوى. لا تغطي شيئًا ولا تعوم فوق الكلام.
+  function dock(){
+    var view=document.querySelector('#app > .view'); if(!view)return;
+    var w=build(); if(!w)return;
+    var before=view.querySelector('.search-box');
+    var host=view.querySelector('.reader-controls');
+    if(before){ if(before.previousElementSibling!==w) view.insertBefore(w,before); return; }
+    if(host){ if(host.nextElementSibling!==w) host.after(w); return; }
+    if(view.lastElementChild!==w) view.append(w);
+  }
+  var queued=false;
+  function queueDock(){ if(queued)return; queued=true; requestAnimationFrame(function(){queued=false;dock()}); }
   apply(get());
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build);else build();
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',queueDock);else queueDock();
+  try{ new MutationObserver(queueDock).observe(document.documentElement,{childList:true,subtree:true}); }catch(e){}
 })();
 </script>
 
