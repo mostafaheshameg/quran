@@ -1620,18 +1620,18 @@ const AUDIO_ORIGIN = 'https://verses.quran.com/';
 // Reciter ids come from the Quran.com API /resources/recitations list; only the display names are ours.
 const RECITER_KEY = 'quran.reciter.v1';
 const RECITERS = [
-    { id: 7, name: 'مشاري راشد العفاسي' },
-    { id: 3, name: 'عبد الرحمن السديس' },
-    { id: 10, name: 'سعود الشريم' },
-    { id: 2, name: 'عبد الباسط عبد الصمد — مرتل' },
-    { id: 1, name: 'عبد الباسط عبد الصمد — مجود' },
-    { id: 6, name: 'محمود خليل الحصري' },
-    { id: 12, name: 'محمود خليل الحصري — المعلم' },
-    { id: 9, name: 'محمد صديق المنشاوي — مرتل' },
-    { id: 8, name: 'محمد صديق المنشاوي — مجود' },
-    { id: 4, name: 'أبو بكر الشاطري' },
-    { id: 5, name: 'هاني الرفاعي' },
-    { id: 11, name: 'محمد الطبلاوي' },
+    { id: 7, name: 'مشاري راشد العفاسي', en: 'Mishary Rashid al-Afasy' },
+    { id: 3, name: 'عبد الرحمن السديس', en: 'Abdur-Rahman as-Sudais' },
+    { id: 10, name: 'سعود الشريم', en: 'Sa’ud ash-Shuraym' },
+    { id: 2, name: 'عبد الباسط عبد الصمد — مرتل', en: 'AbdulBaset AbdulSamad (Murattal)' },
+    { id: 1, name: 'عبد الباسط عبد الصمد — مجود', en: 'AbdulBaset AbdulSamad (Mujawwad)' },
+    { id: 6, name: 'محمود خليل الحصري', en: 'Mahmoud Khalil Al-Husary' },
+    { id: 12, name: 'محمود خليل الحصري — المعلم', en: 'Mahmoud Khalil Al-Husary (Muallim)' },
+    { id: 9, name: 'محمد صديق المنشاوي — مرتل', en: 'Mohamed Siddiq al-Minshawi (Murattal)' },
+    { id: 8, name: 'محمد صديق المنشاوي — مجود', en: 'Mohamed Siddiq al-Minshawi (Mujawwad)' },
+    { id: 4, name: 'أبو بكر الشاطري', en: 'Abu Bakr al-Shatri' },
+    { id: 5, name: 'هاني الرفاعي', en: 'Hani ar-Rifai' },
+    { id: 11, name: 'محمد الطبلاوي', en: 'Mohamed al-Tablawi' },
     // Audio translations from EveryAyah (ayah by ayah, same numbering): the translation read aloud
     // instead of the Arabic recitation.
     { id: 9001, name: 'English — Ibrahim Walk', audioTrans: true },
@@ -1656,6 +1656,23 @@ const UI_LANGS = {
     tr: 'Türkçe', bn: 'বাংলা', ru: 'Русский', de: 'Deutsch', fa: 'فارسی', ms: 'Melayu', hi: 'हिन्दी',
 };
 const RTL_UI_LANGS = new Set(['ar', 'ur', 'fa']);
+// Surah names follow the interface language: Arabic names for Arabic-script interfaces
+// (Arabic, Urdu, Persian) and the Quran.com transliteration ("Al-Ikhlas") for every other one.
+// Only the display label changes; the Quran text itself is never touched.
+function uiUsesArabicScript() {
+    return RTL_UI_LANGS.has((typeof state === 'object' && state && state.uiLang) || readUiLang());
+}
+function surahNameInUiLang(chapter) {
+    if (!chapter) return '';
+    return uiUsesArabicScript()
+        ? (chapter.name_arabic || chapter.name_simple || '')
+        : (chapter.name_simple || chapter.name_arabic || '');
+}
+function verseRefText(chapter, number) {
+    return uiUsesArabicScript()
+        ? `سورة ${chapter.name_arabic}، الآية ${arabicNumber(number)}`
+        : `${t('surah_word')} ${surahNameInUiLang(chapter)}, ${t('bm_verse')} ${number}`;
+}
 const STR = {
     ar: {
 
@@ -1807,7 +1824,7 @@ const STR = {
         prayer_meta: 'بتوقيت جهازك · طريقة الحساب المصرية', next_prayer: 'الصلاة القادمة',
         err_prayer_title: 'تعذّر تحميل المواقيت', err_prayer_body: 'لم تصل المواقيت من المصدر. تحقق من اتصالك بالإنترنت، ثم حاول مرة أخرى.',
         pr_fajr: 'الفجر', pr_sunrise: 'الشروق', pr_dhuhr: 'الظهر', pr_asr: 'العصر', pr_maghrib: 'المغرب', pr_isha: 'العشاء',
-        am: 'ص', pm: 'م', cd_in: 'بعد', cd_h: 'س', cd_and: 'و', cd_m: 'د', tomorrow: 'غدًا',
+        am: 'ص', pm: 'م', pin_add: 'ثبّت سورة {name} في الرئيسية', pin_remove: 'أزل سورة {name} من المثبتة', rec_surah: 'تلاوة السورة', cd_in: 'بعد', cd_h: 'س', cd_and: 'و', cd_m: 'د', tomorrow: 'غدًا',
         qibla: 'القبلة', qibla_from_north: 'من الشمال',
         qibla_note: 'الاتجاه محسوب من موقعك نحو الكعبة المشرفة. وجّه هاتفك نحو السهم عند الصلاة.',
         loc_fail: 'تعذّر تحديد الموقع', place_calc: 'المواقيت محسوبة لـ', default_place: 'موقع افتراضي (مصر)',
@@ -2012,7 +2029,7 @@ const STR = {
         prayer_meta: 'Device time · Egyptian calculation method', next_prayer: 'Next prayer',
         err_prayer_title: 'Could not load prayer times', err_prayer_body: 'Prayer times did not arrive from the source. Check your internet connection, then try again.',
         pr_fajr: 'Fajr', pr_sunrise: 'Sunrise', pr_dhuhr: 'Dhuhr', pr_asr: 'Asr', pr_maghrib: 'Maghrib', pr_isha: 'Isha',
-        am: 'AM', pm: 'PM', cd_in: 'in', cd_h: 'h', cd_and: 'and', cd_m: 'm', tomorrow: 'tomorrow',
+        am: 'AM', pm: 'PM', pin_add: 'Pin surah {name} on the home screen', pin_remove: 'Remove surah {name} from pinned', rec_surah: 'Surah recitation', cd_in: 'in', cd_h: 'h', cd_and: 'and', cd_m: 'm', tomorrow: 'tomorrow',
         qibla: 'Qibla', qibla_from_north: 'from north',
         qibla_note: 'The direction is calculated from your location toward the Kaaba. Point your phone toward the arrow when praying.',
         loc_fail: 'Could not determine your location', place_calc: 'Times calculated for', default_place: 'Default location (Egypt)',
@@ -2495,7 +2512,7 @@ function openSurahInfo(chapter) {
         Array.isArray(chapter.pages) && chapter.pages.length === 2 ? row(t('info_pages'), `${arabicNumber(chapter.pages[0])} – ${arabicNumber(chapter.pages[1])}`) : null,
     ];
     backdrop.append(h('div', { class: 'theme-sheet info-sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('info_surah') },
-        h('h2', { text: `${t('surah_word')} ${chapter.name_arabic}` }),
+        h('h2', { text: `${t('surah_word')} ${surahNameInUiLang(chapter)}` }),
         rows,
         h('button', { type: 'button', class: 'button info-close', onclick: closeSurahInfo }, t('info_close'))));
     document.body.append(backdrop);
@@ -3120,7 +3137,8 @@ function reciterName() {
     return reciterLabel(found || RECITERS[0]);
 }
 function reciterLabel(item) {
-    return item.audioTrans ? `${t('audio_trans')}${item.name}` : item.name;
+    const label = uiUsesArabicScript() ? item.name : (item.en || item.name);
+    return item.audioTrans ? `${t('audio_trans')}${label}` : label;
 }
 
 function readTranslation() {
@@ -5218,7 +5236,8 @@ function readSpeed() {
     } catch (error) { return 1; }
 }
 function speedLabel(value) {
-    return `${arabicNumber(String(value)).replace('.', '٫')}×`;
+    const label = arabicNumber(String(value));
+    return `${state.uiLang === 'en' ? label : label.replace('.', '٫')}×`;
 }
 function speedSelect() {
     return h('select', {
@@ -5251,13 +5270,17 @@ function pinAyah(chapter, verse) {
     try { localStorage.setItem(PIN_AYAH_KEY, JSON.stringify(value)); } catch (error) { /* storage may be blocked */ }
     toast(t('pin_ayah_done'));
 }
+function pinnedAyahName(pinned) {
+    const found = (state.chapters || []).find((item) => item.id === pinned.s);
+    return found ? surahNameInUiLang(found) : String(pinned.name || '');
+}
 function pinnedAyahCard() {
     const pinned = readPinnedAyah();
     if (!pinned) return null;
     const card = h('a', { class: 'pin-ayah-card', href: `#/surah/${pinned.s}/${pinned.v}` },
         h('p', { class: 'pin-ayah-kicker' }, icon(ICONS.star), h('span', { text: t('pin_ayah_kicker') })),
         h('p', { class: 'pin-ayah-text', text: pinned.text }),
-        h('p', { class: 'pin-ayah-ref', text: `${t('surah_word')} ${pinned.name} · ${t('bm_verse')} ${arabicNumber(pinned.v)}` }));
+        h('p', { class: 'pin-ayah-ref', text: `${t('surah_word')} ${pinnedAyahName(pinned)} · ${t('bm_verse')} ${arabicNumber(pinned.v)}` }));
     card.append(h('button', { type: 'button', class: 'pin-ayah-x', 'aria-label': t('pin_ayah_remove'), onclick: (event) => {
         event.preventDefault();
         event.stopPropagation();
@@ -5302,7 +5325,7 @@ function hijriToday() {
 
 // The copied text is exactly what the API returned, plus a reference line after it.
 async function copyVerse(chapter, verse) {
-    const text = `${verse.text}\n— سورة ${chapter.name_arabic}، الآية ${arabicNumber(verse.number)}`;
+    const text = `${verse.text}\n— ${verseRefText(chapter, verse.number)}`;
     const fallback = () => {
         const area = document.createElement('textarea');
         area.value = text;
@@ -6105,16 +6128,16 @@ function arTimeLabel(hm) {
     const pm = hh >= 12;
     hh = hh % 12;
     if (hh === 0) hh = 12;
-    return arDigits(hh) + ':' + arDigits(mm) + ' ' + (pm ? '\u0645' : '\u0635');
+    return arabicNumber(String(hh)) + ':' + arabicNumber(mm) + ' ' + (pm ? t('pm') : t('am'));
 }
 // Arabic 12-hour control: keeps the stored value as HH:MM so nothing else changes.
 function arTimeControl(value, onChange) {
     const box = h('div', { class: 'arTime' });
     const state = { value: /^\d{2}:\d{2}$/.test(value || '') ? value : '08:00' };
     const hourSel = h('select', { class: 'arTime-h', 'aria-label': '\u0627\u0644\u0633\u0627\u0639\u0629' });
-    for (let i = 1; i <= 12; i += 1) hourSel.append(h('option', { value: String(i), text: arDigits(i) }));
+    for (let i = 1; i <= 12; i += 1) hourSel.append(h('option', { value: String(i), text: arabicNumber(i) }));
     const minSel = h('select', { class: 'arTime-m', 'aria-label': '\u0627\u0644\u062f\u0642\u064a\u0642\u0629' });
-    for (let i = 0; i < 60; i += 1) minSel.append(h('option', { value: String(i), text: (i < 10 ? '\u0660' : '') + arDigits(i) }));
+    for (let i = 0; i < 60; i += 1) minSel.append(h('option', { value: String(i), text: arabicNumber(String(i).padStart(2, '0')) }));
     const ampm = h('button', { type: 'button', class: 'arTime-p', 'aria-label': '\u0635/\u0645' });
     const sync = () => {
         const parts = state.value.split(':');
@@ -6122,11 +6145,11 @@ function arTimeControl(value, onChange) {
         if (hh === 0) hh = 12;
         hourSel.value = String(hh);
         minSel.value = String(Number(parts[1]) || 0);
-        ampm.textContent = Number(parts[0]) >= 12 ? '\u0645' : '\u0635';
+        ampm.textContent = Number(parts[0]) >= 12 ? t('pm') : t('am');
     };
     const apply = () => {
         let hh = Number(hourSel.value) % 12;
-        if (ampm.textContent === '\u0645') hh += 12;
+        if (ampm.textContent === t('pm')) hh += 12;
         const mm = String(minSel.value).padStart(2, '0');
         state.value = String(hh).padStart(2, '0') + ':' + mm;
         box.dataset.value = state.value;
@@ -6134,7 +6157,7 @@ function arTimeControl(value, onChange) {
     };
     hourSel.onchange = apply;
     minSel.onchange = apply;
-    ampm.onclick = () => { ampm.textContent = ampm.textContent === '\u0645' ? '\u0635' : '\u0645'; apply(); };
+    ampm.onclick = () => { ampm.textContent = ampm.textContent === t('pm') ? t('am') : t('pm'); apply(); };
     box.append(hourSel, h('span', { class: 'arTime-c', text: ':' }), minSel, ampm);
     box.dataset.value = state.value;
     sync();
@@ -6378,7 +6401,7 @@ function paintMini() {
         kind = 'surah';
         const surah = state.open !== null ? state.surahs.get(state.open) : null;
         const number = state.playing !== null ? state.playing : state.preparing;
-        label = surah ? `سورة ${surah.chapter.name_arabic} · الآية ${arabicNumber(number)}` : 'تلاوة السورة';
+        label = surah ? `${t('surah_word')} ${surahNameInUiLang(surah.chapter)} · ${t('bm_verse')} ${arabicNumber(number)}` : t('rec_surah');
     }
     if (!kind || document.getElementById('audio-bar')) { bar.hidden = true; return; }
     bar.hidden = false;
@@ -6460,7 +6483,7 @@ function paintHome(chapters) {
             title = `${t('cont_from_juz')} ${arabicNumber(recent.id)}`;
         } else {
             const lastChapter = chapters ? chapters.find((item) => item.id === recent.id) : null;
-            title = lastChapter ? `${t('cont_from')} ${lastChapter.name_arabic}` : t('cont_reading');
+            title = lastChapter ? `${t('cont_from')} ${surahNameInUiLang(lastChapter)}` : t('cont_reading');
             if (recent.verse) meta = `${t('stopped_at')} ${arabicNumber(recent.verse)}`;
         }
         hero.append(h('a', { class: 'hero-continue', href },
@@ -6649,10 +6672,10 @@ function paintHome(chapters) {
         hero.append(h('button', {
             type: 'button', class: 'hero-share-btn',
             onclick: () => shareVerse(
-                { id: daily.surah, name_arabic: dailyChapter ? dailyChapter.name_arabic : String(daily.surah) },
+                { id: daily.surah, name_arabic: dailyChapter ? surahNameInUiLang(dailyChapter) : String(daily.surah) },
                 { text: daily.text, number: daily.verse }),
         }, icon(ICONS.share), h('span', { text: t('hero_share') })));
-        heroRef.textContent = `${dailyChapter ? `${t('surah_word')} ${dailyChapter.name_arabic}` : ''} · ${t('bm_verse')} ${arabicNumber(daily.verse)}`;
+        heroRef.textContent = `${dailyChapter ? `${t('surah_word')} ${surahNameInUiLang(dailyChapter)}` : ''} · ${t('bm_verse')} ${arabicNumber(daily.verse)}`;
     }).catch(() => {
         // No verse is ever invented: if the source does not answer, the hero shows only reading progress.
         heroAyah.remove();
@@ -6754,7 +6777,7 @@ function paintHome(chapters) {
             pinsRow.replaceChildren(...pinsNow
                 .map((pid) => chapters.find((chapter) => chapter.id === pid))
                 .filter(Boolean)
-                .map((chapter) => h('a', { class: 'pin-chip', href: `#/surah/${chapter.id}` }, icon(ICONS.star), h('span', { text: chapter.name_arabic }))));
+                .map((chapter) => h('a', { class: 'pin-chip', href: `#/surah/${chapter.id}` }, icon(ICONS.star), h('span', { text: surahNameInUiLang(chapter) }))));
         }
         if (!typed && state.homeTab === 'juz') { paintJuz(); return; }
         if (!typed && state.homeTab === 'pages') { paintPages(); return; }
@@ -6784,13 +6807,13 @@ function paintHome(chapters) {
             const placeV = placesNow[String(chapter.id)];
             const placeChip = placeV && Number.isInteger(placeV.v) && placeV.v > 1 && placeV.v <= (chapter.verses_count || 0)
                 ? h('a', { class: 'surah-place', href: `#/surah/${chapter.id}/${placeV.v}`,
-                    'aria-label': `${t('resume_place').replace('{n}', arabicNumber(placeV.v))} · ${chapter.name_arabic}` },
+                    'aria-label': `${t('resume_place').replace('{n}', arabicNumber(placeV.v))} · ${surahNameInUiLang(chapter)}` },
                     icon(ICONS.bookmark), h('span', { text: arabicNumber(placeV.v) }))
                 : null;
             return h('li', { class: 'surah-item' },
                 h('a', { class: 'surah', href: `#/surah/${chapter.id}` },
                     h('span', { class: 'surah-num', text: arabicNumber(chapter.id) }),
-                    h('span', { class: 'surah-name', text: chapter.name_arabic }),
+                    h('span', { class: 'surah-name', text: surahNameInUiLang(chapter) }),
                     mastered
                         ? h('span', { class: 'surah-badge', role: 'img', 'aria-label': t('badge_done'), title: t('badge_done') })
                         : (worst ? h('span', { class: `surah-dot d${worst}`, role: 'img', 'aria-label': dotLabel, title: dotLabel }) : null),
@@ -6800,7 +6823,7 @@ function paintHome(chapters) {
                     type: 'button',
                     class: `pin-btn${pinned ? ' is-pinned' : ''}`,
                     'aria-pressed': String(pinned),
-                    'aria-label': pinned ? `أزل سورة ${chapter.name_arabic} من المثبتة` : `ثبّت سورة ${chapter.name_arabic} في الرئيسية`,
+                    'aria-label': (pinned ? t('pin_remove') : t('pin_add')).replace('{name}', surahNameInUiLang(chapter)),
                     onclick: () => { togglePin(chapter.id); paint(); },
                 }, icon(ICONS.star)));
         }));
@@ -6947,8 +6970,8 @@ async function showMasteryMap() {
         const cell = h('a', {
             class: 'map-cell' + (ratio >= 1 ? ' is-full' : ratio > 0 ? ' is-part' : ''),
             href: `#/surah/${ch.id}/1`,
-            title: ch.name_arabic,
-            'aria-label': `${ch.name_arabic} ${Math.round(ratio * 100)}%`,
+            title: surahNameInUiLang(ch),
+            'aria-label': `${surahNameInUiLang(ch)} ${Math.round(ratio * 100)}%`,
         }, h('span', { text: arabicNumber(ch.id) }));
         if (ratio > 0 && ratio < 1) cell.style.setProperty('--fill', `${Math.round(ratio * 100)}%`);
         grid.append(cell);
@@ -7498,9 +7521,9 @@ function paintReader(id, surah, failed) {
     const hifzRestoreAyah = hifzSaved ? hifzSaved.a : 0;
     const hifzRestoreWords = hifzSaved ? hifzSaved.r : 0;
     markActivity();
-    state.readerChapterName = chapter.name_arabic;
+    state.readerChapterName = surahNameInUiLang(chapter);
     state.readerVerseCount = chapter.verses_count;
-    document.title = `${t('surah_word')} ${chapter.name_arabic} — ${t('app_title')}`;
+    document.title = `${t('surah_word')} ${surahNameInUiLang(chapter)} — ${t('app_title')}`;
 
     const status = h('span', { class: 'audio-status', 'data-status': '', role: 'status' });
     const mainPlay = h('button', { type: 'button', class: 'button', 'data-main-play': '', onclick: () => { state.continuous = true; play(state.playing === null ? 1 : state.playing); } },
@@ -7640,7 +7663,7 @@ function paintReader(id, surah, failed) {
     const header = h('header', { class: 'reader-head' },
         h('div', { class: 'reader-head-row' },
             h('div', {},
-                h('h1', { class: 'page-title', text: `${t('surah_word')} ${chapter.name_arabic}` }),
+                h('h1', { class: 'page-title', text: `${t('surah_word')} ${surahNameInUiLang(chapter)}` }),
                 h('p', { class: 'page-meta', text: `${versesLabel(chapter.verses_count)} · ${placeLabel(chapter.revelation_place)}` }),
                 // Quiet mastery line: only when this surah has any recite grades, counting only
                 // grades still effective after decay, so the number always agrees with the dots.
@@ -7978,7 +8001,7 @@ function paintReader(id, surah, failed) {
     if (!completedMap || typeof completedMap !== 'object') completedMap = {};
     paintFinCount(Number(completedMap[id]) || 0);
     const finishCard = h('section', { class: 'finish-card' },
-        h('p', { class: 'finish-title', text: `${t('fin_title')} · ${chapter.name_arabic}` }),
+        h('p', { class: 'finish-title', text: `${t('fin_title')} · ${surahNameInUiLang(chapter)}` }),
         h('p', { class: 'finish-note', text: t('fin_note') }),
         finCountLine,
         h('div', { class: 'finish-actions' },
@@ -8517,7 +8540,7 @@ function paintSearch(query, chapters, result, failed) {
     const list = h('div', { class: 'results' });
     const chapterName = (id) => {
         const chapter = chapters ? chapters.find((item) => item.id === id) : null;
-        return chapter ? chapter.name_arabic : `سورة ${arabicNumber(id)}`;
+        return chapter ? surahNameInUiLang(chapter) : (uiUsesArabicScript() ? `سورة ${arabicNumber(id)}` : `Surah ${id}`);
     };
 
     for (const item of result.results) {
@@ -8604,7 +8627,8 @@ async function shareVerse(chapter, verse) {
     lines.forEach((line, index) => ctx.fillText(line, 540, startY + index * lineHeight + lineHeight / 2));
     ctx.font = `700 34px ${getComputedStyle(document.body).fontFamily || 'sans-serif'}`;
     ctx.fillStyle = '#b07d10';
-    ctx.fillText(`سورة ${chapter.name_arabic} · الآية ${arabicNumber(verse.number)}`, 540, startY + lines.length * lineHeight + refGap - 30);
+    ctx.direction = uiUsesArabicScript() ? 'rtl' : 'ltr';
+    ctx.fillText(verseRefText(chapter, verse.number), 540, startY + lines.length * lineHeight + refGap - 30);
     const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
     if (!blob) { toast(t('toast_card_fail')); return; }
     const file = new File([blob], `ayah-${chapter.id}-${verse.number}.png`, { type: 'image/png' });
@@ -8626,6 +8650,8 @@ async function shareVerse(chapter, verse) {
 
 // شهادة الإتقان: a shareable card when every verse of a surah is effectively solid.
 async function shareMasteryCert(chapter, total) {
+    // The certificate artwork is Arabic by design, so it always shows the Arabic surah name.
+    const certChapter = (state.chapters || []).find((item) => item.id === chapter.id) || chapter;
     const canvas = document.createElement('canvas');
     canvas.width = 1080;
     canvas.height = 1080;
@@ -8659,7 +8685,7 @@ async function shareMasteryCert(chapter, total) {
     ctx.font = '76px "Amiri Quran", "Noto Naskh Arabic", serif';
     ctx.fillText('شهادة إتقان', 540, 380);
     ctx.font = '100px "Amiri Quran", "Noto Naskh Arabic", serif';
-    ctx.fillText(`سورة ${chapter.name_arabic}`, 540, 560);
+    ctx.fillText(`سورة ${certChapter.name_arabic || chapter.name_arabic}`, 540, 560);
     ctx.font = '44px "Amiri Quran", "Noto Naskh Arabic", serif';
     ctx.fillText(`أُتقنت جميع آياتها الـ${arabicNumber(total)} بالتسميع الذاتي`, 540, 680);
     ctx.font = '36px "Amiri Quran", "Noto Naskh Arabic", serif';
@@ -9465,7 +9491,7 @@ function saveKhatma(plan) {
 
 function surahNameOf(chapters, id) {
     const found = chapters ? chapters.find((item) => item.id === id) : null;
-    return found ? found.name_arabic : `السورة ${arabicNumber(id)}`;
+    return found ? surahNameInUiLang(found) : (uiUsesArabicScript() ? `السورة ${arabicNumber(id)}` : `Surah ${id}`);
 }
 
 function khatmaStatus(plan) {
@@ -11185,8 +11211,15 @@ if ('serviceWorker' in navigator) {
   var K='quran.ayahsize', DEF=26;
   function get(){var v=+localStorage.getItem(K);return (v>=22&&v<=52)?v:DEF}
   function apply(v){try{document.documentElement.style.setProperty('--ayah-size',v+'px')}catch(e){}}
-  function set(v){v=Math.max(22,Math.min(52,v));try{localStorage.setItem(K,v)}catch(e){}apply(v);toast('حجم الخط: '+v+'px')}
+  function set(v){v=Math.max(22,Math.min(52,v));try{localStorage.setItem(K,v)}catch(e){}apply(v);toast(labels().toast+v+'px')}
   function toast(m){var d=document.createElement('div');d.id='qrToast';d.textContent=m;document.body.appendChild(d);setTimeout(function(){try{d.remove()}catch(e){}},1800)}
+  // The buttons speak the interface language: Arabic letters for Arabic-script UIs, A+/A- elsewhere.
+  function arabicScriptUi(){var l=document.documentElement.lang||'ar';return l==='ar'||l==='ur'||l==='fa'}
+  function labels(){return arabicScriptUi()
+    ? {big:'أ+',sml:'أ−',bigAria:'تكبير خط المصحف',smlAria:'تصغير خط المصحف',toast:'حجم الخط: '}
+    : {big:'A+',sml:'A−',bigAria:'Increase Quran text size',smlAria:'Decrease Quran text size',toast:'Font size: '}}
+  function paintLabels(w){var L=labels();var b=w.querySelector('#qrBig'),m=w.querySelector('#qrSml');
+    if(!b||!m)return; b.textContent=L.big; m.textContent=L.sml; b.setAttribute('aria-label',L.bigAria); m.setAttribute('aria-label',L.smlAria)}
   function build(){
     var w=document.getElementById('qrFs');
     if(w)return w;
@@ -11200,7 +11233,7 @@ if ('serviceWorker' in navigator) {
   // وفي بقية الصفحات في آخر المحتوى. لا تغطي شيئًا ولا تعوم فوق الكلام.
   function dock(){
     var view=document.querySelector('#app > .view'); if(!view)return;
-    var w=build(); if(!w)return;
+    var w=build(); if(!w)return; paintLabels(w);
     var before=view.querySelector('.search-box');
     var host=view.querySelector('.reader-controls');
     if(before){ if(before.previousElementSibling!==w) view.insertBefore(w,before); return; }
@@ -11211,7 +11244,7 @@ if ('serviceWorker' in navigator) {
   function queueDock(){ if(queued)return; queued=true; requestAnimationFrame(function(){queued=false;dock()}); }
   apply(get());
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',queueDock);else queueDock();
-  try{ new MutationObserver(queueDock).observe(document.documentElement,{childList:true,subtree:true}); }catch(e){}
+  try{ new MutationObserver(queueDock).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['lang','dir']}); }catch(e){}
 })();
 </script>
 
