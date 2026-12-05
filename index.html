@@ -225,6 +225,10 @@
 .qibla-info { display: flex; flex-direction: column; gap: 4px; }
 .qibla-deg { font-size: 18px; font-weight: 700; color: var(--brand); }
 .qibla-note { font-size: 12.5px; color: var(--muted); line-height: 1.6; }
+.list-section { scroll-margin-top: 72px; }
+.place-row.is-default { padding: 12px; margin: 4px 0 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
+.place-row.is-default .button { flex: 1 1 100%; justify-content: center; min-height: 48px; font-size: 16px; font-weight: 800; }
+.place-row.is-default .place-note { font-size: 14px; color: var(--ink); flex: 1 1 100%; }
 .place-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 0 0; }
 .place-note { font-size: 12.5px; color: var(--muted); }
 
@@ -1574,6 +1578,9 @@ html[data-face="modern"] .avatar-btn { border-radius: 14px; }
 /* Pages grid */
 .page-grid { grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 8px; }
 .page-chip { display: flex; align-items: center; justify-content: center; min-height: 44px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-size: 14px; text-decoration: none; transition: transform .15s ease; }
+.page-chip { flex-direction: column; gap: 1px; min-height: 52px; }
+.page-chip small { max-width: 100%; padding: 0 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10.5px; line-height: 1.2; color: var(--brand); }
+.page-chip.has-surah { border-color: var(--brand); }
 .page-chip:active { transform: scale(.94); }
 
 /* Mini player */
@@ -3145,7 +3152,15 @@ function renderAppBar() {
 function tabBar(active) {
     const profile = readProfile();
     const tabs = [
-        h('a', { class: active === 'home' ? 'tab is-active' : 'tab', href: '#/', 'aria-current': active === 'home' ? 'page' : null },
+        h('a', { class: active === 'home' ? 'tab is-active' : 'tab', href: '#/', 'aria-current': active === 'home' ? 'page' : null,
+            onclick: (event) => {
+                if (active !== 'home') return;
+                const target = document.querySelector('.list-section');
+                if (!target) return;
+                event.preventDefault();
+                const calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                target.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
+            } },
             icon(ICONS.book),
             h('span', { text: t('tab_surahs') })),
         h('a', { class: active === 'prayer' ? 'tab is-active' : 'tab', href: '#/prayer', 'aria-current': active === 'prayer' ? 'page' : null },
@@ -6917,8 +6932,16 @@ function paintHome(chapters) {
         countLine.textContent = t('pages_count');
         list.classList.add('page-grid');
         const cells = [];
+        // The surah that begins on a page is named under its number, so the grid says where to go.
+        const startsOn = new Map();
+        for (const chapter of (state.chapters || [])) {
+            if (Array.isArray(chapter.pages) && chapter.pages.length === 2 && !startsOn.has(chapter.pages[0])) startsOn.set(chapter.pages[0], chapter);
+        }
         for (let i = 1; i <= TOTAL_PAGES; i += 1) {
-            cells.push(h('li', {}, h('a', { class: 'page-chip', href: `#/page/${i}`, text: arabicNumber(i) })));
+            const starts = startsOn.get(i);
+            cells.push(h('li', {}, h('a', { class: starts ? 'page-chip has-surah' : 'page-chip', href: `#/page/${i}`, 'aria-label': starts ? `${t('page_word')} ${arabicNumber(i)} · ${surahNameInUiLang(starts)}` : null },
+                h('span', { text: arabicNumber(i) }),
+                starts ? h('small', { text: surahNameInUiLang(starts) }) : null)));
         }
         list.replaceChildren(...cells);
     };
@@ -7870,7 +7893,8 @@ function paintReader(id, surah, failed) {
                     'aria-label': t('sleep_btn'), onclick: () => openSleepSheet(),
                 }, icon(ICONS.moon), h('span', { 'data-sleep-label': '', text: t('sleep_btn') }))),
             audioChoice,
-            status));
+            status,
+            audioError));
     const toolsPanel = h('div', { class: 'reader-tools', hidden: true },
         choiceRow,
         h('div', { class: 'audio-row' }, repeatToggle, hifzToggle, wordsToggle),
@@ -7898,8 +7922,7 @@ function paintReader(id, surah, failed) {
     const controls = h('div', { class: 'reader-controls' },
         resumeRow,
         toolsToggle,
-        toolsPanel,
-        audioError);
+        toolsPanel);
 
     const verseJumpInput = h('input', { type: 'number', class: 'repeat-input', min: '1', max: String(maxVerse), inputmode: 'numeric', 'aria-label': t('jump_verse') });
     const verseJumpGo = () => {
@@ -10443,6 +10466,19 @@ function paintPrayer(place, times, failed) {
     };
     updateCountdown();
     const countdownTimer = setInterval(() => { if (!countdownNode.isConnected) { clearInterval(countdownTimer); return; } updateCountdown(); }, 60000);
+    const placeButton = h('button', { type: 'button', class: 'button', onclick: async (event) => {
+        event.target.disabled = true;
+        const found = await detectPlace();
+        event.target.disabled = false;
+        if (!found) { event.target.textContent = t('loc_fail'); return; }
+        try { localStorage.setItem(PLACE_KEY, JSON.stringify(found)); } catch (error) { /* storage may be blocked */ }
+        queuePush();
+        showPrayer();
+    } }, t('btn_myloc'));
+    const placeRow = h('div', { class: readPlace() ? 'place-row' : 'place-row is-default' },
+        placeButton,
+        h('span', { class: 'place-note', text: `${t('place_calc')}: ${placeLabelOf(place)}` }));
+    if (!readPlace()) view.append(placeRow);
     view.append(h('div', { class: 'prayer-grid' },
         times.map((item) => h('div', { class: next && next.key === item.key ? 'prayer-cell is-next' : 'prayer-cell' },
             h('span', { class: 'prayer-name', text: prayerLabel(item.key) }),
@@ -10458,18 +10494,7 @@ function paintPrayer(place, times, failed) {
             h('span', { class: 'qibla-deg', text: `${t('qibla')}: ${scriptNumber(Math.round(bearing))}° ${t('qibla_from_north')}` }),
             h('span', { class: 'qibla-note', text: t('qibla_note') }))));
 
-    const placeButton = h('button', { type: 'button', class: 'button', onclick: async (event) => {
-        event.target.disabled = true;
-        const found = await detectPlace();
-        event.target.disabled = false;
-        if (!found) { event.target.textContent = t('loc_fail'); return; }
-        try { localStorage.setItem(PLACE_KEY, JSON.stringify(found)); } catch (error) { /* storage may be blocked */ }
-        queuePush();
-        showPrayer();
-    } }, t('btn_myloc'));
-    view.append(h('div', { class: 'place-row' },
-        placeButton,
-        h('span', { class: 'place-note', text: `${t('place_calc')}: ${placeLabelOf(place)}` })));
+    if (readPlace()) view.append(placeRow);
 
     view.append(tasbihCard());
 
