@@ -761,7 +761,9 @@ html[dir='rtl'] .result-arrow { display: inline-block; transform: scaleX(-1); }
 .hero-streak { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; background: color-mix(in srgb, var(--on-brand) 14%, transparent); color: inherit; font-size: 12px; font-weight: 700; white-space: nowrap; }
 .hero-streak svg { width: 13px; height: 13px; display: block; }
 .hero-kicker { margin: 0 0 8px; font-size: 12px; font-weight: 700; letter-spacing: .06em; opacity: .8; }
-.hero-ayah { margin: 0; font-family: var(--arabic); font-size: 23px; line-height: 2; }
+/* v157: the hero card clips its overflow; the verse scales with the screen so the ink keeps a
+   safe margin from the frame on 320px phones instead of running into it. */
+.hero-ayah { margin: 0; font-family: var(--arabic); font-size: clamp(20px, 6.4vw, 24px); line-height: 2; }
 .hero-share-btn { margin-top: 12px; display: inline-flex; align-items: center; gap: 7px; padding: 8px 16px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--on-brand) 30%, transparent); background: color-mix(in srgb, var(--on-brand) 12%, transparent); color: inherit; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
 .hero-share-btn svg { width: 15px; height: 15px; }
 .hero-ref { margin: 8px 0 0; font-size: 12.5px; opacity: .85; }
@@ -967,6 +969,12 @@ html[dir='rtl'] .result-arrow { display: inline-block; transform: scaleX(-1); }
 .tab.is-active { color: var(--brand); background: color-mix(in srgb, var(--brand) 10%, transparent); }
 :root[data-theme="dark"] .tab.is-active { color: var(--gold); background: color-mix(in srgb, var(--gold) 12%, transparent); }
 
+/* v157: below 360px the mushaf size is capped so a 29px+ setting still fits the row without
+   crowding the frame; the reader's own size control keeps working under the cap. */
+@media (max-width: 359px) {
+    .ayah-text, .font-preview { font-size: min(var(--ayah-size, 26px), 25px); }
+}
+
 /* Tablet and desktop */
 @media (min-width: 700px) {
     .app { padding: 0 24px calc(var(--tab-h) + 36px + env(safe-area-inset-bottom)); }
@@ -1097,7 +1105,7 @@ html[data-face="noor"] .hero::after {
     border: 1.5px solid color-mix(in srgb, var(--gold) 25%, transparent);
 }
 html[data-face="noor"] .hero-kicker { color: var(--gold); opacity: 1; }
-html[data-face="noor"] .hero-ayah { font-size: 24px; }
+html[data-face="noor"] .hero-ayah { font-size: clamp(20px, 6.6vw, 24px); }
 html[data-face="noor"] .hero-ref { opacity: .7; }
 html[data-face="noor"] .hero-continue {
     background: color-mix(in srgb, var(--gold) 12%, transparent);
