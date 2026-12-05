@@ -8562,7 +8562,7 @@ function paintSearch(query, chapters, result, failed) {
         },
     });
 
-    view.append(h('header', { class: 'reader-head' },
+    view.append(h('header', { class: 'reader-head page-head' },
         h('div', { class: 'reader-head-row' },
             h('div', {},
                 h('h1', { class: 'page-title', text: t('search_title') }),
@@ -10188,7 +10188,7 @@ function paintPrayer(place, times, failed) {
     const view = h('div', { class: 'view prayer' });
     renderTabBar('prayer');
 
-    const header = h('header', { class: 'reader-head' },
+    const header = h('header', { class: 'page-head' },
         h('div', { class: 'reader-head-row' },
             h('div', {},
                 h('h1', { class: 'page-title', text: t('prayer_times') }),
@@ -11272,6 +11272,18 @@ if ('serviceWorker' in navigator) {
 
 </script>
 
+<style id="qr-v160-css">
+/* v160: prayer and search now use the same page-head rhythm as settings/profile/guides
+   (26px/30px title starting 22px below the app bar, not a 24px sticky bar at 10px). */
+.reader-head.page-head{padding:22px 14px 8px}
+.reader-head.page-head .page-title{font-size:26px}
+html[data-face="noor"] .reader-head.page-head .page-title{font-size:30px}
+@media (min-width:700px){.reader-head.page-head{padding:22px 24px 8px}}
+/* v160: the search field and its result cards follow the app's field/card language
+   (every other input is a 12px field with no shadow, every other card is 18px). */
+input.search{border-radius:12px;box-shadow:none}
+.results .result{border-radius:18px}
+</style>
 <style id="qr-fs-css">
 #qrFs{position:static;display:flex;flex-direction:row;gap:8px;justify-content:flex-start;margin:12px 0 6px;padding:0}
 #qrFs button{flex:none;width:48px;height:48px;border-radius:14px;border:1px solid var(--line,#e3e0d8);background:var(--card,#fff);color:inherit;font-family:inherit;font-weight:800;font-size:15px;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.06);display:grid;place-items:center}
@@ -11305,11 +11317,18 @@ if ('serviceWorker' in navigator) {
   // وفي بقية الصفحات في آخر المحتوى. لا تغطي شيئًا ولا تعوم فوق الكلام.
   function dock(){
     var view=document.querySelector('#app > .view'); if(!view)return;
+    // v160: the size buttons belong to screens that read Quran text (the reader views and
+    // the home hero). On settings/profile/guides/prayer/search they were an orphan control
+    // parked at the very bottom of the page, so they are removed there instead.
+    var reading=view.classList.contains('reader')||!!view.querySelector('.hero-ayah');
+    if(!reading){ var gone=document.getElementById('qrFs'); if(gone&&gone.parentNode) gone.remove(); return; }
     var w=build(); if(!w)return; paintLabels(w);
     var before=view.querySelector('.search-box');
     var host=view.querySelector('.reader-controls');
-    if(before){ if(before.previousElementSibling!==w) view.insertBefore(w,before); return; }
-    if(host){ if(host.nextElementSibling!==w) host.after(w); return; }
+    // v160: guard the insert — on the search screen .search-box lives inside the sticky
+    // header, not in the view, and the old insertBefore threw NotFoundError.
+    if(before&&before.parentNode===view){ if(before.previousElementSibling!==w) view.insertBefore(w,before); return; }
+    if(host&&host.parentNode===view){ if(host.nextElementSibling!==w) host.after(w); return; }
     if(view.lastElementChild!==w) view.append(w);
   }
   var queued=false;
