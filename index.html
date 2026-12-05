@@ -9908,7 +9908,7 @@ function homePrayerCard() {
                 const next = nextPrayerFull(times);
                 if (!next) return;
                 const left = formatLeft(next.mins);
-                nameNode.textContent = `${t('next_prayer')}: ${next.name}`;
+                nameNode.textContent = `${t('next_prayer')}: ${prayerLabel(next.key)}`;
                 subNode.textContent = next.tomorrow ? `${left} (${t('tomorrow')})` : left;
                 clockNode.textContent = arabicClock(next.time);
             };
@@ -9999,6 +9999,13 @@ function placeLabelOf(place) {
     if (!place || !place.label) return t('st_place_default');
     if (Math.abs(place.lat - DEFAULT_PLACE.lat) < 0.001 && Math.abs(place.lon - DEFAULT_PLACE.lon) < 0.001) return t('default_place');
     return place.label;
+}
+// Prayer names are read from the UI language every time they are shown: the cached day's times
+// keep the API key, so switching language never leaves an Arabic name behind.
+const PRAYER_LABEL_KEYS = { Fajr: 'pr_fajr', Sunrise: 'pr_sunrise', Dhuhr: 'pr_dhuhr', Asr: 'pr_asr', Maghrib: 'pr_maghrib', Isha: 'pr_isha' };
+function prayerLabel(key) {
+    const nameKey = PRAYER_LABEL_KEYS[key];
+    return nameKey ? t(nameKey) : String(key || '');
 }
 const PRAYER_NAMES = () => [
     ['Fajr', t('pr_fajr')],
@@ -10144,13 +10151,13 @@ function paintPrayer(place, times, failed) {
     const updateCountdown = () => {
         const live = nextPrayerFull(times);
         if (!live) return;
-        countdownNode.textContent = `${live.name} · ${formatLeft(live.mins)}${live.tomorrow ? ` (${t('tomorrow')})` : ''}`;
+        countdownNode.textContent = `${prayerLabel(live.key)} · ${formatLeft(live.mins)}${live.tomorrow ? ` (${t('tomorrow')})` : ''}`;
     };
     updateCountdown();
     const countdownTimer = setInterval(() => { if (!countdownNode.isConnected) { clearInterval(countdownTimer); return; } updateCountdown(); }, 60000);
     view.append(h('div', { class: 'prayer-grid' },
         times.map((item) => h('div', { class: next && next.key === item.key ? 'prayer-cell is-next' : 'prayer-cell' },
-            h('span', { class: 'prayer-name', text: item.name }),
+            h('span', { class: 'prayer-name', text: prayerLabel(item.key) }),
             h('span', { class: 'prayer-time', text: arabicClock(item.time) }),
             next && next.key === item.key ? h('span', { class: 'prayer-next-note', text: t('next_prayer') }) : null))));
 
