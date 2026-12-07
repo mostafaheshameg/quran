@@ -1887,7 +1887,7 @@ const STR = {
         err_list_title: 'تعذّر تحميل قائمة السور', err_list_body: 'لم يصل رد من مصدر النص. تحقق من اتصالك بالإنترنت، ثم حاول مرة أخرى.',
         err_juz_title: 'تعذّر تحميل الجزء', err_juz_body: 'لم يصل نص هذا الجزء من المصدر. تحقق من اتصالك بالإنترنت، ثم حاول مرة أخرى.', err_search_title: 'تعذّر البحث',
         share_text: 'تطبيق القرآن الكريم: قراءة بالرسم العثماني، تلاوة، تفسير، ومواقيت الصلاة.',
-        toast_speed: 'سرعة التلاوة الآن', toast_copy_fail: 'تعذر النسخ، حاول مرة أخرى', toast_copied: 'نُسخت الآية مع مرجعها',
+        toast_speed: 'سرعة التلاوة الآن', toast_copy_fail: 'تعذر النسخ، حاول مرة أخرى', toast_copied: 'نُسخت الآية مع مرجعها', copy_manual_hint: 'انسخ الآية يدويًا من النص المحدد', copy_manual_done: 'تم',
         toast_page_range: 'اختر صفحة بين ١ و', toast_verse_range: 'اختر آية بين ١ و', toast_no_rec: 'لا يوجد تسجيل لهذه السورة بعد',
         toast_audio_saved: 'حُفظت تلاوة السورة كاملة على جهازك، وتعمل الآن بلا إنترنت', toast_audio_partial: 'بعض المقاطع لم تُحفظ، تحقق من الاتصال وحاول مرة أخرى',
         toast_notif_on: 'فُعّلت التنبيهات على هذا الجهاز', toast_notif_off: 'أُوقفت التنبيهات',
@@ -2094,7 +2094,7 @@ const STR = {
         err_list_title: 'Could not load the surah list', err_list_body: 'No response arrived from the text source. Check your internet connection, then try again.',
         err_juz_title: 'Could not load the juz', err_juz_body: 'The text of this juz did not arrive from the source. Check your internet connection, then try again.', err_search_title: 'Search failed',
         share_text: 'Quran app: reading in Uthmani script, recitation, tafsir, and prayer times.',
-        toast_speed: 'Recitation speed', toast_copy_fail: 'Copy failed, try again', toast_copied: 'Verse copied with its reference',
+        toast_speed: 'Recitation speed', toast_copy_fail: 'Copy failed, try again', toast_copied: 'Verse copied with its reference', copy_manual_hint: 'Copy the verse manually from the selected text', copy_manual_done: 'Done',
         toast_page_range: 'Choose a page between 1 and', toast_verse_range: 'Choose a verse between 1 and', toast_no_rec: 'No recording for this surah yet',
         toast_audio_saved: 'Full surah recitation saved on your device and now works offline', toast_audio_partial: 'Some clips were not saved; check your connection and try again',
         toast_notif_on: 'Notifications enabled on this device', toast_notif_off: 'Notifications turned off',
@@ -5505,6 +5505,39 @@ function hijriToday() {
 /* ---------- copy a verse ---------- */
 
 // The copied text is exactly what the API returned, plus a reference line after it.
+function copyPanel(text) {
+    const old = document.getElementById('mhCopyPanel');
+    if (old) old.remove();
+    const wrap = document.createElement('div');
+    wrap.id = 'mhCopyPanel';
+    wrap.setAttribute('dir', 'rtl');
+    wrap.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:18px';
+    const card = document.createElement('div');
+    card.style.cssText = 'width:100%;max-width:420px;background:var(--card,#fff);color:var(--ink,#1b2a23);border-radius:16px;padding:16px;box-shadow:0 12px 40px rgba(0,0,0,.28)';
+    const note = document.createElement('div');
+    note.textContent = t('copy_manual_hint');
+    note.style.cssText = 'font-size:13px;color:var(--ink2,#6b7280);margin:0 0 8px';
+    const area = document.createElement('textarea');
+    area.readOnly = true;
+    area.rows = 5;
+    area.value = text;
+    area.style.cssText = 'width:100%;box-sizing:border-box;font-family:inherit;font-size:16px;line-height:1.9;padding:10px;border:1px solid var(--line,#d9d9d9);border-radius:12px;background:var(--bg,#fafafa);color:inherit;resize:none';
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.textContent = t('copy_manual_done');
+    close.setAttribute('aria-label', t('copy_manual_done'));
+    close.style.cssText = 'width:100%;min-height:44px;margin-top:10px;border:0;border-radius:12px;background:var(--accent,#0b6b53);color:#fff;font-family:inherit;font-size:15px;font-weight:600;cursor:pointer';
+    const shut = () => { wrap.remove(); document.removeEventListener('keydown', onKey); };
+    const onKey = (ev) => { if (ev.key === 'Escape') shut(); };
+    close.onclick = shut;
+    wrap.onclick = (ev) => { if (ev.target === wrap) shut(); };
+    card.append(note, area, close);
+    wrap.append(card);
+    document.body.append(wrap);
+    document.addEventListener('keydown', onKey);
+    try { area.focus(); area.select(); area.setSelectionRange(0, text.length); } catch (e) {}
+}
+
 async function copyVerse(chapter, verse) {
     const text = `${verse.text}\n,  ${verseRefText(chapter, verse.number)}`;
     const fallback = () => {
@@ -5522,7 +5555,7 @@ async function copyVerse(chapter, verse) {
         if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(text);
         else fallback();
     } catch (error) {
-        try { fallback(); } catch (error2) { toast(t('toast_copy_fail')); return; }
+        try { fallback(); } catch (error2) { copyPanel(text); return; }
     }
     toast(t('toast_copied'));
 }
@@ -5749,7 +5782,7 @@ function paintPage(n, page, failed) {
     view.append(header);
     view.append(h('p', { class: 'hint', text: t('hint_page') }));
 
-    const pageJumpInput = h('input', { type: 'number', class: 'repeat-input', min: '1', max: String(TOTAL_PAGES), inputmode: 'numeric', 'aria-label': t('a11y_page_num') });
+    const pageJumpInput = h('input', { type: 'number', class: 'repeat-input', min: '1', max: String(TOTAL_PAGES), inputmode: 'numeric', placeholder: t('jump_page'), 'aria-label': t('a11y_page_num') });
     const pageJump = (() => {
         const go = () => {
             const target = Math.round(Number(pageJumpInput.value));
@@ -5757,7 +5790,6 @@ function paintPage(n, page, failed) {
             location.hash = `#/page/${target}`;
         };
         return h('div', { class: 'jump-row' },
-            h('span', { class: 'jump-label', text: t('jump_page') }),
             pageJumpInput,
             h('button', { type: 'button', class: 'button button-secondary', onclick: go }, t('go')));
     })();
@@ -7930,7 +7962,7 @@ function paintReader(id, surah, failed) {
         toolsToggle,
         toolsPanel);
 
-    const verseJumpInput = h('input', { type: 'number', class: 'repeat-input', min: '1', max: String(maxVerse), inputmode: 'numeric', 'aria-label': t('jump_verse') });
+    const verseJumpInput = h('input', { type: 'number', class: 'repeat-input', min: '1', max: String(maxVerse), inputmode: 'numeric', placeholder: t('jump_verse'), 'aria-label': t('jump_verse') });
     const verseJumpGo = () => {
         const target = Math.round(Number(verseJumpInput.value));
         if (!Number.isInteger(target) || target < 1 || target > maxVerse) { toast(`${t('toast_verse_range')} ${arabicNumber(maxVerse)}`); return; }
@@ -7943,7 +7975,6 @@ function paintReader(id, surah, failed) {
     };
     verseJumpInput.addEventListener('keydown', (event) => { if (event.key === 'Enter') verseJumpGo(); });
     toolsPanel.append(h('div', { class: 'jump-row' },
-        h('span', { class: 'jump-label', text: t('jump_verse') }),
         verseJumpInput,
         h('button', { type: 'button', class: 'button button-secondary', onclick: verseJumpGo }, t('go'))));
 
@@ -11613,6 +11644,16 @@ input.search{border-radius:12px;box-shadow:none}
 .arTime-c{font-weight:800;opacity:.6}
 .arTime-p{min-height:44px;min-width:46px;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:inherit;font-family:inherit;font-weight:800;font-size:15px;cursor:pointer}
 .reminder-row .reminder-time{direction:rtl}
+
+/* --- narrow-screen polish --- */
+.jump-row .repeat-input { width: 118px; }
+.jump-row .repeat-input::placeholder { color: var(--muted); opacity: .85; font-size: 12px; font-weight: 400; }
+.hero-ayah, .ayah-text { text-wrap: balance; }
+@media (max-width: 360px) {
+  .ayah-side { gap: 2px; }
+  .ayah-side > button { padding: 0 5px; gap: 4px; }
+  .ayah-side > button svg { width: 12px; height: 12px; }
+}
 </style>
 <script>
 (function(){
