@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>القرآن الكريم — قراءة واستماع</title>
+<title>القرآن الكريم: قراءة واستماع</title>
 <meta name="description" content="قراءة سور القرآن الكريم بالرسم العثماني والاستماع للتلاوة آية بآية، مع حفظ آخر موضع وقفت عنده.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="القرآن الكريم — قراءة واستماع">
+<meta property="og:title" content="القرآن الكريم: قراءة واستماع">
 <meta property="og:description" content="اقرأ سور القرآن الكريم بالرسم العثماني واستمع للتلاوة آية بآية، مع التفسير والترجمات ومواقيت الصلاة، ويعمل بلا إنترنت.">
 <meta name="author" content="Mostafa Hesham">
 <meta name="copyright" content="© ٢٠٢٦ Mostafa Hesham, all rights reserved">
@@ -1634,7 +1634,7 @@ html[data-face="modern"] .avatar-btn { border-radius: 14px; }
 <a class="skip-link" id="skip-link" href="#app">تخطَّ إلى المحتوى</a>
 <div id="app" class="app" role="main" tabindex="-1">
 <section class="boot-static">
-<h1>القرآن الكريم — قراءة واستماع</h1>
+<h1>القرآن الكريم: قراءة واستماع</h1>
 <p>اقرأ سور القرآن الكريم كاملة بالرسم العثماني، واستمع إلى التلاوة آية بآية بصوت قرّاء مشهورين، مع التفسير الميسر وترجمات بعدة لغات. النص والتلاوة من واجهة Quran.com.</p>
 <p>التطبيق يحفظ آخر موضع وقفت عنده، ويتيح وضع الحفظ للتسميع، ومعاني الكلمات، وخطط الختمة اليومية، ومواقيت الصلاة واتجاه القبلة، ويعمل بلا إنترنت بعد حفظ السور على جهازك.</p>
 <p lang="en" dir="ltr">Read the Holy Quran in the Uthmani script and listen to verse-by-verse recitation, with tafsir, translations, memorization mode, khatma plans, prayer times and qibla direction. Works offline after saving surahs to your device.</p>
@@ -1657,20 +1657,20 @@ const RECITERS = [
     { id: 7, name: 'مشاري راشد العفاسي', en: 'Mishary Rashid al-Afasy' },
     { id: 3, name: 'عبد الرحمن السديس', en: 'Abdur-Rahman as-Sudais' },
     { id: 10, name: 'سعود الشريم', en: 'Sa’ud ash-Shuraym' },
-    { id: 2, name: 'عبد الباسط عبد الصمد — مرتل', en: 'AbdulBaset AbdulSamad (Murattal)' },
-    { id: 1, name: 'عبد الباسط عبد الصمد — مجود', en: 'AbdulBaset AbdulSamad (Mujawwad)' },
+    { id: 2, name: 'عبد الباسط عبد الصمد، مرتل', en: 'AbdulBaset AbdulSamad (Murattal)' },
+    { id: 1, name: 'عبد الباسط عبد الصمد، مجود', en: 'AbdulBaset AbdulSamad (Mujawwad)' },
     { id: 6, name: 'محمود خليل الحصري', en: 'Mahmoud Khalil Al-Husary' },
-    { id: 12, name: 'محمود خليل الحصري — المعلم', en: 'Mahmoud Khalil Al-Husary (Muallim)' },
-    { id: 9, name: 'محمد صديق المنشاوي — مرتل', en: 'Mohamed Siddiq al-Minshawi (Murattal)' },
-    { id: 8, name: 'محمد صديق المنشاوي — مجود', en: 'Mohamed Siddiq al-Minshawi (Mujawwad)' },
+    { id: 12, name: 'محمود خليل الحصري، المعلم', en: 'Mahmoud Khalil Al-Husary (Muallim)' },
+    { id: 9, name: 'محمد صديق المنشاوي، مرتل', en: 'Mohamed Siddiq al-Minshawi (Murattal)' },
+    { id: 8, name: 'محمد صديق المنشاوي، مجود', en: 'Mohamed Siddiq al-Minshawi (Mujawwad)' },
     { id: 4, name: 'أبو بكر الشاطري', en: 'Abu Bakr al-Shatri' },
     { id: 5, name: 'هاني الرفاعي', en: 'Hani ar-Rifai' },
     { id: 11, name: 'محمد الطبلاوي', en: 'Mohamed al-Tablawi' },
     // Audio translations from EveryAyah (ayah by ayah, same numbering): the translation read aloud
     // instead of the Arabic recitation.
-    { id: 9001, name: 'English — Ibrahim Walk', audioTrans: true },
-    { id: 9002, name: 'فارسی — هدایت‌فر', audioTrans: true },
-    { id: 9003, name: 'اردو — Shamshad Ali Khan', audioTrans: true },
+    { id: 9001, name: 'English, Ibrahim Walk', audioTrans: true },
+    { id: 9002, name: 'فارسی، هدایت‌فر', audioTrans: true },
+    { id: 9003, name: 'اردو، Shamshad Ali Khan', audioTrans: true },
 ];
 const EVERYAYAH = 'https://everyayah.com/data/';
 const AUDIO_TRANSLATIONS = {
@@ -1713,7 +1713,7 @@ const STR = {
         word_verse: 'آية', word_verses: 'آيات', card_of: '{a} من {b}', cert_mastery_title: 'شهادة إتقان', cert_surah: 'سورة {s}', cert_mastery_body: 'أُتقنت جميع آياتها الـ{n} بالتسميع الذاتي', harvest_title: 'حصيلة الأسبوع', harvest_week_one: 'آية أُتقنتَ هذا الأسبوع', harvest_week_many: 'آيات أُتقنتَ هذا الأسبوع', card_pace_one: '{n} آية يوميًا', card_pace_many: '{n} آيات يوميًا', card_week_days: 'أيام المواظبة هذا الأسبوع', card_trained: 'تدرّبت على {p} · أتقنتَ {s}', card_listened: 'وسمعت {n}', card_listened_by: 'وسمعت {n} بصوت {r}', witness_cert_title: 'شهادة إتمام تلاوة', witness_cert_body: 'أتمّ {n} تلاوة', witness_cert_by: 'بشهادة {n}', ijaza_cert_title: 'إجازة', ijaza_cert_body: 'أتمّ {n} تلاوة سوره كاملة', ijaza_cert_chain_one: 'بسلسلة {n} سورة متصلة', ijaza_cert_chain_many: 'بسلسلة {n} سور متصلة',
 
         fam_title: 'ورد الأسرة', fam_note: 'ختمة مشتركة على هذا الجهاز: كل فرد يأخذ أجزاءه، وتقدّم الجميع يُحفظ بلا حساب ولا إنترنت.', fam_add: 'إضافة فرد', fam_from: 'من الجزء', fam_to: 'إلى الجزء', fam_progress: '{d} من {t}', fam_empty: 'لم يُضف أحد بعد. أضف أول فرد ليبدأ ورد الأسرة.', fam_remove: 'حذف الفرد', hifz_hint_words: 'كلمة بعد كلمة: اضغط الآية فيظهر التالي، وموضعك محفوظ لكل سورة.',
-        a11y_skip: 'تخطَّ إلى المحتوى', a11y_theme_sheet: 'اختيار المظهر', a11y_theme: 'تغيير المظهر', a11y_account: 'حساب', a11y_brand: 'القرآن الكريم — الرئيسية', a11y_nav: 'التنقل', a11y_speed: 'سرعة التلاوة', a11y_time: 'وقت التنبيه', a11y_title: 'عنوان التنبيه', a11y_stop: 'إيقاف التلاوة', a11y_del_reminder: 'احذف تنبيه', a11y_save_place: 'احفظ موضعك عند الآية', a11y_listen_verse: 'استمع للآية', a11y_tafsir_verse: 'تفسير الآية', a11y_copy_verse: 'نسخ الآية', a11y_share_verse: 'مشاركة الآية', a11y_page_num: 'رقم الصفحة', ph_reminder: 'مثل: أذكار الصباح', fin_title: 'خاتمة السورة', fin_note: 'تقبل الله منك قراءتك', fin_times: 'عدد مرات الإتمام', fin_toast: 'أتممت السورة، تقبل الله منك', dw_title: 'ورد اليوم', dw_goal: 'هدف اليوم', dw_listen: 'الاستماع اليوم: {n}', dw_min: 'دقيقة', dw_of: 'من', week_dots: 'مواظبتك في آخر ٧ أيام', backup_title: 'نسخة احتياطية محلية', backup_note: 'نزّل تقدمك في ملف صغير، أو استعده على هذا الجهاز. الملف يبقى بين يديك', backup_export: 'تنزيل نسخة', backup_import: 'استعادة من ملف', backup_confirm_q: 'سيستبدل هذا بياناتك الحالية على هذا الجهاز. متابعة؟', backup_yes: 'نعم، استبدل', backup_cancel: 'إلغاء', backup_bad_file: 'هذا الملف ليس نسخة صالحة من التطبيق', backup_done: 'نُزّلت النسخة', tadabbur_title: 'آية للتدبر', tadabbur_open: 'آية للتدبر', tadabbur_another: 'آية أخرى', tadabbur_context: 'اقرأها في سياقها', tadabbur_empty: 'آيات التدبر تأتي مما تصفحته على هذا الجهاز، حتى تعمل بلا إنترنت. افتح سورة أولًا', tadabbur_no_tafsir: 'التفسير غير متاح الآن', tasbih_title: 'المسبحة', tasbih_tap: 'اضغط للتسبيح', tasbih_reset: 'تصفير', tasbih_done: 'تمّت، تقبّل الله', tasbih_free: 'بلا هدف', pin_ayah: 'تثبيت', a11y_pin_ayah: 'ثبّت الآية في الرئيسية', pin_ayah_done: 'ثُبّتت الآية في الرئيسية', pin_ayah_remove: 'أزل التثبيت', pin_ayah_kicker: 'آيتك المثبتة', st_large_text: 'خط كبير بلمسة', st_large_text_note: 'يكبّر خط الآيات وتباعد الأسطر لقراءة أريح', share_app_note: 'أرسل رابط التطبيق لمن تحب', st_mushaf_font: 'خط المصحف', font_amiri: 'أميري', font_hafs: 'خط المدينة', dw_done: 'أتممت ورد اليوم، تقبل الله منك', dw_toast: 'أتممت ورد اليوم، تقبل الله منك', dawn_kicker: 'نور الصباح',
+        a11y_skip: 'تخطَّ إلى المحتوى', a11y_theme_sheet: 'اختيار المظهر', a11y_theme: 'تغيير المظهر', a11y_account: 'حساب', a11y_brand: 'القرآن الكريم، الرئيسية', a11y_nav: 'التنقل', a11y_speed: 'سرعة التلاوة', a11y_time: 'وقت التنبيه', a11y_title: 'عنوان التنبيه', a11y_stop: 'إيقاف التلاوة', a11y_del_reminder: 'احذف تنبيه', a11y_save_place: 'احفظ موضعك عند الآية', a11y_listen_verse: 'استمع للآية', a11y_tafsir_verse: 'تفسير الآية', a11y_copy_verse: 'نسخ الآية', a11y_share_verse: 'مشاركة الآية', a11y_page_num: 'رقم الصفحة', ph_reminder: 'مثل: أذكار الصباح', fin_title: 'خاتمة السورة', fin_note: 'تقبل الله منك قراءتك', fin_times: 'عدد مرات الإتمام', fin_toast: 'أتممت السورة، تقبل الله منك', dw_title: 'ورد اليوم', dw_goal: 'هدف اليوم', dw_listen: 'الاستماع اليوم: {n}', dw_min: 'دقيقة', dw_of: 'من', week_dots: 'مواظبتك في آخر ٧ أيام', backup_title: 'نسخة احتياطية محلية', backup_note: 'نزّل تقدمك في ملف صغير، أو استعده على هذا الجهاز. الملف يبقى بين يديك', backup_export: 'تنزيل نسخة', backup_import: 'استعادة من ملف', backup_confirm_q: 'سيستبدل هذا بياناتك الحالية على هذا الجهاز. متابعة؟', backup_yes: 'نعم، استبدل', backup_cancel: 'إلغاء', backup_bad_file: 'هذا الملف ليس نسخة صالحة من التطبيق', backup_done: 'نُزّلت النسخة', tadabbur_title: 'آية للتدبر', tadabbur_open: 'آية للتدبر', tadabbur_another: 'آية أخرى', tadabbur_context: 'اقرأها في سياقها', tadabbur_empty: 'آيات التدبر تأتي مما تصفحته على هذا الجهاز، حتى تعمل بلا إنترنت. افتح سورة أولًا', tadabbur_no_tafsir: 'التفسير غير متاح الآن', tasbih_title: 'المسبحة', tasbih_tap: 'اضغط للتسبيح', tasbih_reset: 'تصفير', tasbih_done: 'تمّت، تقبّل الله', tasbih_free: 'بلا هدف', pin_ayah: 'تثبيت', a11y_pin_ayah: 'ثبّت الآية في الرئيسية', pin_ayah_done: 'ثُبّتت الآية في الرئيسية', pin_ayah_remove: 'أزل التثبيت', pin_ayah_kicker: 'آيتك المثبتة', st_large_text: 'خط كبير بلمسة', st_large_text_note: 'يكبّر خط الآيات وتباعد الأسطر لقراءة أريح', share_app_note: 'أرسل رابط التطبيق لمن تحب', st_mushaf_font: 'خط المصحف', font_amiri: 'أميري', font_hafs: 'خط المدينة', dw_done: 'أتممت ورد اليوم، تقبل الله منك', dw_toast: 'أتممت ورد اليوم، تقبل الله منك', dawn_kicker: 'نور الصباح',
         tab_surahs: 'السور', tab_prayer: 'الصلاة', tab_continue: 'متابعة', tab_account: 'حسابي', tab_signin: 'تسجيل دخول',
         listen_surah: 'استمع للسورة', resume_listen: 'تابع الاستماع من الآية {n}', resume_place: 'تابع القراءة من الآية {n}', listen_page: 'استمع للصفحة', listen_juz: 'استمع للجزء', listen: 'استمع',
         pause: 'إيقاف مؤقت', resume: 'استئناف', resume_rec: 'استئناف التلاوة',
@@ -1756,7 +1756,7 @@ const STR = {
         harvest_btn: 'شارك حصيلة أسبوعك',
         badge_done: 'أتقنتَها كاملة', surah_mastery: 'أتقنتَ {solid} من {total}', notes_title: 'خواطري',
         note_title: 'خاطرتك على الآية {n}', note_ph: 'اكتب خاطرتك هنا…', note_save: 'احفظ', note_del: 'احذف الخاطرة', note_saved: 'حُفظت الخاطرة', note_deleted: 'حُذفت الخاطرة', a11y_note_verse: 'خاطرة على الآية',
-        notify_night: 'همسة ما قبل النوم', notify_night_note: 'قبل النوم: آية واحدة — الأضعف في حفظك — لتثبيتها في الذاكرة',
+        notify_night: 'همسة ما قبل النوم', notify_night_note: 'قبل النوم: آية واحدة، الأضعف في حفظك، لتثبيتها في الذاكرة',
         majlis_line: 'مجلسك هذا الأسبوع كان مع {surah} بصوت {reciter}',
         seed_line: 'أكثر آية سمعتها هذا الأسبوع: {ref}', seed_btn: 'ابدأ حفظها',
         act_title: 'تقويم المواظبة', act_open: 'التقويم', act_count: 'أيام المواظبة',
@@ -1768,7 +1768,7 @@ const STR = {
         echo_btn: 'صدى المسجد', echo_stop: 'أوقف الصدى', echo_you: 'صوتك…', echo_reciter: 'القارئ…',
         pace_title: 'ميزان الوقع', pace_close: 'وقعك قريب من وقع القارئ', pace_you: 'وقعك', pace_reciter: 'وقع القارئ',
         pace_note: 'تقدير من زمن الاستماع، وقد يتأثر بتأخر التعرّف على الصوت',
-        pace_faster: 'أسرع من القارئ بنحو {n}٪ — الترتيل يحب التمهل', pace_slower: 'أبطأ من القارئ بنحو {n}٪ — تمهّل جميل، حافظ على اتساقه',
+        pace_faster: 'أسرع من القارئ بنحو {n}٪، الترتيل يحب التمهل', pace_slower: 'أبطأ من القارئ بنحو {n}٪، تمهّل جميل، حافظ على اتساقه',
         daily_title: 'مقطع اليوم', daily_listen: 'استمع أولًا', daily_recite: 'ردد من حفظك',
         story_link: 'سيرتك', story_title: 'سيرة حفظك', story_share: 'شارك بطاقتك',
         story_hint: 'كل ما تراه محسوب على جهازك فقط، ولا يُرفع منه شيء. اضغط أي سطر لإظهاره في البطاقة أو إخفائه عنها.',
@@ -1781,7 +1781,7 @@ const STR = {
         tasmee_players: 'عدد اللاعبين', tasmee_start: 'ابدأ المجلس', tasmee_player: 'لاعب',
         tasmee_listen: 'اقرأ من حفظك', tasmee_peek: 'أظهر الآية', tasmee_next: 'الآية التالية',
         tasmee_end: 'اختم المجلس', tasmee_winner: 'فاز {name} بأطول سلسلة: {n}',
-        tasmee_tie: 'تعادل كريم — المجلس للجميع', tasmee_record: 'رقم المجالس: {name} · {n}',
+        tasmee_tie: 'تعادل كريم، المجلس للجميع', tasmee_record: 'رقم المجالس: {name} · {n}',
         tasmee_pass: 'انتقل الدور', tasmee_wait: 'لحظات وتحضر الآية…', tasmee_again: 'مجلس جديد',
         witness_link: 'شاهد الحفظ', witness_title: 'شاهد الحفظ', witness_pick: 'اختاروا السورة',
         witness_intro: 'يمسك الشاهد الهاتف، ويتلو الحافظ السورة من حفظه، ونستمع طوال التلاوة. في النهاية تصدر شهادة بما أُتقن.',
@@ -1795,12 +1795,12 @@ const STR = {
         ijaza_intro: 'كل سورة تُشهَد بنسبة ٩٥٪ أو أكثر تنضم إلى سلسلتك. أكمل سور الجزء كلها لتنال إجازته.',
         ijaza_surahs: 'سورة مشهودة', ijaza_done: 'نِلتَ إجازة هذا الجزء', ijaza_share: 'شارك الإجازة',
         ijaza_progress: 'تقدّمك في سلسلة الإجازة', ijaza_juz: 'الجزء',
-        mirror_btn: 'مرآة التلاوة: اسمعها صحيحة', mirror_stop: 'أوقف الاستماع', mirror_hint: 'كلماتك الناقصة مظللة — اسمعها وهي تُقرأ:',
-        ladder_btn: 'سلم التدرج: درّبني كلمة كلمة', ladder_step: 'الخطوة', ladder_retry: 'أعد هذه الخطوة', ladder_done: 'وصلت قمة السلم — الآية كاملة',
+        mirror_btn: 'مرآة التلاوة: اسمعها صحيحة', mirror_stop: 'أوقف الاستماع', mirror_hint: 'كلماتك الناقصة مظللة، اسمعها وهي تُقرأ:',
+        ladder_btn: 'سلم التدرج: درّبني كلمة كلمة', ladder_step: 'الخطوة', ladder_retry: 'أعد هذه الخطوة', ladder_done: 'وصلت قمة السلم، الآية كاملة',
         travel_title: 'رفيق السفر', travel_btn: 'جهّز حفظك بلا إنترنت', travel_ready_btn: 'الحزمة جاهزة', travel_packing: 'يُجهَّز', travel_ready: 'جاهزة بلا إنترنت', travel_count: 'في الحزمة', travel_partial: 'اكتمل جزء منها',
         bridge_done: 'أتممتَ', bridge_next: 'الآن', bridge_skip: 'تابع الآن',
         listen_title: 'رفيق الاستماع', listen_heard: 'استمعتَ إلى', listen_empty: 'استمع لأي آية حتى نهايتها لتبدأ ختمة استماعك',
-        mode_q: 'كيف تلوْتَها؟', mode_recall: 'من ذاكرتي', mode_follow: 'باتباع النص', mode_recall_done: 'سُجّلت: تسميع من الذاكرة', mode_follow_done: 'سُجّلت تتبعًا — تُحسب إتقانًا كاملًا حين تتلوها من ذاكرتك',
+        mode_q: 'كيف تلوْتَها؟', mode_recall: 'من ذاكرتي', mode_follow: 'باتباع النص', mode_recall_done: 'سُجّلت: تسميع من الذاكرة', mode_follow_done: 'سُجّلت تتبعًا، تُحسب إتقانًا كاملًا حين تتلوها من ذاكرتك',
         night_title: 'همسة ما قبل النوم', night_hint: 'الأضعف في حفظك الآن. راجعها ٣٠ ثانية قبل النوم.', night_open: 'افتحها',
         witr_open: 'خطوة الوتر', witr_title: 'خطوة الوتر', witr_hint: 'ثلاث لمسات، وكل لمسة تُخفت النور قليلًا.', witr_look: 'انظر إليها', witr_listen: 'استمع إليها', witr_recite: 'رددها مرة واحدة', witr_seen: 'رأيتها', witr_heard: 'سمعتها', witr_night: 'تصبح على خير', witr_night_sub: 'ثبّتها الله في قلبك.',
         map_title: 'خريطة المصحف', map_open: 'الخريطة', map_hint: 'كل مربع سورة؛ يمتلئ كلما أتقنتَ آياتها، والإطار الذهبي سورة مكتملة.', map_counts: 'مكتملة: {done} · بدأتَها: {started}',
@@ -1860,7 +1860,7 @@ const STR = {
         prayer_meta: 'بتوقيت جهازك', next_prayer: 'الصلاة القادمة',
         err_prayer_title: 'تعذّر تحميل المواقيت', err_prayer_body: 'لم تصل المواقيت من المصدر. تحقق من اتصالك بالإنترنت، ثم حاول مرة أخرى.',
         pr_fajr: 'الفجر', pr_sunrise: 'الشروق', pr_dhuhr: 'الظهر', pr_asr: 'العصر', pr_maghrib: 'المغرب', pr_isha: 'العشاء',
-         pt_method_title: 'طريقة حساب المواقيت',  pt_method_note: 'الافتراضي الهيئة المصرية العامة للمساحة. اختر طريقة مسجدك لو مختلفة.',  pt_m_5: 'الهيئة المصرية العامة للمساحة',  pt_m_3: 'رابطة العالم الإسلامي',  pt_m_2: 'الجمعية الإسلامية لأمريكا الشمالية',  pt_m_1: 'جامعة العلوم الإسلامية بكراتشي',  pt_m_4: 'جامعة أم القرى',  pt_m_8: 'دول الخليج',  pt_m_13: 'رئاسة الشؤون الدينية التركية',  pt_m_15: 'لجنة رؤية الهلال',  a11y_hour: 'الساعة',  a11y_minute: 'الدقيقة',  a11y_repeat_count: 'عدد المرات',  find_placeholder: 'كلمة من الآية', am: 'ص', pm: 'م', nt_ayah_title: 'آية اليوم',  nt_ayah_body: 'آية جديدة بانتظارك. افتح التطبيق واقرأها.',  nt_wird_title: 'وردك اليومي',  nt_wird_body: 'لسه مكملتش وردك النهاردة. دقيقتين يفرقوا.',  nt_kahf_title: 'سورة الكهف',  nt_kahf_body: 'يوم الجمعة: وقت قراءة سورة الكهف.',  nt_review_title: 'جلسة المراجعة',  nt_review_body: 'آيات تحتاج مراجعة: {n} — ابدأ جلسة اليوم قبل أن تخفت أكثر.',  nt_night_title: 'همسة ما قبل النوم',  nt_night_body: 'آية الليلة: {ref} — ٣٠ ثانية قبل النوم تثبّتها في الذاكرة.',  nt_pre_title: 'اقترب وقت الصلاة',  nt_pre_body: 'تبقّى ١٥ دقيقة على أذان {prayer}.',  nt_adhan_title: 'أذان {prayer}',  nt_adhan_body: 'حان الآن وقت صلاة {prayer}{place}.',  nt_unsupported: 'التنبيهات مش شغالة في النسخة دي (متصفح داخلي أو نسخة قديمة من التطبيق). ثبّت النسخة الجديدة من تطبيق «القرآن الكريم» من الزر تحت، فيها التنبيهات والأذان بصوت حتى والتطبيق مقفول.', pin_add: 'ثبّت سورة {name} في الرئيسية', pin_remove: 'أزل سورة {name} من المثبتة', rec_surah: 'تلاوة السورة', cd_in: 'بعد', cd_h: 'س', cd_and: 'و', cd_m: 'د', tomorrow: 'غدًا',
+         pt_method_title: 'طريقة حساب المواقيت',  pt_method_note: 'الافتراضي الهيئة المصرية العامة للمساحة. اختر طريقة مسجدك لو مختلفة.',  pt_m_5: 'الهيئة المصرية العامة للمساحة',  pt_m_3: 'رابطة العالم الإسلامي',  pt_m_2: 'الجمعية الإسلامية لأمريكا الشمالية',  pt_m_1: 'جامعة العلوم الإسلامية بكراتشي',  pt_m_4: 'جامعة أم القرى',  pt_m_8: 'دول الخليج',  pt_m_13: 'رئاسة الشؤون الدينية التركية',  pt_m_15: 'لجنة رؤية الهلال',  a11y_hour: 'الساعة',  a11y_minute: 'الدقيقة',  a11y_repeat_count: 'عدد المرات',  find_placeholder: 'كلمة من الآية', am: 'ص', pm: 'م', nt_ayah_title: 'آية اليوم',  nt_ayah_body: 'آية جديدة بانتظارك. افتح التطبيق واقرأها.',  nt_wird_title: 'وردك اليومي',  nt_wird_body: 'لسه مكملتش وردك النهاردة. دقيقتين يفرقوا.',  nt_kahf_title: 'سورة الكهف',  nt_kahf_body: 'يوم الجمعة: وقت قراءة سورة الكهف.',  nt_review_title: 'جلسة المراجعة',  nt_review_body: 'آيات تحتاج مراجعة: {n} · ابدأ جلسة اليوم قبل أن تخفت أكثر.',  nt_night_title: 'همسة ما قبل النوم',  nt_night_body: 'آية الليلة: {ref} · ٣٠ ثانية قبل النوم تثبّتها في الذاكرة.',  nt_pre_title: 'اقترب وقت الصلاة',  nt_pre_body: 'تبقّى ١٥ دقيقة على أذان {prayer}.',  nt_adhan_title: 'أذان {prayer}',  nt_adhan_body: 'حان الآن وقت صلاة {prayer}{place}.',  nt_unsupported: 'التنبيهات مش شغالة في النسخة دي (متصفح داخلي أو نسخة قديمة من التطبيق). ثبّت النسخة الجديدة من تطبيق «القرآن الكريم» من الزر تحت، فيها التنبيهات والأذان بصوت حتى والتطبيق مقفول.', pin_add: 'ثبّت سورة {name} في الرئيسية', pin_remove: 'أزل سورة {name} من المثبتة', rec_surah: 'تلاوة السورة', cd_in: 'بعد', cd_h: 'س', cd_and: 'و', cd_m: 'د', tomorrow: 'غدًا',
         qibla: 'القبلة', qibla_from_north: 'من الشمال',
         qibla_note: 'الاتجاه محسوب من موقعك نحو الكعبة المشرفة. وجّه هاتفك نحو السهم عند الصلاة.',
         loc_fail: 'تعذّر تحديد الموقع', place_calc: 'المواقيت محسوبة لـ', default_place: 'موقع افتراضي (مصر)',
@@ -1868,16 +1868,16 @@ const STR = {
         khat_plan: 'خطة الختمة', khat_meta: 'اختر المدة، ويحسب لك التطبيق وردك اليومي من موضع قراءتك.', khat_custom: 'خيارات البداية في حسابك', toast_khat_started: 'بدأت خطتك، وردك اليومي جاهز', khat_start_yours: 'ابدأ خطتك',
         khat_done: 'تمّت الختمة بحمد الله', khat_done_note: 'وصلت إلى خاتمة المصحف. يمكنك بدء خطة جديدة من حسابك.',
         khat_from: 'من سورة', khat_to: 'إلى سورة', wird_done_title: 'ورد اليوم منجز، تقبّل الله', wird_today: 'وردك اليوم',
-        khat_review: 'راجع ورد اليوم', khat_read: 'اقرأ الورد', khat_share: 'شارك تقدمك', khat_share_text: 'ورد اليوم: من سورة {fs} الآية {fv} إلى سورة {ts} الآية {tv} — {pct}٪ من الختمة.', khat_share_done: 'أتممت ورد اليوم: من سورة {fs} الآية {fv} إلى سورة {ts} الآية {tv} — {pct}٪ من الختمة.', khat_end: 'إنهاء الخطة', khat_daily: 'الورد اليومي:',
+        khat_review: 'راجع ورد اليوم', khat_read: 'اقرأ الورد', khat_share: 'شارك تقدمك', khat_share_text: 'ورد اليوم: من سورة {fs} الآية {fv} إلى سورة {ts} الآية {tv} · {pct}٪ من الختمة.', khat_share_done: 'أتممت ورد اليوم: من سورة {fs} الآية {fv} إلى سورة {ts} الآية {tv} · {pct}٪ من الختمة.', khat_end: 'إنهاء الخطة', khat_daily: 'الورد اليومي:',
         khat_done_pct: 'أنجزت', khat_from_current: 'من موضعك الحالي:', khat_from_start: 'من بداية المصحف', khat_approx: 'تقريبًا.',
         khat_duration: 'المدة', khat_duration_q: 'كم يومًا تريد أن تختم فيه؟', khat_start_point: 'نقطة البداية', khat_start: 'ابدأ الخطة',
         prof_meta_google: 'بياناتك متزامنة مع حسابك', prof_meta_local: 'ملفك محفوظ على هذا الجهاز فقط',
         sign_out: 'تسجيل الخروج', prof_sync_note: 'مواضعك وإعداداتك ومواظبتك متزامنة مع هذا الحساب على كل أجهزتك',
-        err_sync_offline: 'لا يوجد اتصال الآن — المزامنة تحتاج إنترنت. جرّب عندما تعود الشبكة.', err_signin: 'لم يكتمل تسجيل الدخول. جرّب مرة أخرى.',
+        err_sync_offline: 'لا يوجد اتصال الآن، المزامنة تحتاج إنترنت. جرّب عندما تعود الشبكة.', err_signin: 'لم يكتمل تسجيل الدخول. جرّب مرة أخرى.',
         signin_btn: 'تسجيل الدخول أو إنشاء حساب', signin_sub: 'سجّل بحساب جوجل أو بالبريد لحفظ مواضعك وإعداداتك ومواظبتك ومزامنتها على كل أجهزتك.',
         name_first: 'اكتب اسمك أولًا.', local_sub: 'أو أنشئ ملفًا محليًا على هذا الجهاز فقط: اسمك ولونك وعدد أيام مواظبتك ومواضعك المحفوظة.',
         name_ph: 'اسمك', name_label: 'الاسم', color_label: 'اللون', create_profile: 'إنشاء الملف',
-        chip_streak: 'متتالية', chip_bm: 'مواضع محفوظة', streak_title: 'المواظبة — آخر ١٥ أسبوعًا', last_reading: 'آخر قراءة',
+        chip_streak: 'متتالية', chip_bm: 'مواضع محفوظة', streak_title: 'المواظبة، آخر ١٥ أسبوعًا', last_reading: 'آخر قراءة',
         del_profile: 'حذف الملف المحلي', local_file: 'الملف المحلي:', local_note: 'إزالته من هذا الجهاز؛ تبقى إعداداتك ومواضع قراءتك',
         footer_terms: 'الشروط والخصوصية',
         app_title: 'القرآن الكريم', app_tag: 'قراءة واستماع', loading: 'جارٍ التحميل…',
@@ -1975,7 +1975,7 @@ const STR = {
         echo_btn: 'Mosque echo', echo_stop: 'Stop the echo', echo_you: 'Your voice…', echo_reciter: 'The reciter…',
         pace_title: 'Pace balance', pace_close: "Your pace is close to the reciter's", pace_you: 'Your pace', pace_reciter: "The reciter's pace",
         pace_note: 'Estimated from listening time; recognizer latency included',
-        pace_faster: 'about {n}% faster than the reciter — tarteel loves calm', pace_slower: 'about {n}% slower than the reciter — a beautiful calm, keep it steady',
+        pace_faster: 'about {n}% faster than the reciter, tarteel loves calm', pace_slower: 'about {n}% slower than the reciter, a beautiful calm, keep it steady',
         daily_title: 'Clip of the day', daily_listen: 'Listen first', daily_recite: 'Recite from memory',
         story_link: 'Your story', story_title: 'Your Quran story', story_share: 'Share your card',
         story_hint: 'Everything here is computed on your device only; nothing is uploaded. Tap any line to show it on the card or hide it.',
@@ -1988,7 +1988,7 @@ const STR = {
         tasmee_players: 'Players', tasmee_start: 'Start the majlis', tasmee_player: 'Player',
         tasmee_listen: 'Recite from memory', tasmee_peek: 'Show the verse', tasmee_next: 'Next verse',
         tasmee_end: 'End the majlis', tasmee_winner: '{name} wins the longest streak: {n}',
-        tasmee_tie: 'A gracious tie — the majlis is shared', tasmee_record: 'Majlis record: {name} · {n}',
+        tasmee_tie: 'A gracious tie, the majlis is shared', tasmee_record: 'Majlis record: {name} · {n}',
         tasmee_pass: 'the turn passes', tasmee_wait: 'Picking a verse…', tasmee_again: 'New majlis',
         witness_link: 'Hifz witness', witness_title: 'Hifz witness', witness_pick: 'Pick the surah',
         witness_intro: 'The witness holds the phone while the memorizer recites the surah from memory; we listen the whole way through, then issue a certificate.',
@@ -2002,12 +2002,12 @@ const STR = {
         ijaza_intro: 'Every surah witnessed at 95%+ joins your chain. Complete all the surahs of a juz to earn its ijaza.',
         ijaza_surahs: 'surahs witnessed', ijaza_done: 'This juz ijaza is yours', ijaza_share: 'Share the ijaza',
         ijaza_progress: 'Your ijaza chain progress', ijaza_juz: 'Juz',
-        mirror_btn: 'Mirror: hear it right', mirror_stop: 'Stop listening', mirror_hint: 'Your missed words are shaded — hear them read:',
-        ladder_btn: 'Step ladder: build it word by word', ladder_step: 'Step', ladder_retry: 'retry this step', ladder_done: 'Top of the ladder — the whole verse',
+        mirror_btn: 'Mirror: hear it right', mirror_stop: 'Stop listening', mirror_hint: 'Your missed words are shaded, hear them read:',
+        ladder_btn: 'Step ladder: build it word by word', ladder_step: 'Step', ladder_retry: 'retry this step', ladder_done: 'Top of the ladder, the whole verse',
         travel_title: 'Travel companion', travel_btn: 'Pack my hifz offline', travel_ready_btn: 'Pack ready', travel_packing: 'Packing', travel_ready: 'Ready offline', travel_count: 'In the pack', travel_partial: 'Partially packed',
         bridge_done: 'You finished', bridge_next: 'Next', bridge_skip: 'Continue now',
         listen_title: 'Listening companion', listen_heard: 'Listened to', listen_empty: 'Play any verse to its end to start your listening khatma',
-        mode_q: 'How did you recite it?', mode_recall: 'From memory', mode_follow: 'Reading along', mode_recall_done: 'Saved: recalled from memory', mode_follow_done: 'Saved as reading along — it counts as fully mastered once you recite it from memory',
+        mode_q: 'How did you recite it?', mode_recall: 'From memory', mode_follow: 'Reading along', mode_recall_done: 'Saved: recalled from memory', mode_follow_done: 'Saved as reading along, it counts as fully mastered once you recite it from memory',
         night_title: 'Bedtime whisper', night_hint: 'The weakest verse in your memorization right now. Review it for 30 seconds before sleep.', night_open: 'Open',
         witr_open: 'Witr step', witr_title: 'The witr step', witr_hint: 'Three touches; each one dims the light a little more.', witr_look: 'Look at it', witr_listen: 'Listen to it', witr_recite: 'Recite it once', witr_seen: 'I saw it', witr_heard: 'I heard it', witr_night: 'Good night', witr_night_sub: 'May He fix it in your heart.',
         map_title: 'Mushaf map', map_open: 'Map', map_hint: 'Each square is a surah; it fills as you master its verses, and a gold frame means complete.', map_counts: 'Complete: {done} · Started: {started}',
@@ -2067,7 +2067,7 @@ const STR = {
         prayer_meta: 'Device time', next_prayer: 'Next prayer',
         err_prayer_title: 'Could not load prayer times', err_prayer_body: 'Prayer times did not arrive from the source. Check your internet connection, then try again.',
         pr_fajr: 'Fajr', pr_sunrise: 'Sunrise', pr_dhuhr: 'Dhuhr', pr_asr: 'Asr', pr_maghrib: 'Maghrib', pr_isha: 'Isha',
-         pt_method_title: 'Prayer calculation method',  pt_method_note: 'Default: Egyptian Authority. Pick your mosque’s method if it differs.',  pt_m_5: 'Egyptian Authority',  pt_m_3: 'Muslim World League',  pt_m_2: 'ISNA (North America)',  pt_m_1: 'Karachi University',  pt_m_4: 'Umm al-Qura',  pt_m_8: 'Gulf Region',  pt_m_13: 'Diyanet (Turkey)',  pt_m_15: 'Moonsighting Committee',  a11y_hour: 'Hour',  a11y_minute: 'Minute',  a11y_repeat_count: 'Number of times',  find_placeholder: 'Find a word', am: 'AM', pm: 'PM', nt_ayah_title: 'Verse of the day',  nt_ayah_body: 'A new verse is waiting for you. Open the app and read it.',  nt_wird_title: 'Your daily wird',  nt_wird_body: 'You have not finished today’s portion yet. Two minutes make a difference.',  nt_kahf_title: 'Surat Al-Kahf',  nt_kahf_body: 'Friday: time to read Surat Al-Kahf.',  nt_review_title: 'Review session',  nt_review_body: 'Verses to review: {n} — start today’s session before they fade.',  nt_night_title: 'A whisper before sleep',  nt_night_body: 'Tonight’s verse: {ref} — 30 seconds before sleep to fix it in memory.',  nt_pre_title: 'Prayer time is near',  nt_pre_body: '15 minutes until {prayer}.',  nt_adhan_title: '{prayer} adhan',  nt_adhan_body: 'It is time for {prayer}{place}.',  nt_unsupported: 'Notifications do not work in this version (in-app browser or an old build). Install the new build of the Quran app from the button below — it brings notifications and the adhan with sound, even when the app is closed.', pin_add: 'Pin surah {name} on the home screen', pin_remove: 'Remove surah {name} from pinned', rec_surah: 'Surah recitation', cd_in: 'in', cd_h: 'h', cd_and: 'and', cd_m: 'm', tomorrow: 'tomorrow',
+         pt_method_title: 'Prayer calculation method',  pt_method_note: 'Default: Egyptian Authority. Pick your mosque’s method if it differs.',  pt_m_5: 'Egyptian Authority',  pt_m_3: 'Muslim World League',  pt_m_2: 'ISNA (North America)',  pt_m_1: 'Karachi University',  pt_m_4: 'Umm al-Qura',  pt_m_8: 'Gulf Region',  pt_m_13: 'Diyanet (Turkey)',  pt_m_15: 'Moonsighting Committee',  a11y_hour: 'Hour',  a11y_minute: 'Minute',  a11y_repeat_count: 'Number of times',  find_placeholder: 'Find a word', am: 'AM', pm: 'PM', nt_ayah_title: 'Verse of the day',  nt_ayah_body: 'A new verse is waiting for you. Open the app and read it.',  nt_wird_title: 'Your daily wird',  nt_wird_body: 'You have not finished today’s portion yet. Two minutes make a difference.',  nt_kahf_title: 'Surat Al-Kahf',  nt_kahf_body: 'Friday: time to read Surat Al-Kahf.',  nt_review_title: 'Review session',  nt_review_body: 'Verses to review: {n} · start today’s session before they fade.',  nt_night_title: 'A whisper before sleep',  nt_night_body: 'Tonight’s verse: {ref} · 30 seconds before sleep to fix it in memory.',  nt_pre_title: 'Prayer time is near',  nt_pre_body: '15 minutes until {prayer}.',  nt_adhan_title: '{prayer} adhan',  nt_adhan_body: 'It is time for {prayer}{place}.',  nt_unsupported: 'Notifications do not work in this version (in-app browser or an old build). Install the new build of the Quran app from the button below, it brings notifications and the adhan with sound, even when the app is closed.', pin_add: 'Pin surah {name} on the home screen', pin_remove: 'Remove surah {name} from pinned', rec_surah: 'Surah recitation', cd_in: 'in', cd_h: 'h', cd_and: 'and', cd_m: 'm', tomorrow: 'tomorrow',
         qibla: 'Qibla', qibla_from_north: 'from north',
         qibla_note: 'The direction is calculated from your location toward the Kaaba. Point your phone toward the arrow when praying.',
         loc_fail: 'Could not determine your location', place_calc: 'Times calculated for', default_place: 'Default location (Egypt)',
@@ -2075,16 +2075,16 @@ const STR = {
         khat_plan: 'Khatma plan', khat_meta: 'Pick a duration and the app computes your daily portion from your reading place.', khat_custom: 'Starting-point options in your profile', toast_khat_started: 'Plan started, your daily portion is ready', khat_start_yours: 'Start your plan',
         khat_done: 'Khatma complete, praise be to God', khat_done_note: 'You reached the end of the Quran. You can start a new plan from your account.',
         khat_from: 'From surah', khat_to: 'to surah', wird_done_title: "Today's portion done, may God accept it", wird_today: 'Your daily portion',
-        khat_review: "Review today's portion", khat_read: 'Read the portion', khat_share: 'Share your progress', khat_share_text: "Today's wird: Surah {fs} Verse {fv} to Surah {ts} Verse {tv} — {pct}% of the khatma.", khat_share_done: "I finished today's wird: Surah {fs} Verse {fv} to Surah {ts} Verse {tv} — {pct}% of the khatma.", khat_end: 'End the plan', khat_daily: 'Daily portion:',
+        khat_review: "Review today's portion", khat_read: 'Read the portion', khat_share: 'Share your progress', khat_share_text: "Today's wird: Surah {fs} Verse {fv} to Surah {ts} Verse {tv} · {pct}% of the khatma.", khat_share_done: "I finished today's wird: Surah {fs} Verse {fv} to Surah {ts} Verse {tv} · {pct}% of the khatma.", khat_end: 'End the plan', khat_daily: 'Daily portion:',
         khat_done_pct: 'Done', khat_from_current: 'From your current place:', khat_from_start: 'From the start of the Quran', khat_approx: 'approx.',
         khat_duration: 'Duration', khat_duration_q: 'In how many days do you want to finish the Quran?', khat_start_point: 'Starting point', khat_start: 'Start the plan',
         prof_meta_google: 'Your data is synced with your account', prof_meta_local: 'Your profile is saved on this device only',
         sign_out: 'Sign out', prof_sync_note: 'Your places, settings and streak are synced with this account on all your devices',
-        err_sync_offline: 'No connection now — syncing needs internet. Try when the network is back.', err_signin: 'Sign-in did not complete. Try again.',
+        err_sync_offline: 'No connection now, syncing needs internet. Try when the network is back.', err_signin: 'Sign-in did not complete. Try again.',
         signin_btn: 'Sign in or create an account', signin_sub: 'Sign in with Google or email to save your places, settings and streak and sync them across your devices.',
         name_first: 'Write your name first.', local_sub: 'Or create a local profile on this device only: your name, color, streak days and saved places.',
         name_ph: 'Your name', name_label: 'Name', color_label: 'Color', create_profile: 'Create profile',
-        chip_streak: 'in a row', chip_bm: 'saved places', streak_title: 'Streak — last 15 weeks', last_reading: 'Last reading',
+        chip_streak: 'in a row', chip_bm: 'saved places', streak_title: 'Streak, last 15 weeks', last_reading: 'Last reading',
         del_profile: 'Delete local profile', local_file: 'Local profile:', local_note: 'Removes it from this device; your settings and reading places stay',
         footer_terms: 'Terms and privacy',
         app_title: 'The Holy Quran', app_tag: 'read and listen', loading: 'Loading…',
@@ -2150,7 +2150,7 @@ const STR = {
         echo_title: 'Échos du verset', echo_open: 'Début identique', echo_end: 'Fin identique', echo_none: 'Aucun verset enregistré sur cet appareil ne partage exactement son début ou sa fin.', echo_cov: 'Comparaison faite sur votre appareil, parmi les textes des sourates enregistrés.', 
         grade_q: 'Verset maîtrisé ?', grade_solid: 'Maîtrisé', grade_almost: 'Presque', grade_again: 'À refaire', badge_done: 'Mémorisée entièrement', surah_mastery: '{solid} sur {total} maîtrisés', notes_title: 'Mes notes', default_place: 'Emplacement par défaut (Égypte)', st_place_default: 'Emplacement par défaut (Égypte)', a11y_khatma_days: 'Durée de la khatma', a11y_khatma_start: 'Point de départ', a11y_tafsir_toggle: 'Afficher le bouton de tafsir', a11y_reciter: 'Récitateur', a11y_translation: 'Traduction', a11y_avatar_color: 'Couleur {n}', audio_approx: 'environ', prev_juz: 'Juz précédent', next_juz: 'Juz suivant', weekcard_khatma: 'Commencer une khatma d\'ici',
         note_title: 'Votre note sur le verset {n}', note_ph: 'Écris ta note ici…', note_save: 'Enregistrer', note_del: 'Supprimer la note', note_saved: 'Note enregistrée', note_deleted: 'Note supprimée', a11y_note_verse: 'Note sur le verset',
-        khat_share: 'Partager ta progression', khat_share_text: 'Wird du jour : de la sourate {fs}, verset {fv}, à la sourate {ts}, verset {tv} — {pct} % de la khatma.', khat_share_done: 'J\'ai terminé le wird du jour : de la sourate {fs}, verset {fv}, à la sourate {ts}, verset {tv} — {pct} % de la khatma.',
+        khat_share: 'Partager ta progression', khat_share_text: 'Wird du jour : de la sourate {fs}, verset {fv}, à la sourate {ts}, verset {tv} · {pct} % de la khatma.', khat_share_done: 'J\'ai terminé le wird du jour : de la sourate {fs}, verset {fv}, à la sourate {ts}, verset {tv} · {pct} % de la khatma.',
         plan_btn: 'Planifier une khatma de mémorisation', plan_active: 'Khatma de mémorisation', plan_change: 'Modifier', plan_stop: 'Arrêter le plan', plan_eta: 'Fin prévue', plan_done: 'Tu as mémorisé tout le Coran, qu\'Allah l\'accepte', plan_one: 'verset', plan_many: 'versets', plan_daily: 'par jour', khat_done_toast: 'Khatma terminée, louange à Dieu. Qu\'Allah accepte ta lecture.', wird_done_toast: 'MashaAllah, tu as terminé ton wird du jour.', khat_plan: 'Plan de khatma', khat_meta: 'Choisis une durée : l\'app calcule ton wird quotidien à partir de ta position de lecture.', khat_custom: 'Options de départ dans ton compte', khat_start_yours: 'Commencer ton plan', khat_done: 'Khatma terminée, louange à Dieu', khat_done_note: 'Tu as atteint la fin du Coran. Tu peux commencer un nouveau plan depuis ton compte.', khat_from: 'De la sourate', khat_to: 'à la sourate', wird_done_title: 'Wird du jour terminé, qu\'Allah l\'accepte', wird_today: 'Ton wird du jour', khat_review: 'Revoir le wird du jour', khat_read: 'Lire le wird', khat_end: 'Terminer le plan', khat_daily: 'Wird quotidien :', khat_done_pct: 'Accompli', khat_from_current: 'Depuis ta position actuelle :', khat_from_start: 'Depuis le début du Coran', khat_approx: 'environ.', khat_duration: 'Durée', khat_duration_q: 'En combien de jours veux-tu terminer le Coran ?', khat_start_point: 'Point de départ', khat_start: 'Commencer le plan', bm_verse: 'verset', khat_days_left: 'encore {n} jours', khat_days: '{n} jours', verses_n: '{n} versets',
         act_open: 'Calendrier', app_title: 'Le Saint Coran', cnt_surahs: 'sourates', cont_from: 'Reprendre à la sourate', cont_from_juz: 'Reprendre au juz', cont_from_page: 'Reprendre à la page', cont_reading: 'Reprendre la lecture', goal_done_surah: 'Sourate terminée ! Ensuite :', goal_open: 'Ouvrir', goal_start: 'Commencer la mémorisation aujourd\'hui', goal_title: 'Ton objectif du jour', harvest_btn: 'Partager ta récolte de la semaine', home_intro: 'Lis les sourates en écriture uthmanienne et écoute la récitation verset par verset. Le texte et la récitation viennent de l\'API Quran.com, récupérés à l\'ouverture d\'une sourate puis enregistrés sur ton appareil.', ijaza_juz: 'Juz', map_open: 'Carte', meter_of: 'sur', meter_title: 'Indicateur de maîtrise', meter_week: 'Cette semaine', name_first: 'Écris d\'abord ton nom.', name_label: 'Nom', name_ph: 'Ton nom', review_fading: 'Versets à revoir', review_forecast: 'S\'estompent dans 3 jours', review_title: 'Révise avant d\'oublier', stopped_at: 'Tu t\'es arrêté au verset', story_link: 'Ton histoire', streak_since: 'Série depuis', tasmee_link: 'Majlis de récitation',
         surah_word: 'sourate', hero_share: 'Partager le verset du jour', khat_day: '{n} jour', khat_day_left: 'encore {n} jour',
@@ -2185,7 +2185,7 @@ const STR = {
         echo_title: 'Ecos del versículo', echo_open: 'Comienzo idéntico', echo_end: 'Final idéntico', echo_none: 'Ningún versículo guardado en este dispositivo comparte su comienzo o final exacto.', echo_cov: 'La comparación se hace en tu dispositivo, entre los textos de suras guardados.', 
         grade_q: '¿Dominaste el versículo?', grade_solid: 'Dominado', grade_almost: 'Casi', grade_again: 'Otra vez', badge_done: 'Memorizada por completo', surah_mastery: '{solid} de {total} dominados', notes_title: 'Mis notas', default_place: 'Ubicación predeterminada (Egipto)', st_place_default: 'Ubicación predeterminada (Egipto)', a11y_khatma_days: 'Duración de la khatma', a11y_khatma_start: 'Punto de inicio', a11y_tafsir_toggle: 'Mostrar el botón de tafsir', a11y_reciter: 'Recitador', a11y_translation: 'Traducción', a11y_avatar_color: 'Color {n}', audio_approx: 'aprox.', prev_juz: 'Yuz anterior', next_juz: 'Yuz siguiente', weekcard_khatma: 'Comenzar una khatma desde aquí',
         note_title: 'Tu nota sobre el versículo {n}', note_ph: 'Escribe tu nota aquí…', note_save: 'Guardar', note_del: 'Eliminar nota', note_saved: 'Nota guardada', note_deleted: 'Nota eliminada', a11y_note_verse: 'Nota sobre el versículo',
-        khat_share: 'Comparte tu progreso', khat_share_text: 'Wird de hoy: de la sura {fs}, versículo {fv}, a la sura {ts}, versículo {tv} — {pct}% de la khatma.', khat_share_done: 'Terminé el wird de hoy: de la sura {fs}, versículo {fv}, a la sura {ts}, versículo {tv} — {pct}% de la khatma.',
+        khat_share: 'Comparte tu progreso', khat_share_text: 'Wird de hoy: de la sura {fs}, versículo {fv}, a la sura {ts}, versículo {tv} · {pct}% de la khatma.', khat_share_done: 'Terminé el wird de hoy: de la sura {fs}, versículo {fv}, a la sura {ts}, versículo {tv} · {pct}% de la khatma.',
         plan_btn: 'Planificar una khatma de memorización', plan_active: 'Khatma de memorización', plan_change: 'Cambiar', plan_stop: 'Detener el plan', plan_eta: 'Finalización prevista', plan_done: 'Has memorizado todo el Corán, que Dios lo acepte', plan_one: 'versículo', plan_many: 'versículos', plan_daily: 'al día', khat_done_toast: 'Khatma completada, alabado sea Dios. Que Dios acepte tu lectura.', wird_done_toast: 'MashaAllah, has terminado tu wird de hoy.', khat_plan: 'Plan de khatma', khat_meta: 'Elige una duración y la app calcula tu wird diario desde tu punto de lectura.', khat_custom: 'Opciones de inicio en tu cuenta', khat_start_yours: 'Empezar tu plan', khat_done: 'Khatma completada, alabado sea Dios', khat_done_note: 'Has llegado al final del Corán. Puedes empezar un plan nuevo desde tu cuenta.', khat_from: 'De la sura', khat_to: 'a la sura', wird_done_title: 'Wird de hoy completado, que Dios lo acepte', wird_today: 'Tu wird de hoy', khat_review: 'Repasar el wird de hoy', khat_read: 'Leer el wird', khat_end: 'Terminar el plan', khat_daily: 'Wird diario:', khat_done_pct: 'Completado', khat_from_current: 'Desde tu posición actual:', khat_from_start: 'Desde el principio del Corán', khat_approx: 'aprox.', khat_duration: 'Duración', khat_duration_q: '¿En cuántos días quieres terminar el Corán?', khat_start_point: 'Punto de inicio', khat_start: 'Empezar el plan', bm_verse: 'versículo', khat_days_left: 'quedan {n} días', khat_days: '{n} días', verses_n: '{n} versículos',
         act_open: 'Calendario', app_title: 'El Sagrado Corán', cnt_surahs: 'suras', cont_from: 'Continuar desde la sura', cont_from_juz: 'Continuar desde el yuz', cont_from_page: 'Continuar desde la página', cont_reading: 'Seguir leyendo', goal_done_surah: '¡Sura completada! Siguiente:', goal_open: 'Abrirla', goal_start: 'Empezar a memorizar hoy', goal_title: 'Tu objetivo de hoy', harvest_btn: 'Comparte tu cosecha de la semana', home_intro: 'Lee las suras en escritura otomana y escucha la recitación versículo a versículo. El texto y la recitación vienen de la API de Quran.com, se descargan al abrir una sura y se guardan en tu dispositivo.', ijaza_juz: 'Yuz', map_open: 'Mapa', meter_of: 'de', meter_title: 'Indicador de dominio', meter_week: 'Esta semana', name_first: 'Escribe tu nombre primero.', name_label: 'Nombre', name_ph: 'Tu nombre', review_fading: 'Versículos por repasar', review_forecast: 'Se difuminan en 3 días', review_title: 'Repasa antes de olvidar', stopped_at: 'Te detuviste en el versículo', story_link: 'Tu historia', streak_since: 'Racha desde', tasmee_link: 'Consejo de recitación',
         surah_word: 'sura', hero_share: 'Comparte el versículo del día', khat_day: '{n} día', khat_day_left: 'queda {n} día',
@@ -2220,7 +2220,7 @@ const STR = {
         echo_title: 'آیت کی مشابہت', echo_open: 'ایک جیسا آغاز', echo_end: 'ایک جیسا اختتام', echo_none: 'آپ کے ڈیوائس پر محفوظ کوئی آیت اس آیت کا عین آغاز یا اختتام نہیں بانٹتی۔', echo_cov: 'موازنہ آپ کے ڈیوائس پر محفوظ سورتوں کے متون میں ہوتا ہے۔', 
         grade_q: 'آیت یاد ہو گئی؟', grade_solid: 'مکمل', grade_almost: 'تقریباً', grade_again: 'دوبارہ', badge_done: 'مکمل حفظ', surah_mastery: '{total} میں سے {solid} مکمل', notes_title: 'میرے خیالات', default_place: 'پہلے سے طے شدہ مقام (مصر)', st_place_default: 'پہلے سے طے شدہ مقام (مصر)', a11y_khatma_days: 'ختمے کی مدت', a11y_khatma_start: 'نقطہ آغاز', a11y_tafsir_toggle: 'تفسیر کا بٹن دکھائیں', a11y_reciter: 'قارئ', a11y_translation: 'ترجمہ', a11y_avatar_color: 'رنگ {n}', audio_approx: 'تقریباً', prev_juz: 'پچھلا جز', next_juz: 'اگلا جز', weekcard_khatma: 'یہیں سے ختمہ شروع کریں',
         note_title: 'آیت {n} پر آپ کا خیال', note_ph: 'اپنا خیال یہاں لکھیں…', note_save: 'محفوظ کریں', note_del: 'خیال حذف کریں', note_saved: 'خیال محفوظ ہو گیا', note_deleted: 'خیال حذف ہو گیا', a11y_note_verse: 'آیت پر خیال',
-        khat_share: 'اپنی پیش رفت شیئر کریں', khat_share_text: 'آج کا ورد: سورۃ {fs} آیت {fv} سے سورۃ {ts} آیت {tv} تک — ختمے کا {pct}%', khat_share_done: 'آج کا ورد مکمل کیا: سورۃ {fs} آیت {fv} سے سورۃ {ts} آیت {tv} تک — ختمے کا {pct}%',
+        khat_share: 'اپنی پیش رفت شیئر کریں', khat_share_text: 'آج کا ورد: سورۃ {fs} آیت {fv} سے سورۃ {ts} آیت {tv} تک، ختمے کا {pct}%', khat_share_done: 'آج کا ورد مکمل کیا: سورۃ {fs} آیت {fv} سے سورۃ {ts} آیت {tv} تک، ختمے کا {pct}%',
         plan_btn: 'حفظ ختمہ کی منصوبہ بندی کریں', plan_active: 'حفظ ختمہ', plan_change: 'تبدیل کریں', plan_stop: 'منصوبہ ختم کریں', plan_eta: 'متوقع تکمیل', plan_done: 'آپ نے پورا قرآن حفظ کر لیا، اللہ قبول فرمائے', plan_one: 'آیت', plan_many: 'آیات', plan_daily: 'روزانہ', khat_done_toast: 'ختمہ مکمل ہوا، الحمدللہ۔ اللہ آپ کی قرأت قبول فرمائے۔', wird_done_toast: 'ماشاءاللہ، آپ نے آج کا ورد مکمل کیا۔', khat_plan: 'ختمہ کا منصوبہ', khat_meta: 'مدت منتخب کریں، ایپ آپ کے مطالعے کی جگہ سے روزانہ کا ورد شمار کر دے گی۔', khat_custom: 'شروعاتی اختیارات آپ کے اکاؤنٹ میں', khat_start_yours: 'اپنا منصوبہ شروع کریں', khat_done: 'ختمہ مکمل ہوا، الحمدللہ', khat_done_note: 'آپ قرآن کے آخر تک پہنچ گئے۔ آپ اپنے اکاؤنٹ سے نیا منصوبہ شروع کر سکتے ہیں۔', khat_from: 'شروع:', khat_to: 'اختتام:', wird_done_title: 'آج کا ورد مکمل، اللہ قبول فرمائے', wird_today: 'آپ کا آج کا ورد', khat_review: 'آج کا ورد دہرائیں', khat_read: 'ورد پڑھیں', khat_end: 'منصوبہ ختم کریں', khat_daily: 'روزانہ ورد:', khat_done_pct: 'مکمل', khat_from_current: 'آپ کی موجودہ جگہ سے:', khat_from_start: 'قرآن کے شروع سے', khat_approx: 'تقریباً۔', khat_duration: 'مدت', khat_duration_q: 'آپ کتنے دنوں میں قرآن مکمل کرنا چاہتے ہیں؟', khat_start_point: 'شروعاتی نقطہ', khat_start: 'منصوبہ شروع کریں', bm_verse: 'آیت', khat_days_left: '{n} دن باقی', khat_days: '{n} دن', verses_n: '{n} آیت',
         act_open: 'کیلنڈر', app_title: 'قرآن کریم', cnt_surahs: 'سورتیں', cont_from: 'سورت سے جاری رکھیں', cont_from_juz: 'پارے سے جاری رکھیں', cont_from_page: 'صفحے سے جاری رکھیں', cont_reading: 'پڑھنا جاری رکھیں', goal_done_surah: 'سورت مکمل! اگلی:', goal_open: 'کھولیں', goal_start: 'آج حفظ شروع کریں', goal_title: 'آج کا آپ کا ہدف', harvest_btn: 'اپنے ہفتے کی حاصل شیئر کریں', home_intro: 'سورتیں عثمانی رسم میں پڑھیں اور تلاوت آیت بہ آیت سنیں۔ متن اور تلاوت Quran.com کے API سے آتی ہیں، سورت کھولنے پر حاصل ہوتی ہیں اور پھر آپ کے آلے پر محفوظ رہتی ہیں۔', ijaza_juz: 'پارہ', map_open: 'نقشہ', meter_of: 'میں سے', meter_title: 'مہارت کا پیمانہ', meter_week: 'اس ہفتے', name_first: 'پہلے اپنا نام لکھیں۔', name_label: 'نام', name_ph: 'آپ کا نام', review_fading: 'دہرائی طلب آیات', review_forecast: '٣ دن میں مدھم ہو جائیں گی', review_title: 'بھولنے سے پہلے دہرائیں', stopped_at: 'آپ اس آیت پر رکے', story_link: 'آپ کی کہانی', streak_since: 'تسلسل از', tasmee_link: 'مجلسِ تسمیع',
         surah_word: 'سورت', hero_share: 'آج کی آیت شیئر کریں', khat_day: '{n} دن', khat_day_left: '{n} دن باقی',
@@ -2255,7 +2255,7 @@ const STR = {
         echo_title: 'Kemiripan ayat', echo_open: 'Pembuka identik', echo_end: 'Penutup identik', echo_none: 'Tidak ada ayat tersimpan di perangkat ini yang memiliki pembuka atau penutup yang sama persis.', echo_cov: 'Perbandingan dilakukan di perangkat Anda, pada teks surah yang tersimpan.', 
         grade_q: 'Ayat dikuasai?', grade_solid: 'Lancar', grade_almost: 'Hampir', grade_again: 'Ulangi', badge_done: 'Dihafal sepenuhnya', surah_mastery: '{solid} dari {total} dikuasai', notes_title: 'Catatanku', default_place: 'Lokasi default (Mesir)', st_place_default: 'Lokasi default (Mesir)', a11y_khatma_days: 'Durasi khatma', a11y_khatma_start: 'Titik awal', a11y_tafsir_toggle: 'Tampilkan tombol tafsir', a11y_reciter: 'Qari', a11y_translation: 'Terjemahan', a11y_avatar_color: 'Warna {n}', audio_approx: 'sekitar', prev_juz: 'Juz sebelumnya', next_juz: 'Juz berikutnya', weekcard_khatma: 'Mulai khatma dari sini',
         note_title: 'Catatanmu di ayat {n}', note_ph: 'Tulis catatanmu di sini…', note_save: 'Simpan', note_del: 'Hapus catatan', note_saved: 'Catatan tersimpan', note_deleted: 'Catatan dihapus', a11y_note_verse: 'Catatan di ayat',
-        khat_share: 'Bagikan kemajuan Anda', khat_share_text: 'Wird hari ini: dari surah {fs} ayat {fv} sampai surah {ts} ayat {tv} — {pct}% dari khatam.', khat_share_done: 'Saya sudah menyelesaikan wird hari ini: dari surah {fs} ayat {fv} sampai surah {ts} ayat {tv} — {pct}% dari khatam.',
+        khat_share: 'Bagikan kemajuan Anda', khat_share_text: 'Wird hari ini: dari surah {fs} ayat {fv} sampai surah {ts} ayat {tv} · {pct}% dari khatam.', khat_share_done: 'Saya sudah menyelesaikan wird hari ini: dari surah {fs} ayat {fv} sampai surah {ts} ayat {tv} · {pct}% dari khatam.',
         plan_btn: 'Rencanakan khatam hafalan', plan_active: 'Khatam hafalan', plan_change: 'Ubah', plan_stop: 'Hentikan rencana', plan_eta: 'Perkiraan selesai', plan_done: 'Anda telah menghafal seluruh Al-Qur\'an, semoga Allah menerimanya', plan_one: 'ayat', plan_many: 'ayat', plan_daily: 'per hari', khat_done_toast: 'Khatam selesai, alhamdulillah. Semoga Allah menerima bacaan Anda.', wird_done_toast: 'MasyaAllah, Anda sudah menyelesaikan wirid hari ini.', khat_plan: 'Rencana khatam', khat_meta: 'Pilih durasi, aplikasi menghitung wirid harian Anda dari posisi bacaan Anda.', khat_custom: 'Pilihan titik mulai di akun Anda', khat_start_yours: 'Mulai rencana Anda', khat_done: 'Khatam selesai, alhamdulillah', khat_done_note: 'Anda telah sampai di akhir Al-Qur\'an. Anda bisa memulai rencana baru dari akun Anda.', khat_from: 'Dari surah', khat_to: 'sampai surah', wird_done_title: 'Wirid hari ini selesai, semoga Allah menerimanya', wird_today: 'Wirid Anda hari ini', khat_review: 'Ulangi wirid hari ini', khat_read: 'Baca wirid', khat_end: 'Akhiri rencana', khat_daily: 'Wirid harian:', khat_done_pct: 'Selesai', khat_from_current: 'Dari posisi Anda sekarang:', khat_from_start: 'Dari awal Al-Qur\'an', khat_approx: 'sekitar.', khat_duration: 'Durasi', khat_duration_q: 'Dalam berapa hari Anda ingin menuntaskan Al-Qur\'an?', khat_start_point: 'Titik mulai', khat_start: 'Mulai rencana', bm_verse: 'ayat', khat_days_left: 'tersisa {n} hari', khat_days: '{n} hari', verses_n: '{n} ayat',
         act_open: 'Kalender', app_title: 'Al-Qur\'an Al-Karim', cnt_surahs: 'surah', cont_from: 'Lanjutkan dari surah', cont_from_juz: 'Lanjutkan dari juz', cont_from_page: 'Lanjutkan dari halaman', cont_reading: 'Lanjutkan membaca', goal_done_surah: 'Surah selesai! Berikutnya:', goal_open: 'Buka', goal_start: 'Mulai hafalan hari ini', goal_title: 'Target Anda hari ini', harvest_btn: 'Bagikan hasil mingguan Anda', home_intro: 'Baca surah dalam tulisan Utsmani dan dengarkan tilawah ayat demi ayat. Teks dan tilawah berasal dari API Quran.com, diambil saat surah dibuka lalu disimpan di perangkat Anda.', ijaza_juz: 'Juz', map_open: 'Peta', meter_of: 'dari', meter_title: 'Indikator penguasaan', meter_week: 'Minggu ini', name_first: 'Tulis nama Anda dulu.', name_label: 'Nama', name_ph: 'Nama Anda', review_fading: 'Ayat perlu diulang', review_forecast: 'Memudar dalam 3 hari', review_title: 'Ulangi sebelum lupa', stopped_at: 'Anda berhenti di ayat', story_link: 'Kisah Anda', streak_since: 'Rentetan sejak', tasmee_link: 'Majelis tasmi\'',
         surah_word: 'surah', hero_share: 'Bagikan ayat hari ini', khat_day: '{n} hari', khat_day_left: 'tersisa {n} hari',
@@ -2285,7 +2285,7 @@ const STR = {
         notify_ayah: 'Günün ayeti', notify_wird: 'Günlük vird hatırlatması', notify_prayer: 'Namaz vakitleri', notify_kahf: 'Kehf suresi hatırlatması',
         st_settings: 'Ayarlar',        st_settings_note: 'Hepsi cihazınızda saklanır',        st_reading: 'Okuma',        st_font: 'Ayet yazı boyutu',        st_tafsir_sec: 'Tefsir',        st_tafsir_btn: 'Surede tefsir düğmesi',
         search_results: 'Arama sonuçları',
-        khat_share: 'İlerlemeni paylaş', khat_share_text: 'Bugünün virdi: {fs} suresi {fv}. ayet – {ts} suresi {tv}. ayet — hatim ilerlemesi: %{pct}', khat_share_done: 'Bugünün virdini tamamladım: {fs} suresi {fv}. ayet – {ts} suresi {tv}. ayet — hatim ilerlemesi: %{pct}',
+        khat_share: 'İlerlemeni paylaş', khat_share_text: 'Bugünün virdi: {fs} suresi {fv}. ayet ,  {ts} suresi {tv}. ayet, hatim ilerlemesi: %{pct}', khat_share_done: 'Bugünün virdini tamamladım: {fs} suresi {fv}. ayet ,  {ts} suresi {tv}. ayet, hatim ilerlemesi: %{pct}',
         plan_btn: 'Hıfz hatmi planla', plan_active: 'Hıfz hatmi', plan_change: 'Değiştir', plan_stop: 'Planı durdur', plan_eta: 'Tahmini bitiş', plan_done: 'Kur\'an\'ın tamamını ezberledin, Allah kabul etsin', plan_one: 'ayet', plan_many: 'ayet', plan_daily: 'günlük', khat_done_toast: 'Hatim tamamlandı, elhamdülillah. Allah okumanı kabul etsin.', wird_done_toast: 'Maşallah, bugünkü virdini tamamladın.', khat_plan: 'Hatim planı', khat_meta: 'Bir süre seç; uygulama günlük virdini kaldığın yerden hesaplar.', khat_custom: 'Başlangıç seçenekleri hesabında', khat_start_yours: 'Planını başlat', khat_done: 'Hatim tamamlandı, elhamdülillah', khat_done_note: 'Kur\'an\'ın sonuna ulaştın. Hesabından yeni bir plan başlatabilirsin.', khat_from: 'Başlangıç:', khat_to: 'Bitiş:', wird_done_title: 'Bugünkü vird tamam, Allah kabul etsin', wird_today: 'Bugünkü virdin', khat_review: 'Bugünkü virdi gözden geçir', khat_read: 'Virdi oku', khat_end: 'Planı bitir', khat_daily: 'Günlük vird:', khat_done_pct: 'Tamamlandı', khat_from_current: 'Şu anki yerinden:', khat_from_start: 'Kur\'an\'ın başından', khat_approx: 'yaklaşık.', khat_duration: 'Süre', khat_duration_q: 'Kur\'an\'ı kaç günde bitirmek istiyorsun?', khat_start_point: 'Başlangıç noktası', khat_start: 'Planı başlat', bm_verse: 'ayet', khat_days_left: '{n} gün kaldı', khat_days: '{n} gün', verses_n: '{n} ayet',
         dw_title: 'Bugünün virdi', dw_goal: 'Günlük hedef', dw_of: '/', dw_done: 'Bugünkü virdini tamamladın, Allah kabul etsin', dw_listen: 'Bugün dinlenen: {n}', dw_min: 'dakika', week_dots: 'Son 7 gündeki devamlılığın',
         act_open: 'Takvim', app_title: 'Kur\'an-ı Kerim', cnt_surahs: 'sure', cont_from: 'Sureden devam et', cont_from_juz: 'Cüzden devam et', cont_from_page: 'Sayfadan devam et', cont_reading: 'Okumaya devam et', dawn_kicker: 'Sabah ışığı', goal_done_surah: 'Sure tamam! Sıradaki:', goal_open: 'Aç', goal_start: 'Bugün ezberlemeye başla', goal_title: 'Bugünkü hedefin', harvest_btn: 'Haftalık hasılatını paylaş', home_intro: 'Sureleri Osmanlı hattında oku, tilaveti ayet ayet dinle. Metin ve tilavet Quran.com API\'sinden gelir; sure açılınca indirilir ve sonra cihazında saklanır.', ijaza_juz: 'Cüz', map_open: 'Harita', meter_of: '/', meter_title: 'Ustalık göstergesi', meter_week: 'Bu hafta', name_first: 'Önce adını yaz.', name_label: 'Ad', name_ph: 'Adın', review_fading: 'Tekrar gereken ayetler', review_forecast: '3 gün içinde soluklaşır', review_title: 'Unutmadan tekrar et', stopped_at: 'Kaldığın ayet', story_link: 'Hikâyen', streak_since: 'Kesintisiz', tasmee_link: 'Tasmi meclisi', tadabbur_open: 'Tefekkür ayeti',
@@ -2316,7 +2316,7 @@ const STR = {
         notify_ayah: 'আজকের আয়াত', notify_wird: 'দৈনিক ওয়িরদ রিমাইন্ডার', notify_prayer: 'সালাতের সময়', notify_kahf: 'সূরা আল-কাহফ রিমাইন্ডার',
         st_settings: 'সেটিংস',        st_settings_note: 'সব আপনার ডিভাইসে সংরক্ষিত',        st_reading: 'পড়া',        st_font: 'আয়াতের ফন্ট সাইজ',        st_tafsir_sec: 'তাফসীর',        st_tafsir_btn: 'সূরায় তাফসীর বোতাম',
         search_results: 'অনুসন্ধানের ফলাফল',
-        khat_share: 'আপনার অগ্রগতি শেয়ার করুন', khat_share_text: 'আজকের ওয়ার্দ: সূরা {fs} আয়াত {fv} থেকে সূরা {ts} আয়াত {tv} পর্যন্ত — খতমের {pct}%', khat_share_done: 'আজকের ওয়ার্দ সম্পন্ন করেছি: সূরা {fs} আয়াত {fv} থেকে সূরা {ts} আয়াত {tv} পর্যন্ত — খতমের {pct}%',
+        khat_share: 'আপনার অগ্রগতি শেয়ার করুন', khat_share_text: 'আজকের ওয়ার্দ: সূরা {fs} আয়াত {fv} থেকে সূরা {ts} আয়াত {tv} পর্যন্ত, খতমের {pct}%', khat_share_done: 'আজকের ওয়ার্দ সম্পন্ন করেছি: সূরা {fs} আয়াত {fv} থেকে সূরা {ts} আয়াত {tv} পর্যন্ত, খতমের {pct}%',
         plan_btn: 'হিফজ খতমের পরিকল্পনা করুন', plan_active: 'হিফজ খতম', plan_change: 'পরিবর্তন', plan_stop: 'পরিকল্পনা বন্ধ করুন', plan_eta: 'সমাপ্তির সম্ভাব্য সময়', plan_done: 'আপনি পুরো কুরআন মুখস্থ করেছেন, আল্লাহ কবুল করুন', plan_one: 'আয়াত', plan_many: 'আয়াত', plan_daily: 'প্রতিদিন', khat_done_toast: 'খতম সম্পন্ন, আলহামদুলিল্লাহ। আল্লাহ আপনার তিলাওয়াত কবুল করুন।', wird_done_toast: 'মাশাআল্লাহ, আজকের ওয়ার্দ সম্পন্ন করেছেন।', khat_plan: 'খতমের পরিকল্পনা', khat_meta: 'সময় বেছে নিন, অ্যাপ আপনার পড়ার জায়গা থেকে দৈনিক ওয়ার্দ হিসাব করবে।', khat_custom: 'শুরুর অপশন আপনার অ্যাকাউন্টে', khat_start_yours: 'আপনার পরিকল্পনা শুরু করুন', khat_done: 'খতম সম্পন্ন, আলহামদুলিল্লাহ', khat_done_note: 'আপনি কুরআনের শেষে পৌঁছেছেন। অ্যাকাউন্ট থেকে নতুন পরিকল্পনা শুরু করতে পারেন।', khat_from: 'শুরু:', khat_to: 'শেষ:', wird_done_title: 'আজকের ওয়ার্দ সম্পন্ন, আল্লাহ কবুল করুন', wird_today: 'আজকের আপনার ওয়ার্দ', khat_review: 'আজকের ওয়ার্দ আবার পড়ুন', khat_read: 'ওয়ার্দ পড়ুন', khat_end: 'পরিকল্পনা শেষ করুন', khat_daily: 'দৈনিক ওয়ার্দ:', khat_done_pct: 'সম্পন্ন', khat_from_current: 'আপনার বর্তমান জায়গা থেকে:', khat_from_start: 'কুরআনের শুরু থেকে', khat_approx: 'প্রায়।', khat_duration: 'সময়', khat_duration_q: 'কত দিনে কুরআন শেষ করতে চান?', khat_start_point: 'শুরুর স্থান', khat_start: 'পরিকল্পনা শুরু করুন', bm_verse: 'আয়াত', khat_days_left: '{n} দিন বাকি', khat_days: '{n} দিন', verses_n: '{n} আয়াত',
         dw_title: 'আজকের ওয়ার্দ', dw_goal: 'আজকের লক্ষ্য', dw_of: '/', dw_done: 'আজকের ওয়ার্দ সম্পন্ন, আল্লাহ কবুল করুন', dw_listen: 'আজ শোনা: {n}', dw_min: 'মিনিট', week_dots: 'গত ৭ দিনে আপনার নিয়মিততা',
         act_open: 'ক্যালেন্ডার', app_title: 'আল-কুরআনুল কারীম', cnt_surahs: 'সূরা', cont_from: 'সূরা থেকে চালিয়ে যান', cont_from_juz: 'জুজ থেকে চালিয়ে যান', cont_from_page: 'পৃষ্ঠা থেকে চালিয়ে যান', cont_reading: 'পড়া চালিয়ে যান', dawn_kicker: 'সকালের আলো', goal_done_surah: 'সূরা সম্পূর্ণ! পরেরটি:', goal_open: 'খুলুন', goal_start: 'আজ হিফজ শুরু করুন', goal_title: 'আজকের আপনার লক্ষ্য', harvest_btn: 'সপ্তাহের অর্জন শেয়ার করুন', home_intro: 'সূরাগুলো উসমানি লিপিতে পড়ুন এবং আয়াত ধরে ধরে তিলাওয়াত শুনুন। লেখা ও তিলাওয়াত Quran.com API থেকে আসে, সূরা খোলার সময় আনা হয় এবং পরে আপনার ডিভাইসে সংরক্ষিত থাকে।', ijaza_juz: 'জুজ', map_open: 'মানচিত্র', meter_of: '/', meter_title: 'দক্ষতার সূচক', meter_week: 'এই সপ্তাহে', name_first: 'আগে আপনার নাম লিখুন।', name_label: 'নাম', name_ph: 'আপনার নাম', review_fading: 'পুনরাবৃত্তি দরকার এমন আয়াত', review_forecast: '৩ দিনে ম্লান হয়ে যাবে', review_title: 'ভুলে যাওয়ার আগে পুনরাবৃত্তি করুন', stopped_at: 'আপনি এই আয়াতে থেমেছিলেন', story_link: 'আপনার গল্প', streak_since: 'ধারাবাহিকতা', tasmee_link: 'তাসমি মজলিস', tadabbur_open: 'তাদাব্বুরের আয়াত',
@@ -2347,12 +2347,12 @@ const STR = {
         notify_ayah: 'Аят дня', notify_wird: 'Напоминание о дневном вирде', notify_prayer: 'Время намаза', notify_kahf: 'Напоминание о суре Аль-Кахф',
         st_settings: 'Настройки',        st_settings_note: 'Всё сохраняется на вашем устройстве',        st_reading: 'Чтение',        st_font: 'Размер шрифта аятов',        st_tafsir_sec: 'Тафсир',        st_tafsir_btn: 'Кнопка тафсира в суре',
         search_results: 'Результаты поиска',
-        khat_share: 'Поделиться прогрессом', khat_share_text: 'Вирд на сегодня: с суры {fs}, аят {fv}, по суру {ts}, аят {tv} — {pct} % хатма.', khat_share_done: 'Я выполнил вирд на сегодня: с суры {fs}, аят {fv}, по суру {ts}, аят {tv} — {pct} % хатма.',
-        plan_btn: 'Спланировать хатм заучивания', plan_active: 'Хатм заучивания', plan_change: 'Изменить', plan_stop: 'Остановить план', plan_eta: 'Ожидаемое завершение', plan_done: 'Ты выучил весь Коран, пусть Аллах примет', plan_one: 'аят', plan_many: 'аятов', plan_daily: 'в день', khat_done_toast: 'Хатм завершён, хвала Аллаху. Пусть Аллах примет твоё чтение.', wird_done_toast: 'МашаАллах, ты выполнил вирд на сегодня.', khat_plan: 'План хатма', khat_meta: 'Выбери срок — приложение рассчитает дневной вирд от места чтения.', khat_custom: 'Варианты начала в твоём аккаунте', khat_start_yours: 'Начать свой план', khat_done: 'Хатм завершён, хвала Аллаху', khat_done_note: 'Ты дошёл до конца Корана. Можно начать новый план в аккаунте.', khat_from: 'С суры', khat_to: 'по суру', wird_done_title: 'Вирд на сегодня выполнен, пусть Аллах примет', wird_today: 'Твой вирд на сегодня', khat_review: 'Повторить вирд на сегодня', khat_read: 'Читать вирд', khat_end: 'Завершить план', khat_daily: 'Дневной вирд:', khat_done_pct: 'Выполнено', khat_from_current: 'С текущего места:', khat_from_start: 'С начала Корана', khat_approx: 'примерно.', khat_duration: 'Срок', khat_duration_q: 'За сколько дней хочешь завершить Коран?', khat_start_point: 'Начальная точка', khat_start: 'Начать план', bm_verse: 'аят', khat_days_left: 'осталось {n} дн.', khat_days: '{n} дн.', verses_n: '{n} аятов',
+        khat_share: 'Поделиться прогрессом', khat_share_text: 'Вирд на сегодня: с суры {fs}, аят {fv}, по суру {ts}, аят {tv} · {pct} % хатма.', khat_share_done: 'Я выполнил вирд на сегодня: с суры {fs}, аят {fv}, по суру {ts}, аят {tv} · {pct} % хатма.',
+        plan_btn: 'Спланировать хатм заучивания', plan_active: 'Хатм заучивания', plan_change: 'Изменить', plan_stop: 'Остановить план', plan_eta: 'Ожидаемое завершение', plan_done: 'Ты выучил весь Коран, пусть Аллах примет', plan_one: 'аят', plan_many: 'аятов', plan_daily: 'в день', khat_done_toast: 'Хатм завершён, хвала Аллаху. Пусть Аллах примет твоё чтение.', wird_done_toast: 'МашаАллах, ты выполнил вирд на сегодня.', khat_plan: 'План хатма', khat_meta: 'Выбери срок, приложение рассчитает дневной вирд от места чтения.', khat_custom: 'Варианты начала в твоём аккаунте', khat_start_yours: 'Начать свой план', khat_done: 'Хатм завершён, хвала Аллаху', khat_done_note: 'Ты дошёл до конца Корана. Можно начать новый план в аккаунте.', khat_from: 'С суры', khat_to: 'по суру', wird_done_title: 'Вирд на сегодня выполнен, пусть Аллах примет', wird_today: 'Твой вирд на сегодня', khat_review: 'Повторить вирд на сегодня', khat_read: 'Читать вирд', khat_end: 'Завершить план', khat_daily: 'Дневной вирд:', khat_done_pct: 'Выполнено', khat_from_current: 'С текущего места:', khat_from_start: 'С начала Корана', khat_approx: 'примерно.', khat_duration: 'Срок', khat_duration_q: 'За сколько дней хочешь завершить Коран?', khat_start_point: 'Начальная точка', khat_start: 'Начать план', bm_verse: 'аят', khat_days_left: 'осталось {n} дн.', khat_days: '{n} дн.', verses_n: '{n} аятов',
         dw_title: 'Вирд на сегодня', dw_goal: 'Цель на день', dw_of: 'из', dw_done: 'Вирд на сегодня выполнен, пусть Аллах примет', dw_listen: 'Прослушано сегодня: {n}', dw_min: 'мин', week_dots: 'Твоя регулярность за 7 дней',
         act_open: 'Календарь', app_title: 'Священный Коран', cnt_surahs: 'сур', cont_from: 'Продолжить с суры', cont_from_juz: 'Продолжить с джуза', cont_from_page: 'Продолжить со страницы', cont_reading: 'Продолжить чтение', dawn_kicker: 'Утренний свет', goal_done_surah: 'Сура завершена! Следующая:', goal_open: 'Открыть', goal_start: 'Начать заучивание сегодня', goal_title: 'Твоя цель на сегодня', harvest_btn: 'Поделиться итогами недели', home_intro: 'Читай суры в османской графике и слушай чтение аят за аятом. Текст и чтение приходят из API Quran.com, загружаются при открытии суры и сохраняются на твоём устройстве.', ijaza_juz: 'Джуз', map_open: 'Карта', meter_of: 'из', meter_title: 'Показатель освоения', meter_week: 'На этой неделе', name_first: 'Сначала напиши своё имя.', name_label: 'Имя', name_ph: 'Твоё имя', review_fading: 'Аяты для повторения', review_forecast: 'Потускнеют через 3 дня', review_title: 'Повтори, пока не забыл', stopped_at: 'Ты остановился на аяте', story_link: 'Твоя история', streak_since: 'Серия с', tasmee_link: 'Маджлис тасми', tadabbur_open: 'Аят для размышления',
         surah_word: 'сура', hero_share: 'Поделиться аятом дня', khat_day: '{n} день', khat_day_left: 'остался {n} день',
-        pr_fajr: 'Фаджр', pr_sunrise: 'Восход', pr_dhuhr: 'Зухр', pr_asr: 'Аср', pr_maghrib: 'Магриб', pr_isha: 'Иша', daily_title: 'Отрезок дня', daily_listen: 'Сначала послушай', daily_recite: 'Прочти по памяти', daily_done: 'Отрезок дня выполнен', daily_share: 'Поделись серией', daily_share_text: 'Моя серия ежедневных отрывков Корана:', next_prayer: 'Следующий намаз', prayer_meta: 'По времени устройства', prayer_times: 'Время намазов', tomorrow: 'завтра', qibla: 'Кибла', tree_title: 'Дерево заучивания', tree_hint: 'Каждый освоенный аят — лист, каждая завершённая сура — плод. Твоё дерево растёт вместе с тобой.', tree_empty: 'Выучи первый аят, и твоё дерево прорастёт', shade_title: 'Увядшая тень', shade_hint: 'Аяты, не повторявшиеся три дня, бросают тень на дерево, пока ты не польёшь их, читая по памяти.', shade_btn: 'Полей дерево своим голосом', shade_mini: 'Увядшая тень · {count}', seed_btn: 'Начать заучивать', seed_line: 'Твой самый прослушиваемый аят на этой неделе: {ref}', listen_title: 'Спутник слушания', listen_heard: 'Прослушано', listen_empty: 'Прослушай любой аят до конца, чтобы начать хатм слушания', majlis_line: 'Твой маджлис на этой неделе был с {surah}, голосом {reciter}', witr_open: 'Шаг витра', act_count: 'Активные дни', weekcard_title: 'Твоя неделя', weekcard_solid: 'из них освоено', weekcard_practiced: 'Отработанные аяты', weekcard_listened: 'Прослушанные аяты', weekcard_khatma: 'Начать хатм отсюда', weekcard_share: 'Поделиться карточкой', night_title: 'Шёпот перед сном', night_hint: 'Самый слабый аят в твоём заучивании. Повтори его 30 секунд перед сном.', night_open: 'Открыть', pray_review_title: 'Повтори его в намазе', pray_review_hint: 'Читай его в сунне или кыяме, чтобы закрепить в памяти', pray_review_verses: 'аяты', pray_review_open: 'Открыть', cd_in: 'через', cd_h: 'ч', cd_m: 'мин', cd_and: 'и', am: 'AM', pm: 'PM',
+        pr_fajr: 'Фаджр', pr_sunrise: 'Восход', pr_dhuhr: 'Зухр', pr_asr: 'Аср', pr_maghrib: 'Магриб', pr_isha: 'Иша', daily_title: 'Отрезок дня', daily_listen: 'Сначала послушай', daily_recite: 'Прочти по памяти', daily_done: 'Отрезок дня выполнен', daily_share: 'Поделись серией', daily_share_text: 'Моя серия ежедневных отрывков Корана:', next_prayer: 'Следующий намаз', prayer_meta: 'По времени устройства', prayer_times: 'Время намазов', tomorrow: 'завтра', qibla: 'Кибла', tree_title: 'Дерево заучивания', tree_hint: 'Каждый освоенный аят, лист, каждая завершённая сура, плод. Твоё дерево растёт вместе с тобой.', tree_empty: 'Выучи первый аят, и твоё дерево прорастёт', shade_title: 'Увядшая тень', shade_hint: 'Аяты, не повторявшиеся три дня, бросают тень на дерево, пока ты не польёшь их, читая по памяти.', shade_btn: 'Полей дерево своим голосом', shade_mini: 'Увядшая тень · {count}', seed_btn: 'Начать заучивать', seed_line: 'Твой самый прослушиваемый аят на этой неделе: {ref}', listen_title: 'Спутник слушания', listen_heard: 'Прослушано', listen_empty: 'Прослушай любой аят до конца, чтобы начать хатм слушания', majlis_line: 'Твой маджлис на этой неделе был с {surah}, голосом {reciter}', witr_open: 'Шаг витра', act_count: 'Активные дни', weekcard_title: 'Твоя неделя', weekcard_solid: 'из них освоено', weekcard_practiced: 'Отработанные аяты', weekcard_listened: 'Прослушанные аяты', weekcard_khatma: 'Начать хатм отсюда', weekcard_share: 'Поделиться карточкой', night_title: 'Шёпот перед сном', night_hint: 'Самый слабый аят в твоём заучивании. Повтори его 30 секунд перед сном.', night_open: 'Открыть', pray_review_title: 'Повтори его в намазе', pray_review_hint: 'Читай его в сунне или кыяме, чтобы закрепить в памяти', pray_review_verses: 'аяты', pray_review_open: 'Открыть', cd_in: 'через', cd_h: 'ч', cd_m: 'мин', cd_and: 'и', am: 'AM', pm: 'PM',
         streak_row: '{n} дней подряд',
     },
     de: {
@@ -2378,7 +2378,7 @@ const STR = {
         notify_ayah: 'Vers des Tages', notify_wird: 'Tägliche Wird-Erinnerung', notify_prayer: 'Gebetszeiten', notify_kahf: 'Sure-Al-Kahf-Erinnerung',
         st_settings: 'Einstellungen',        st_settings_note: 'Alles wird auf deinem Gerät gespeichert',        st_reading: 'Lesen',        st_font: 'Schriftgröße der Verse',        st_tafsir_sec: 'Tafsir',        st_tafsir_btn: 'Tafsir-Button in der Sure',
         search_results: 'Suchergebnisse',
-        khat_share: 'Fortschritt teilen', khat_share_text: 'Heutiger Wird: von Sure {fs}, Vers {fv}, bis Sure {ts}, Vers {tv} — {pct} % der Khatma.', khat_share_done: 'Ich habe den Wird von heute beendet: von Sure {fs}, Vers {fv}, bis Sure {ts}, Vers {tv} — {pct} % der Khatma.',
+        khat_share: 'Fortschritt teilen', khat_share_text: 'Heutiger Wird: von Sure {fs}, Vers {fv}, bis Sure {ts}, Vers {tv} · {pct} % der Khatma.', khat_share_done: 'Ich habe den Wird von heute beendet: von Sure {fs}, Vers {fv}, bis Sure {ts}, Vers {tv} · {pct} % der Khatma.',
         plan_btn: 'Auswendiglern-Khatma planen', plan_active: 'Auswendiglern-Khatma', plan_change: 'Ändern', plan_stop: 'Plan beenden', plan_eta: 'Voraussichtlicher Abschluss', plan_done: 'Du hast den ganzen Koran auswendig gelernt, möge Allah es annehmen', plan_one: 'Vers', plan_many: 'Verse', plan_daily: 'pro Tag', khat_done_toast: 'Khatma abgeschlossen, alhamdulillah. Möge Allah deine Rezitation annehmen.', wird_done_toast: 'MaschaAllah, du hast deinen heutigen Wird abgeschlossen.', khat_plan: 'Khatma-Plan', khat_meta: 'Wähle einen Zeitraum, die App berechnet deinen täglichen Wird ab deiner Leseposition.', khat_custom: 'Startoptionen in deinem Konto', khat_start_yours: 'Eigenen Plan starten', khat_done: 'Khatma abgeschlossen, alhamdulillah', khat_done_note: 'Du hast das Ende des Korans erreicht. Du kannst in deinem Konto einen neuen Plan starten.', khat_from: 'Von Sure', khat_to: 'bis Sure', wird_done_title: 'Heutiger Wird abgeschlossen, möge Allah ihn annehmen', wird_today: 'Dein heutiger Wird', khat_review: 'Heutigen Wird wiederholen', khat_read: 'Wird lesen', khat_end: 'Plan beenden', khat_daily: 'Täglicher Wird:', khat_done_pct: 'Abgeschlossen', khat_from_current: 'Ab deiner aktuellen Position:', khat_from_start: 'Vom Anfang des Korans', khat_approx: 'ca.', khat_duration: 'Zeitraum', khat_duration_q: 'In wie vielen Tagen möchtest du den Koran abschließen?', khat_start_point: 'Startpunkt', khat_start: 'Plan starten', bm_verse: 'Vers', khat_days_left: 'noch {n} Tage', khat_days: '{n} Tage', verses_n: '{n} Verse',
         dw_title: 'Heutiger Wird', dw_goal: 'Tagesziel', dw_of: '/', dw_done: 'Heutigen Wird abgeschlossen, möge Allah ihn annehmen', dw_listen: 'Heute gehört: {n}', dw_min: 'Min.', week_dots: 'Deine Beständigkeit der letzten 7 Tage',
         act_open: 'Kalender', app_title: 'Der Heilige Koran', cnt_surahs: 'Suren', cont_from: 'Weiter ab Sure', cont_from_juz: 'Weiter ab Dschuz', cont_from_page: 'Weiter ab Seite', cont_reading: 'Weiterlesen', dawn_kicker: 'Morgenlicht', goal_done_surah: 'Sure geschafft! Als Nächstes:', goal_open: 'Öffnen', goal_start: 'Heute mit dem Auswendiglernen beginnen', goal_title: 'Dein Ziel für heute', harvest_btn: 'Teile deine Wochenbilanz', home_intro: 'Lies die Suren in uthmanischer Schrift und höre die Rezitation Vers für Vers. Text und Rezitation kommen von der Quran.com-API, werden beim Öffnen einer Sure geladen und danach auf deinem Gerät gespeichert.', ijaza_juz: 'Dschuz', map_open: 'Karte', meter_of: 'von', meter_title: 'Beherrschungsanzeige', meter_week: 'Diese Woche', name_first: 'Schreib zuerst deinen Namen.', name_label: 'Name', name_ph: 'Dein Name', review_fading: 'Verse zum Wiederholen', review_forecast: 'Verblassen in 3 Tagen', review_title: 'Wiederhole, bevor du vergisst', stopped_at: 'Du bist bei diesem Vers stehen geblieben', story_link: 'Deine Geschichte', streak_since: 'Serie seit', tasmee_link: 'Rezitations-Madschlis', tadabbur_open: 'Vers zum Nachdenken',
@@ -2409,7 +2409,7 @@ const STR = {
         notify_ayah: 'آیه روز', notify_wird: 'یادآور ورد روزانه', notify_prayer: 'اوقات نماز', notify_kahf: 'یادآور سوره کهف',
         st_settings: 'تنظیمات',        st_settings_note: 'همه روی دستگاه شما ذخیره می‌شود',        st_reading: 'خواندن',        st_font: 'اندازه قلم آیات',        st_tafsir_sec: 'تفسیر',        st_tafsir_btn: 'دکمه تفسیر در سوره',
         search_results: 'نتایج جستجو',
-        khat_share: 'پیشرفت خود را به اشتراک بگذارید', khat_share_text: 'ورد امروز: از سوره {fs} آیه {fv} تا سوره {ts} آیه {tv} — {pct}٪ از ختم', khat_share_done: 'ورد امروز را کامل کردم: از سوره {fs} آیه {fv} تا سوره {ts} آیه {tv} — {pct}٪ از ختم',
+        khat_share: 'پیشرفت خود را به اشتراک بگذارید', khat_share_text: 'ورد امروز: از سوره {fs} آیه {fv} تا سوره {ts} آیه {tv} · {pct}٪ از ختم', khat_share_done: 'ورد امروز را کامل کردم: از سوره {fs} آیه {fv} تا سوره {ts} آیه {tv} · {pct}٪ از ختم',
         plan_btn: 'برنامه‌ریزی ختم حفظ', plan_active: 'ختم حفظ', plan_change: 'تغییر', plan_stop: 'پایان برنامه', plan_eta: 'پایان تقریبی', plan_done: 'کل قرآن را حفظ کردی، خدا قبول کند', plan_one: 'آیه', plan_many: 'آیه', plan_daily: 'در روز', khat_done_toast: 'ختم کامل شد، الحمدلله. خدا قرائتت را قبول کند.', wird_done_toast: 'ماشاءالله، ورد امروزت را کامل کردی.', khat_plan: 'برنامه ختم', khat_meta: 'یک مدت انتخاب کن، برنامه ورد روزانه‌ات را از محل مطالعه‌ات حساب می‌کند.', khat_custom: 'گزینه‌های شروع در حساب توست', khat_start_yours: 'برنامه‌ات را شروع کن', khat_done: 'ختم کامل شد، الحمدلله', khat_done_note: 'به پایان قرآن رسیدی. می‌توانی از حسابت برنامه تازه‌ای شروع کنی.', khat_from: 'از سوره', khat_to: 'تا سوره', wird_done_title: 'ورد امروز کامل شد، خدا قبول کند', wird_today: 'ورد امروزت', khat_review: 'مرور ورد امروز', khat_read: 'خواندن ورد', khat_end: 'پایان برنامه', khat_daily: 'ورد روزانه:', khat_done_pct: 'کامل شده', khat_from_current: 'از جای فعلی‌ات:', khat_from_start: 'از آغاز قرآن', khat_approx: 'حدوداً.', khat_duration: 'مدت', khat_duration_q: 'قرآن را در چند روز می‌خواهی تمام کنی؟', khat_start_point: 'نقطه شروع', khat_start: 'شروع برنامه', bm_verse: 'آیه', khat_days_left: '{n} روز مانده', khat_days: '{n} روز', verses_n: '{n} آیه',
         dw_title: 'ورد امروز', dw_goal: 'هدف امروز', dw_of: 'از', dw_done: 'ورد امروز کامل شد، خدا قبول کند', dw_listen: 'شنیده‌شده امروز: {n}', dw_min: 'دقیقه', week_dots: 'پیوستگی‌ات در ۷ روز گذشته',
         act_open: 'تقویم', app_title: 'قرآن کریم', cnt_surahs: 'سوره', cont_from: 'ادامه از سوره', cont_from_juz: 'ادامه از جزء', cont_from_page: 'ادامه از صفحه', cont_reading: 'ادامه خواندن', dawn_kicker: 'نور صبح', goal_done_surah: 'سوره کامل شد! بعدی:', goal_open: 'باز کن', goal_start: 'امروز حفظ را شروع کن', goal_title: 'هدف امروزت', harvest_btn: 'دستاورد هفته را به اشتراک بگذار', home_intro: 'سوره‌ها را به رسم عثمانی بخوان و تلاوت را آیه به آیه بشنو. متن و تلاوت از API قرآن.com می‌آید، هنگام باز کردن سوره گرفته می‌شود و بعد روی دستگاهت ذخیره می‌ماند.', ijaza_juz: 'جزء', map_open: 'نقشه', meter_of: 'از', meter_title: 'شاخص تسلط', meter_week: 'این هفته', name_first: 'اول نامت را بنویس.', name_label: 'نام', name_ph: 'نام تو', review_fading: 'آیات نیازمند مرور', review_forecast: 'تا ۳ روز کم‌رنگ می‌شوند', review_title: 'پیش از فراموشی مرور کن', stopped_at: 'در این آیه متوقف شدی', story_link: 'داستان تو', streak_since: 'پیوستگی از', tasmee_link: 'مجلس تسمیع', tadabbur_open: 'آیه برای تدبر',
@@ -2440,7 +2440,7 @@ const STR = {
         notify_ayah: 'Ayat hari ini', notify_wird: 'Peringatan wird harian', notify_prayer: 'Waktu solat', notify_kahf: 'Peringatan surah Al-Kahf',
         st_settings: 'Tetapan',        st_settings_note: 'Semua disimpan pada peranti anda',        st_reading: 'Bacaan',        st_font: 'Saiz fon ayat',        st_tafsir_sec: 'Tafsir',        st_tafsir_btn: 'Butang tafsir dalam surah',
         search_results: 'Hasil carian',
-        khat_share: 'Kongsi kemajuan anda', khat_share_text: 'Wird hari ini: dari surah {fs} ayat {fv} hingga surah {ts} ayat {tv} — {pct}% daripada khatam.', khat_share_done: 'Saya telah menghabiskan wird hari ini: dari surah {fs} ayat {fv} hingga surah {ts} ayat {tv} — {pct}% daripada khatam.',
+        khat_share: 'Kongsi kemajuan anda', khat_share_text: 'Wird hari ini: dari surah {fs} ayat {fv} hingga surah {ts} ayat {tv} · {pct}% daripada khatam.', khat_share_done: 'Saya telah menghabiskan wird hari ini: dari surah {fs} ayat {fv} hingga surah {ts} ayat {tv} · {pct}% daripada khatam.',
         plan_btn: 'Rancang khatam hafazan', plan_active: 'Khatam hafazan', plan_change: 'Tukar', plan_stop: 'Hentikan pelan', plan_eta: 'Jangkaan selesai', plan_done: 'Anda telah menghafaz seluruh Al-Quran, semoga Allah menerimanya', plan_one: 'ayat', plan_many: 'ayat', plan_daily: 'sehari', khat_done_toast: 'Khatam selesai, alhamdulillah. Semoga Allah menerima bacaan anda.', wird_done_toast: 'MasyaAllah, anda telah menyelesaikan wird hari ini.', khat_plan: 'Pelan khatam', khat_meta: 'Pilih tempoh, aplikasi akan mengira wird harian anda dari tempat bacaan anda.', khat_custom: 'Pilihan permulaan dalam akaun anda', khat_start_yours: 'Mulakan pelan anda', khat_done: 'Khatam selesai, alhamdulillah', khat_done_note: 'Anda telah sampai ke penghujung Al-Quran. Anda boleh memulakan pelan baharu dari akaun anda.', khat_from: 'Dari surah', khat_to: 'hingga surah', wird_done_title: 'Wird hari ini selesai, semoga Allah menerimanya', wird_today: 'Wird anda hari ini', khat_review: 'Ulang wird hari ini', khat_read: 'Baca wird', khat_end: 'Tamatkan pelan', khat_daily: 'Wird harian:', khat_done_pct: 'Selesai', khat_from_current: 'Dari kedudukan anda sekarang:', khat_from_start: 'Dari permulaan Al-Quran', khat_approx: 'lebih kurang.', khat_duration: 'Tempoh', khat_duration_q: 'Dalam berapa hari anda mahu menghabiskan Al-Quran?', khat_start_point: 'Titik permulaan', khat_start: 'Mulakan pelan', bm_verse: 'ayat', khat_days_left: 'tinggal {n} hari', khat_days: '{n} hari', verses_n: '{n} ayat',
         dw_title: 'Wird hari ini', dw_goal: 'Sasaran harian', dw_of: 'daripada', dw_done: 'Wird hari ini selesai, semoga Allah menerimanya', dw_listen: 'Didengar hari ini: {n}', dw_min: 'minit', week_dots: 'Ketetapan anda 7 hari terakhir',
         act_open: 'Kalendar', app_title: 'Al-Quran Al-Karim', cnt_surahs: 'surah', cont_from: 'Sambung dari surah', cont_from_juz: 'Sambung dari juzuk', cont_from_page: 'Sambung dari halaman', cont_reading: 'Sambung bacaan', dawn_kicker: 'Cahaya pagi', goal_done_surah: 'Surah selesai! Seterusnya:', goal_open: 'Buka', goal_start: 'Mulakan hafazan hari ini', goal_title: 'Sasaran anda hari ini', harvest_btn: 'Kongsi hasil minggu anda', home_intro: 'Baca surah dalam tulisan Uthmani dan dengar tilawah ayat demi ayat. Teks dan tilawah datang dari API Quran.com, diambil apabila surah dibuka dan kemudian disimpan pada peranti anda.', ijaza_juz: 'Juzuk', map_open: 'Peta', meter_of: 'daripada', meter_title: 'Penunjuk penguasaan', meter_week: 'Minggu ini', name_first: 'Tulis nama anda dahulu.', name_label: 'Nama', name_ph: 'Nama anda', review_fading: 'Ayat perlu diulang', review_forecast: 'Pudar dalam 3 hari', review_title: 'Ulang sebelum lupa', stopped_at: 'Anda berhenti pada ayat', story_link: 'Kisah anda', streak_since: 'Rentetan sejak', tasmee_link: 'Majlis tasmi\'', tadabbur_open: 'Ayat untuk tadabbur',
@@ -2471,7 +2471,7 @@ const STR = {
         notify_ayah: 'आज की आयत', notify_wird: 'दैनिक वर्द रिमाइंडर', notify_prayer: 'नमाज़ के समय', notify_kahf: 'सूरह अल-कह्फ़ रिमाइंडर',
         st_settings: 'सेटिंग्स',        st_settings_note: 'सब कुछ आपके डिवाइस पर सहेजा जाता है',        st_reading: 'पठन',        st_font: 'आयत फ़ॉन्ट आकार',        st_tafsir_sec: 'तफ़सीर',        st_tafsir_btn: 'सूरह में तफ़सीर बटन',
         search_results: 'खोज परिणाम',
-        khat_share: 'अपनी प्रगति साझा करें', khat_share_text: 'आज का विर्द: सूरह {fs} आयत {fv} से सूरह {ts} आयत {tv} तक — ख़त्म का {pct}%', khat_share_done: 'मैंने आज का विर्द पूरा किया: सूरह {fs} आयत {fv} से सूरह {ts} आयत {tv} तक — ख़त्म का {pct}%',
+        khat_share: 'अपनी प्रगति साझा करें', khat_share_text: 'आज का विर्द: सूरह {fs} आयत {fv} से सूरह {ts} आयत {tv} तक, ख़त्म का {pct}%', khat_share_done: 'मैंने आज का विर्द पूरा किया: सूरह {fs} आयत {fv} से सूरह {ts} आयत {tv} तक, ख़त्म का {pct}%',
         plan_btn: 'हिफ़्ज़ ख़त्म की योजना बनाएँ', plan_active: 'हिफ़्ज़ ख़त्म', plan_change: 'बदलें', plan_stop: 'योजना रोकें', plan_eta: 'अनुमानित समाप्ति', plan_done: 'आपने पूरा क़ुरआन याद कर लिया, अल्लाह क़बूल करे', plan_one: 'आयत', plan_many: 'आयत', plan_daily: 'प्रतिदिन', khat_done_toast: 'ख़त्म पूरा हुआ, अल्हम्दुलिल्लाह। अल्लाह आपकी तिलावत क़बूल करे।', wird_done_toast: 'माशाअल्लाह, आपने आज का विर्द पूरा किया।', khat_plan: 'ख़त्म की योजना', khat_meta: 'अवधि चुनें, ऐप आपकी पढ़ने की जगह से रोज़ का विर्द जोड़ देगा।', khat_custom: 'शुरुआत के विकल्प आपके खाते में', khat_start_yours: 'अपनी योजना शुरू करें', khat_done: 'ख़त्म पूरा हुआ, अल्हम्दुलिल्लाह', khat_done_note: 'आप क़ुरआन के अंत तक पहुँच गए हैं। आप अपने खाते से नई योजना शुरू कर सकते हैं।', khat_from: 'सूरह', khat_to: 'तक सूरह', wird_done_title: 'आज का विर्द पूरा हुआ, अल्लाह क़बूल करे', wird_today: 'आज का आपका विर्द', khat_review: 'आज का विर्द दोहराएँ', khat_read: 'विर्द पढ़ें', khat_end: 'योजना समाप्त करें', khat_daily: 'रोज़ का विर्द:', khat_done_pct: 'पूरा', khat_from_current: 'आपकी मौजूदा जगह से:', khat_from_start: 'क़ुरआन की शुरुआत से', khat_approx: 'लगभग।', khat_duration: 'अवधि', khat_duration_q: 'आप कितने दिनों में क़ुरआन पूरा करना चाहते हैं?', khat_start_point: 'शुरुआत की जगह', khat_start: 'योजना शुरू करें', bm_verse: 'आयत', khat_days_left: '{n} दिन बाक़ी', khat_days: '{n} दिन', verses_n: '{n} आयत',
         dw_title: 'आज का विर्द', dw_goal: 'आज का लक्ष्य', dw_of: '/', dw_done: 'आज का विर्द पूरा हुआ, अल्लाह क़बूल करे', dw_listen: 'आज सुना: {n}', dw_min: 'मिनट', week_dots: 'पिछले 7 दिनों में आपकी नियमितता',
         act_open: 'कैलेंडर', app_title: 'पवित्र क़ुरआन', cnt_surahs: 'सूरह', cont_from: 'सूरह से जारी रखें', cont_from_juz: 'जुज़ से जारी रखें', cont_from_page: 'पृष्ठ से जारी रखें', cont_reading: 'पढ़ना जारी रखें', dawn_kicker: 'सुबह की रोशनी', goal_done_surah: 'सूरह पूरी! अगली:', goal_open: 'खोलें', goal_start: 'आज ही हिफ़्ज़ शुरू करें', goal_title: 'आज का आपका लक्ष्य', harvest_btn: 'अपने हफ़्ते की उपलब्धि साझा करें', home_intro: 'सूरह उस्मानी लिपि में पढ़ें और तिलावत आयत दर आयत सुनें। पाठ और तिलावत Quran.com API से आते हैं, सूरह खोलने पर लाए जाते हैं और फिर आपके डिवाइस पर सहेजे रहते हैं।', ijaza_juz: 'जुज़', map_open: 'नक़्शा', meter_of: 'में से', meter_title: 'महारत सूचक', meter_week: 'इस हफ़्ते', name_first: 'पहले अपना नाम लिखें।', name_label: 'नाम', name_ph: 'आपका नाम', review_fading: 'दोहराने योग्य आयत', review_forecast: '3 दिन में धुँधली होंगी', review_title: 'भूलने से पहले दोहराएँ', stopped_at: 'आप इस आयत पर रुके', story_link: 'आपकी कहानी', streak_since: 'लगातार', tasmee_link: 'तस्मी मजलिस', tadabbur_open: 'तदब्बुर की आयत',
@@ -2512,18 +2512,18 @@ const TRANS_KEY = 'quran.translation.v1';
 // measured download size of the whole Quran in that language, so readers know the cost up front.
 const TRANSLATIONS = [
     { id: 'none', label: 'بدون ترجمة', lang: 'ar' },
-    { id: '20', label: 'English — Saheeh International', lang: 'en' },
-    { id: '31', label: 'Français — Muhammad Hamidullah', lang: 'fr' },
-    { id: '83', label: 'Español — Isa García', lang: 'es' },
-    { id: '234', label: 'اردو — فتح محمد جالندھری', lang: 'ur', rtl: true },
-    { id: '33', label: 'Indonesia — Kemenag RI', lang: 'id' },
-    { id: '77', label: 'Türkçe — Diyanet', lang: 'tr' },
-    { id: '213', label: 'বাংলা — আবু বকর যাকারিয়া', lang: 'bn' },
-    { id: '45', label: 'Русский — Эльмир Кулиев', lang: 'ru' },
-    { id: '27', label: 'Deutsch — Bubenheim & Elyas', lang: 'de' },
-    { id: '135', label: 'فارسی — انصاریان', lang: 'fa', rtl: true },
-    { id: '39', label: 'Melayu — Abdullah Basmeih', lang: 'ms' },
-    { id: '122', label: 'हिन्दी — अज़ीज़ुल हक़ उमरी', lang: 'hi' },
+    { id: '20', label: 'English, Saheeh International', lang: 'en' },
+    { id: '31', label: 'Français, Muhammad Hamidullah', lang: 'fr' },
+    { id: '83', label: 'Español, Isa García', lang: 'es' },
+    { id: '234', label: 'اردو، فتح محمد جالندھری', lang: 'ur', rtl: true },
+    { id: '33', label: 'Indonesia, Kemenag RI', lang: 'id' },
+    { id: '77', label: 'Türkçe, Diyanet', lang: 'tr' },
+    { id: '213', label: 'বাংলা, আবু বকর যাকারিয়া', lang: 'bn' },
+    { id: '45', label: 'Русский, Эльмир Кулиев', lang: 'ru' },
+    { id: '27', label: 'Deutsch, Bubenheim & Elyas', lang: 'de' },
+    { id: '135', label: 'فارسی، انصاریان', lang: 'fa', rtl: true },
+    { id: '39', label: 'Melayu, Abdullah Basmeih', lang: 'ms' },
+    { id: '122', label: 'हिन्दी, अज़ीज़ुल हक़ उमरी', lang: 'hi' },
 ];
 const TRANSLATION_MB = { '20': 1.1, '31': 1.1, '83': 1.1, '234': 1.5, '33': 1.2, '77': 1.1, '213': 2.3, '45': 1.5, '27': 1.1, '135': 1.7, '39': 1.6, '122': 2.4 };
 function translationInfo(id) {
@@ -2653,7 +2653,7 @@ function openSurahInfo(chapter) {
         row(t('info_rev_order'), arabicNumber(chapter.revelation_order)),
         row(t('info_rev_place'), placeLabel(chapter.revelation_place)),
         row(t('info_verses'), arabicNumber(chapter.verses_count)),
-        Array.isArray(chapter.pages) && chapter.pages.length === 2 ? row(t('info_pages'), `${arabicNumber(chapter.pages[0])} – ${arabicNumber(chapter.pages[1])}`) : null,
+        Array.isArray(chapter.pages) && chapter.pages.length === 2 ? row(t('info_pages'), `${arabicNumber(chapter.pages[0])} ,  ${arabicNumber(chapter.pages[1])}`) : null,
     ];
     backdrop.append(h('div', { class: 'theme-sheet info-sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('info_surah') },
         h('h2', { text: `${t('surah_word')} ${surahNameInUiLang(chapter)}` }),
@@ -3492,7 +3492,7 @@ function shadeLine(count) {
     return `${arabicNumber(count)} آية تشتاق لمراجعة دقيقة`;
 }
 // مقطع اليوم: one short verse for everyone today, picked deterministically from the UTC
-// date (a surah:verse reference only — the text itself always comes from the API). Recite
+// date (a surah:verse reference only, the text itself always comes from the API). Recite
 // it once at 60%+ and your streak grows; miss a day and it restarts. The streak is the
 // only thing stored; no mastery grades are touched.
 const DAILY_KEY = 'quran.daily.v1';
@@ -3532,7 +3532,7 @@ function dailyStreakLine(n) {
 }
 // غيث الورد: if you did anything today (read, listened, memorized), a few quiet rain
 // drops fall over the home tree when the page opens, then they are gone. Pure CSS over
-// the existing SVG; reduced-motion users get still dew drops. Nothing new is stored —
+// the existing SVG; reduced-motion users get still dew drops. Nothing new is stored , 
 // it reads the activity day-stamps the app already keeps.
 function hadActivityToday() {
     const now = new Date();
@@ -3673,7 +3673,7 @@ async function paintDailyCard(card, pick) {
                 markActivity();
                 paintDone(next);
             } else {
-                out.textContent = `${t('recite_result_almost')} · ${arabicNumber(p)}% — ${t('ladder_retry')}`;
+                out.textContent = `${t('recite_result_almost')} · ${arabicNumber(p)}% · ${t('ladder_retry')}`;
             }
         });
     };
@@ -4028,7 +4028,7 @@ let reciteStop = null;
 // The last mic/speech failure code, only so the copyable diagnostic line can carry it.
 let lastReciteError = '';
 // صدى المسجد: the microphone take of your last recitation test, kept only as an
-// in-memory blob for this session — never written to storage, never uploaded.
+// in-memory blob for this session, never written to storage, never uploaded.
 let echoTake = null;
 // Every failure path lands here: the real error code, a plain fix hint, and self-grade
 // buttons so the recitation test never dead-ends.
@@ -4141,7 +4141,7 @@ function testRecitation(surahId, verse, btn, out, applyGrade, chain) {
     let retriedSa = false;
     let rec = null;
     let silenceTimer = null;
-    // Echo capture: a parallel MediaRecorder on the same mic. Best-effort only —
+    // Echo capture: a parallel MediaRecorder on the same mic. Best-effort only , 
     // if the browser refuses a second mic consumer, the test works exactly as before
     // and no echo button appears. The take lives only in echoTake (memory, this session).
     let mediaRec = null;
@@ -4205,7 +4205,7 @@ function testRecitation(surahId, verse, btn, out, applyGrade, chain) {
         setMastery(surahId, verse.number, grade, 'recall');
         applyGrade(grade);
         const label = grade === 3 ? t('recite_result_right') : grade === 2 ? t('recite_result_almost') : t('recite_result_wrong');
-        out.textContent = prefix + `${label} · ${arabicNumber(pct)}%` + (grade === 3 && wasWhisper ? ` · ${t('whisper_done')}` : '') + (missed.length ? ` — ${t('recite_missed')} ${missed.join('، ')}` : '');
+        out.textContent = prefix + `${label} · ${arabicNumber(pct)}%` + (grade === 3 && wasWhisper ? ` · ${t('whisper_done')}` : '') + (missed.length ? ` · ${t('recite_missed')} ${missed.join('، ')}` : '');
         // مرآة التلاوة: the verse with exactly your missed words shaded, read aloud on tap.
         if (missedIdx.length && verse.audio) {
             const line = h('span', { class: 'ayah-text mirror-line' });
@@ -4236,7 +4236,7 @@ function testRecitation(surahId, verse, btn, out, applyGrade, chain) {
                 playBtn));
         }
         // صدى المسجد: after any graded test with a captured take, one tap plays your own
-        // voice, then the reciter on the same verse — call and response. The take is an
+        // voice, then the reciter on the same verse, call and response. The take is an
         // in-memory blob for this session only; it is never stored and never uploaded.
         addEcho = () => {
             if (!echoTake || echoAdded) return;
@@ -4298,7 +4298,7 @@ function testRecitation(surahId, verse, btn, out, applyGrade, chain) {
                                 applyGrade(g);
                                 ladderWrap.replaceChildren(h('span', { class: 'recite-hint', text: `${t('ladder_done')} · ${arabicNumber(p)}%` }));
                             } else {
-                                stepOut.textContent = `${t('recite_result_almost')} · ${arabicNumber(p)}% — ${t('ladder_retry')}`;
+                                stepOut.textContent = `${t('recite_result_almost')} · ${arabicNumber(p)}% · ${t('ladder_retry')}`;
                             }
                         });
                     };
@@ -4314,7 +4314,7 @@ function testRecitation(surahId, verse, btn, out, applyGrade, chain) {
         }
     };
     // ميزان الوقع: how your pace compares to the reciter's on the same verse. Durations
-    // only — your speaking window (first to last heard word) against the reciter mp3's
+    // only, your speaking window (first to last heard word) against the reciter mp3's
     // metadata duration. Nothing is recorded, stored or sent for this; it is arithmetic.
     const showPace = () => {
         if (!verse.audio) return;
@@ -4657,7 +4657,7 @@ async function loadWords(id, surah) {
 }
 
 // Word-level cloze (أكمل الآية): blanks one word of a verse so a memorizer can test themselves.
-// Display-only — the text is rebuilt from the untouched API string on reset.
+// Display-only, the text is rebuilt from the untouched API string on reset.
 function toggleCloze(row, verse) {
     const p = row.querySelector('.ayah-text');
     if (!p) return;
@@ -4981,7 +4981,7 @@ player.addEventListener('ended', () => {
 });
 
 // Continuous listening: a full-surah play that reaches the last verse flows into the next surah,
-// but only while its reader is on screen — listening from elsewhere still stops at the end.
+// but only while its reader is on screen, listening from elsewhere still stops at the end.
 // Transition bridge: a short milestone interlude when continuous play crosses into a
 // new surah. The basmala is always the API string via loadBasmala (hidden for surah 9).
 function showBridge(fromId, toId, onDone) {
@@ -5506,7 +5506,7 @@ function hijriToday() {
 
 // The copied text is exactly what the API returned, plus a reference line after it.
 async function copyVerse(chapter, verse) {
-    const text = `${verse.text}\n— ${verseRefText(chapter, verse.number)}`;
+    const text = `${verse.text}\n,  ${verseRefText(chapter, verse.number)}`;
     const fallback = () => {
         const area = document.createElement('textarea');
         area.value = text;
@@ -5594,7 +5594,7 @@ async function showPage(n) {
     const mine = ++token;
     stopAudio();
     state.open = null;
-    document.title = `${t('page_word')} ${arabicNumber(n)} — ${t('app_title')}`;
+    document.title = `${t('page_word')} ${arabicNumber(n)}: ${t('app_title')}`;
     app.replaceChildren(loadingBox(t('load_page')));
     try {
         const page = await loadPage(n);
@@ -5712,7 +5712,7 @@ function paintPage(n, page, failed) {
     }
 
     markActivity();
-    document.title = `${t('page_word')} ${arabicNumber(n)} — ${t('app_title')}`;
+    document.title = `${t('page_word')} ${arabicNumber(n)}: ${t('app_title')}`;
 
     const audioBar = h('div', { class: 'audio-bar', id: 'audio-bar' },
         h('div', { class: 'audio-row' },
@@ -5979,8 +5979,8 @@ function audioSaveButton(id, surah) {
 }
 
 /* ---------- travel pack ---------- */
-// رفيق السفر: one tap packs the whole memorization set — every surah holding at least one
-// graded verse — as text plus the current reciter's audio, so a trip never interrupts hifz.
+// رفيق السفر: one tap packs the whole memorization set, every surah holding at least one
+// graded verse, as text plus the current reciter's audio, so a trip never interrupts hifz.
 const TRAVEL_KEY = 'quran.travel.v1';
 function travelSet() {
     const ids = new Set();
@@ -6176,7 +6176,7 @@ async function scheduleNativeNotifications() {
                 if (!/^\d{1,2}:\d{2}$/.test(hm)) return;
                 const at = nativeToTs(hm, day);
                 if (prefs.enabled && prefs.prayer) items.push({ id: `mh-pre-${pr[0]}-${day}`, at: at - 900000, title: t('nt_pre_title'), body: t('nt_pre_body').replace('{prayer}', t('pr_' + pr[0].toLowerCase())), sound: '' });
-                if (adhan.master && adhan[pr[0]] !== false) items.push({ id: `mh-adhan-${pr[0]}-${day}`, at, title: t('nt_adhan_title').replace('{prayer}', t('pr_' + pr[0].toLowerCase())), body: t('nt_adhan_body').replace('{prayer}', t('pr_' + pr[0].toLowerCase())).replace('{place}', place.label ? ' — ' + place.label : ''), sound: 'adhan' });
+                if (adhan.master && adhan[pr[0]] !== false) items.push({ id: `mh-adhan-${pr[0]}-${day}`, at, title: t('nt_adhan_title').replace('{prayer}', t('pr_' + pr[0].toLowerCase())), body: t('nt_adhan_body').replace('{prayer}', t('pr_' + pr[0].toLowerCase())).replace('{place}', place.label ? ', ' + place.label : ''), sound: 'adhan' });
             });
         });
     }
@@ -6617,7 +6617,7 @@ function loadingBox(text) {
 
 async function showHome() {
     const mine = ++token;
-    document.title = `${t('app_title')} — ${t('app_tag')}`;
+    document.title = `${t('app_title')}: ${t('app_tag')}`;
     app.replaceChildren(loadingBox(t('load_list')));
 
     let chapters = null;
@@ -6771,7 +6771,7 @@ function paintHome(chapters) {
     if (prayPick) {
         const ref = prayPick.from === prayPick.to
             ? `${surahNameOf(chapters, prayPick.surah)} · ${t('bm_verse')} ${scriptNumber(prayPick.from)}`
-            : `${surahNameOf(chapters, prayPick.surah)} · ${t('pray_review_verses')} ${scriptNumber(prayPick.from)}–${scriptNumber(prayPick.to)}`;
+            : `${surahNameOf(chapters, prayPick.surah)} · ${t('pray_review_verses')} ${scriptNumber(prayPick.from)}, ${scriptNumber(prayPick.to)}`;
         view.append(h('div', { class: 'review-card prayer-review-card' },
             h('div', { class: 'review-card-text' },
                 h('strong', { text: t('pray_review_title') }),
@@ -7450,7 +7450,7 @@ async function showTasmee() {
             } else {
                 me.streak = 0;
                 tasmee.turn = (tasmee.turn + 1) % tasmee.players.length;
-                out.textContent = `${t('recite_result_almost')} · ${arabicNumber(pct)}% — ${t('tasmee_pass')}`;
+                out.textContent = `${t('recite_result_almost')} · ${arabicNumber(pct)}% · ${t('tasmee_pass')}`;
             }
             actions.append(h('button', { type: 'button', class: 'button button-secondary', onclick: () => nextVerse() }, t('tasmee_next')));
             body.querySelectorAll('.tasmee-chip').forEach((chip, i) => {
@@ -7602,7 +7602,7 @@ function openNoteSheet(surahId, verse, onDone) {
 /* ---------- verse echoes (لمسة التشابه) ---------- */
 // Long-press an ayah in the reader: show ayat already saved on this device that share its exact
 // opening or closing phrase. Everything is computed locally from the service worker's cached API
-// text (and the open surah) — no network, and no guessing: the shared run must be the same words,
+// text (and the open surah), no network, and no guessing: the shared run must be the same words,
 // in the same order, at the very start or the very end, exactly as the API returned them.
 let echoSheet = null;
 let echoCorpus = null;
@@ -7704,7 +7704,7 @@ function paintReader(id, surah, failed) {
             errorBox(t('err_surah_title'), t('err_surah_body'), () => showReader(id)),
             // A reader who lands here may not know the whole text can be saved for offline
             // reading; the pointer reuses the existing settings strings, so no new keys.
-            h('p', { class: 'error-hint' }, h('a', { href: '#/settings' }, `${t('st_off_note1')} — ${t('st_settings')}`)));
+            h('p', { class: 'error-hint' }, h('a', { href: '#/settings' }, `${t('st_off_note1')} · ${t('st_settings')}`)));
         app.replaceChildren(view);
         return;
     }
@@ -7720,7 +7720,7 @@ function paintReader(id, surah, failed) {
     markActivity();
     state.readerChapterName = surahNameInUiLang(chapter);
     state.readerVerseCount = chapter.verses_count;
-    document.title = `${t('surah_word')} ${surahNameInUiLang(chapter)} — ${t('app_title')}`;
+    document.title = `${t('surah_word')} ${surahNameInUiLang(chapter)}: ${t('app_title')}`;
 
     const status = h('span', { class: 'audio-status', 'data-status': '', role: 'status' });
     const mainPlay = h('button', { type: 'button', class: 'button', 'data-main-play': '', onclick: () => { state.continuous = true; play(state.playing === null ? 1 : state.playing); } },
@@ -7976,7 +7976,7 @@ function paintReader(id, surah, failed) {
             row.classList.add('is-marked');
             row.scrollIntoView({ block: 'center' });
         }
-        toast(`${t('toast_result')} ${arabicNumber(index + 1)} ${t('toast_of')} ${arabicNumber(matches.length)} — ${t('bm_verse')} ${arabicNumber(hit.number)}`);
+        toast(`${t('toast_result')} ${arabicNumber(index + 1)} ${t('toast_of')} ${arabicNumber(matches.length)} · ${t('bm_verse')} ${arabicNumber(hit.number)}`);
     };
     findInput.addEventListener('keydown', (event) => { if (event.key === 'Enter') doFind(); });
     toolsPanel.append(h('div', { class: 'jump-row' },
@@ -8442,7 +8442,7 @@ async function showJuz(n) {
     state.open = null;
     state.juz = null;
     state.marked = null;
-    document.title = state.uiLang === 'en' ? `Juz ${n} — ${t('app_title')}` : `الجزء ${JUZ_NAMES[n - 1]} — ${t('app_title')}`;
+    document.title = state.uiLang === 'en' ? `Juz ${n}: ${t('app_title')}` : `الجزء ${JUZ_NAMES[n - 1]}: ${t('app_title')}`;
     renderTabBar('home');
     app.replaceChildren(loadingBox(`${t('load_juz')} ${JUZ_NAMES[n - 1]}…`));
     let juz = null;
@@ -8701,7 +8701,7 @@ async function showSearch(rawQuery) {
     const mine = ++token;
     const query = rawQuery.trim();
     if (query.length >= 2) saveRecentSearch(query);
-    document.title = `${t('search_title')} — ${t('app_title')}`;
+    document.title = `${t('search_title')}: ${t('app_title')}`;
     renderTabBar('home');
     app.replaceChildren(loadingBox(t('load_search')));
 
@@ -9456,7 +9456,7 @@ async function showWitness(surahId) {
 }
 
 /* ---------- juz ijaza chain ---------- */
-// إجازة سلسلة: witness every surah of a juz at 95%+ and the chain closes — the card names
+// إجازة سلسلة: witness every surah of a juz at 95%+ and the chain closes, the card names
 // the latest memorizer and witness of that juz's chain.
 async function shareIjaza(juz) {
     const passes = readWitnessPasses();
@@ -9943,7 +9943,7 @@ function wirdCard(chapters) {
             h('div', { class: 'wird-actions' },
                 h('button', { type: 'button', class: 'button button-secondary', onclick: () => shareKhatmaProgress(status, 100) }, t('khat_share'))));
     }
-    const range = `${t('khat_from')} ${surahNameOf(chapters, status.from.s)} ${t('bm_verse')} ${scriptNumber(status.from.a)} — ${t('khat_to')} ${surahNameOf(chapters, status.to.s)} ${t('bm_verse')} ${scriptNumber(status.to.a)}`;
+    const range = `${t('khat_from')} ${surahNameOf(chapters, status.from.s)} ${t('bm_verse')} ${scriptNumber(status.from.a)} · ${t('khat_to')} ${surahNameOf(chapters, status.to.s)} ${t('bm_verse')} ${scriptNumber(status.to.a)}`;
     return h('div', { class: 'wird' },
         h('div', { class: 'wird-head' },
             h('span', { class: 'wird-title', text: status.doneToday ? t('wird_done_title') : t('wird_today') }),
@@ -10073,7 +10073,7 @@ function familyWirdSection() {
             h('span', { class: 'fam-member-name', text: member.name }),
             h('button', {
                 type: 'button', class: 'button button-secondary fam-open',
-                'aria-label': `${t('home_juz')} — ${member.name}`,
+                'aria-label': `${t('home_juz')} · ${member.name}`,
                 onclick: () => openFamilyMemberSheet(member.id),
             }, t('home_juz')));
     }));
@@ -10677,7 +10677,7 @@ function shareAppCard() {
                 h('button', { type: 'button', class: 'button button-secondary', onclick: async () => {
                     const url = 'https://mostafaheshameg.github.io/quran/';
                     if (navigator.share) {
-                        try { await navigator.share({ title: `${t('app_title')} — ${t('app_tag')}`, text: t('share_text'), url }); return; } catch (error) { if (error && error.name === 'AbortError') return; }
+                        try { await navigator.share({ title: `${t('app_title')} · ${t('app_tag')}`, text: t('share_text'), url }); return; } catch (error) { if (error && error.name === 'AbortError') return; }
                     }
                     try { await navigator.clipboard.writeText(url); toast(t('toast_link_copied')); } catch (error) { toast(url); }
                 } }, t('btn_share')))));
@@ -10709,7 +10709,7 @@ window.addEventListener('online', () => { queuePush(); });
 
 function showSettings() {
     ++token;
-    document.title = `${t('st_settings')} — ${t('app_title')}`;
+    document.title = `${t('st_settings')}: ${t('app_title')}`;
     paintSettings();
 }
 
@@ -10957,7 +10957,7 @@ const AVATAR_COLORS = ['#0f3d3e', '#6d5518', '#2f5d8a', '#7a3b2e', '#4a3b78', '#
 
 function showProfile() {
     ++token;
-    document.title = `${t('tab_signin')} — ${t('app_title')}`;
+    document.title = `${t('tab_signin')}: ${t('app_title')}`;
     paintProfile();
 }
 
@@ -11222,7 +11222,7 @@ const GUIDES = [
 function showGuides(id) {
     ++token;
     const guide = id ? GUIDES.find((item) => item.id === id) : null;
-    document.title = guide ? `${guide.title} — القرآن الكريم` : 'أدلة — القرآن الكريم';
+    document.title = guide ? `${guide.title}: القرآن الكريم` : 'أدلة، القرآن الكريم';
     renderTabBar('home');
     const view = h('div', { class: 'view' });
     if (!guide) {
@@ -11277,7 +11277,7 @@ function showGuides(id) {
 
 function showTerms() {
     const en = state.uiLang === 'en';
-    document.title = `${en ? 'Terms and privacy' : 'الشروط والخصوصية'} — ${t('app_title')}`;
+    document.title = `${en ? 'Terms and privacy' : 'الشروط والخصوصية'}: ${t('app_title')}`;
     const view = en ? h('div', { class: 'view legal' },
         h('h1', { text: 'Terms and privacy' }),
         h('p', { text: '© ٢٠٢٦ Mostafa Hesham, all rights reserved. This app is developed by Mostafa Hesham.' }),
@@ -11341,7 +11341,7 @@ async function tadabburPick() {
 async function showTadabbur() {
     ++token;
     stopAudio();
-    document.title = `${t('tadabbur_title')} — ${t('app_title')}`;
+    document.title = `${t('tadabbur_title')}: ${t('app_title')}`;
     const mine = token;
     const view = h('div', { class: 'view reader' });
     renderTabBar('home');
@@ -11586,7 +11586,7 @@ input.search{border-radius:12px;box-shadow:none}
     var w=build(); if(!w)return; paintLabels(w);
     var before=view.querySelector('.search-box');
     var host=view.querySelector('.reader-controls');
-    // v160: guard the insert — on the search screen .search-box lives inside the sticky
+    // v160: guard the insert, on the search screen .search-box lives inside the sticky
     // header, not in the view, and the old insertBefore threw NotFoundError.
     if(before&&before.parentNode===view){ if(before.previousElementSibling!==w) view.insertBefore(w,before); return; }
     if(host&&host.parentNode===view){ if(host.nextElementSibling!==w) host.after(w); return; }
