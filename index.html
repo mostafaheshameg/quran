@@ -6864,6 +6864,12 @@ function paintHome(chapters) {
                 { id: daily.surah, name_arabic: dailyChapter ? surahNameInUiLang(dailyChapter) : String(daily.surah) },
                 { text: daily.text, number: daily.verse }),
         }, icon(ICONS.share), h('span', { text: t('hero_share') })));
+        hero.append(h('button', {
+            type: 'button', class: 'hero-share-btn',
+            onclick: () => copyVerse(
+                { id: daily.surah, name_arabic: dailyChapter ? surahNameInUiLang(dailyChapter) : String(daily.surah) },
+                { text: daily.text, number: daily.verse }),
+        }, icon(ICONS.copy), h('span', { text: t('ayah_copy') })));
         heroRef.textContent = `${dailyChapter ? `${t('surah_word')} ${surahNameInUiLang(dailyChapter)}` : ''} · ${t('bm_verse')} ${scriptNumber(daily.verse)}`;
     }).catch(() => {
         // No verse is ever invented: if the source does not answer, the hero shows only reading progress.
