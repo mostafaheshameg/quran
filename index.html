@@ -1629,11 +1629,66 @@ html[data-face="modern"] .avatar-btn { border-radius: 14px; }
 .search-chip { display: inline-flex; align-items: center; }
 .switch::before { content: ''; position: absolute; inset: -4px -6px; border-radius: 999px; }
 </style>
+<style id="qr-v186-css">
+/* v186: opening skeleton, served in the HTML so it is on screen before any script runs.
+   It mirrors home (head + hero card + rows), so the first open looks open at once. */
+.sk-bar{display:block;border-radius:8px;background:linear-gradient(90deg,var(--line,#e6e2d8) 0%,#f4f1e9 50%,var(--line,#e6e2d8) 100%);background-size:200% 100%;animation:skPulse 1.5s ease-in-out infinite}
+@keyframes skPulse{0%{background-position:0% 0}100%{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.sk-bar{animation:none}}
+.sk-view{padding-top:6px}
+/* v187: compact home header */
+.home-meta{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.home-meta svg{width:14px;height:14px;opacity:.75}
+.home-meta-dot{width:3px;height:3px;border-radius:50%;background:currentColor;opacity:.45}
+.page-intro-foot{margin:0 0 6px;font-size:13px;line-height:1.8;text-align:start}
+/* v188: the ten-surah preview above the home cards */
+.list-preview{margin-top:6px}
+.preview-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 2px 10px}
+.preview-head .section-label{margin:0}
+.preview-all{font-size:13px;font-weight:600;color:var(--accent,#0e8f74);text-decoration:none;padding:6px 2px}
+.preview-all:active{opacity:.7}
+.sk-brand{width:74px;height:20px;border-radius:7px}
+.sk-appbar-actions{display:flex;gap:8px}
+.sk-round{width:45px;height:45px;border-radius:14px}
+.sk-title{width:150px;height:24px;margin-bottom:12px}
+.sk-sub{width:110px;height:11px;margin-bottom:9px}
+.sk-sub2{width:172px;margin:0}
+.sk-hero{margin:16px 14px 18px;padding:20px 18px;border-radius:22px;background:var(--card,#fff);border:1px solid var(--line,#e6e2d8);display:flex;flex-direction:column;gap:13px}
+.sk-hero-kicker{width:84px;height:13px}
+.sk-hero-line{width:100%;height:16px}
+.sk-hero-line2{width:70%}
+.sk-list{list-style:none;margin:0;padding:0 14px;display:flex;flex-direction:column;gap:10px}
+.sk-row{display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:18px;background:var(--card,#fff);border:1px solid var(--line,#e6e2d8)}
+.sk-num{width:30px;height:30px;border-radius:50%}
+.sk-name{flex:1;height:13px}
+.sk-meta{width:52px;height:10px}
+/* the served description stays for search engines and screen-reader-free markup, but
+   is no longer what the first screen shows */
+.boot-static.is-seo{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+/* v186: rows below the fold skip layout and paint until they scroll near the view.
+   The real size is remembered after the first render, so the scrollbar stays put. */
+.surah-item{content-visibility:auto;contain-intrinsic-size:auto 74px}
+.page-chip{content-visibility:auto;contain-intrinsic-size:auto 62px}
+</style>
 </head>
 <body>
+<div class="appbar appbar-sk" aria-hidden="true"><span class="sk-bar sk-brand"></span><span class="sk-appbar-actions"><span class="sk-bar sk-round"></span><span class="sk-bar sk-round"></span><span class="sk-bar sk-round"></span></span></div>
 <a class="skip-link" id="skip-link" href="#app">تخطَّ إلى المحتوى</a>
 <div id="app" class="app" role="main" tabindex="-1">
-<section class="boot-static">
+<div class="view sk-view" aria-hidden="true">
+<header class="page-head"><div class="head-row"><div><span class="sk-bar sk-title"></span><span class="sk-bar sk-sub"></span><span class="sk-bar sk-sub sk-sub2"></span></div></div></header>
+<section class="sk-hero"><span class="sk-bar sk-hero-kicker"></span><span class="sk-bar sk-hero-line"></span><span class="sk-bar sk-hero-line sk-hero-line2"></span></section>
+<ul class="sk-list">
+<li class="sk-row"><span class="sk-bar sk-num"></span><span class="sk-bar sk-name"></span><span class="sk-bar sk-meta"></span></li>
+<li class="sk-row"><span class="sk-bar sk-num"></span><span class="sk-bar sk-name"></span><span class="sk-bar sk-meta"></span></li>
+<li class="sk-row"><span class="sk-bar sk-num"></span><span class="sk-bar sk-name"></span><span class="sk-bar sk-meta"></span></li>
+<li class="sk-row"><span class="sk-bar sk-num"></span><span class="sk-bar sk-name"></span><span class="sk-bar sk-meta"></span></li>
+<li class="sk-row"><span class="sk-bar sk-num"></span><span class="sk-bar sk-name"></span><span class="sk-bar sk-meta"></span></li>
+<li class="sk-row"><span class="sk-bar sk-num"></span><span class="sk-bar sk-name"></span><span class="sk-bar sk-meta"></span></li>
+<li class="sk-row"><span class="sk-bar sk-num"></span><span class="sk-bar sk-name"></span><span class="sk-bar sk-meta"></span></li>
+</ul>
+</div>
+<section class="boot-static is-seo" aria-hidden="true">
 <h1>القرآن الكريم: قراءة واستماع</h1>
 <p>اقرأ سور القرآن الكريم كاملة بالرسم العثماني، واستمع إلى التلاوة آية بآية بصوت قرّاء مشهورين، مع التفسير الميسر وترجمات بعدة لغات. النص والتلاوة من واجهة Quran.com.</p>
 <p>التطبيق يحفظ آخر موضع وقفت عنده، ويتيح وضع الحفظ للتسميع، ومعاني الكلمات، وخطط الختمة اليومية، ومواقيت الصلاة واتجاه القبلة، ويعمل بلا إنترنت بعد حفظ السور على جهازك.</p>
@@ -2747,6 +2802,13 @@ applyUiLang();
 
 let token = 0;
 
+/* v186: idle scheduling. Work the first screen does not need (account restore, push
+   re-sync) waits for an idle slot instead of competing with the first paint. */
+function onIdle(fn, timeout) {
+    if (typeof requestIdleCallback === 'function') requestIdleCallback(fn, { timeout: timeout || 250 });
+    else setTimeout(fn, 16);
+}
+
 /* ---------- small helpers ---------- */
 
 function h(tag, props, ...children) {
@@ -3144,7 +3206,9 @@ function renderAppBar() {
             h('button', { type: 'button', class: 'icon-btn', 'aria-label': t('a11y_theme'), onclick: openThemeSheet }, icon(ICONS.palette)),
             h('a', { class: 'icon-btn', href: '#/settings', 'aria-label': t('st_settings') }, icon(ICONS.gear)),
             avatar));
+    const placeholder = document.querySelector('.appbar-sk');
     if (appBar && appBar.parentNode) appBar.replaceWith(bar);
+    else if (placeholder) placeholder.replaceWith(bar);
     else document.body.prepend(bar);
     appBar = bar;
 }
@@ -6650,7 +6714,9 @@ function loadingBox(text) {
 async function showHome() {
     const mine = ++token;
     document.title = `${t('app_title')}: ${t('app_tag')}`;
-    app.replaceChildren(loadingBox(t('load_list')));
+    // v186: on the first open the served skeleton is already on screen; leave it there
+    // until the list is ready instead of flashing a spinner over it.
+    if (!app.querySelector('.sk-view')) app.replaceChildren(loadingBox(t('load_list')));
 
     let chapters = null;
     try {
@@ -6664,18 +6730,55 @@ async function showHome() {
     paintHome(chapters);
 }
 
-function paintHome(chapters) {
+/* v188: the ten surahs a reader opens with, above the cards, with the way to the full list. */
+function previewSection(chapters) {
+    const rows = (chapters || []).slice(0, 10).map((chapter) => h('li', { class: 'surah-item' },
+        h('a', { class: 'surah', href: `#/surah/${chapter.id}` },
+            h('span', { class: 'surah-num', text: arabicNumber(chapter.id) }),
+            h('span', { class: 'surah-name', text: surahNameInUiLang(chapter) }),
+            h('span', { class: 'surah-meta', text: `${versesLabel(chapter.verses_count)} · ${placeLabel(chapter.revelation_place)}` }))));
+    return h('section', { class: 'list-section list-preview' },
+        h('div', { class: 'preview-head' },
+            h('h2', { class: 'section-label', text: t('home_surahs') }),
+            h('a', { class: 'preview-all', href: '#/surahs' }, t('all_surahs'))),
+        h('ul', { class: 'surah-list' }, ...rows));
+}
+
+async function showSurahs() {
+    const mine = ++token;
+    document.title = `${t('app_title')}: ${t('app_tag')}`;
+    if (!app.querySelector('.sk-view')) app.replaceChildren(loadingBox(t('load_list')));
+    let chapters = null;
+    try {
+        chapters = await loadChapters();
+        state.chapters = chapters;
+        state.chaptersFailed = false;
+    } catch (error) {
+        state.chaptersFailed = true;
+    }
+    if (mine !== token) return;
+    paintHome(chapters, 'full');
+}
+
+function paintHome(chapters, mode) {
+    const full = mode === 'full';
     const view = h('div', { class: 'view' });
     renderTabBar('home');
     view.append(
-        h('header', { class: 'page-head' },
+        // v187: one compact meta line (count + hijri date) instead of three stacked lines;
+        // the intro paragraph moves to the page foot so the list starts higher.
+        h('header', { class: 'page-head page-head-compact' },
             h('div', { class: 'head-row' },
                 h('div', {},
                     h('h1', { class: 'page-title', text: t('app_title') }),
-                    h('p', { class: 'page-meta', text: `${scriptNumber(114)} ${t('cnt_surahs')}` }),
-                    h('p', { class: 'hijri-line' }, icon(ICONS.calendar), h('span', { text: hijriToday() })))),
-            h('p', { class: 'page-intro', text: t('home_intro') })));
+                    h('p', { class: 'page-meta home-meta' },
+                        h('span', { text: `${scriptNumber(114)} ${t('cnt_surahs')}` }),
+                        h('span', { class: 'home-meta-dot', 'aria-hidden': 'true' }),
+                        icon(ICONS.calendar),
+                        h('span', { text: hijriToday() }))))));
 
+    if (!full) view.append(previewSection(chapters));
+    if (!full) {
     const hero = h('section', { class: 'hero' });
     const heroAyah = h('p', { class: 'hero-ayah' });
     const heroRef = h('p', { class: 'hero-ref' });
@@ -6718,7 +6821,8 @@ function paintHome(chapters) {
     const pinnedCard = pinnedAyahCard();
     if (pinnedCard) view.append(pinnedCard);
     view.append(dailyWirdCard());
-    view.append(wirdCard(chapters));
+    const wird = wirdCard(chapters);
+    if (wird) view.append(wird);
     const plan = readHifzPlan();
     const goal = hifzGoal(chapters);
     if (goal) {
@@ -6910,6 +7014,8 @@ function paintHome(chapters) {
         if (!recent) hero.remove();
     });
 
+    }
+    if (full) {
     const search = h('input', {
         type: 'search',
         class: 'search',
@@ -7065,13 +7171,15 @@ function paintHome(chapters) {
     };
     search.addEventListener('input', () => { state.query = search.value; if (state.query.trim()) { state.homeTab = 'surahs'; syncSeg(); } paint(); });
     paint();
+    }
 
     { const ad = adSlot('home'); if (ad) view.append(ad); }
     view.append(h('footer', { class: 'page-foot' },
+        h('p', { class: 'page-intro page-intro-foot', text: t('home_intro') }),
         h('p', { text: t('attr_note2') })));
 
     app.replaceChildren(view);
-    if (state.query) { search.focus(); search.setSelectionRange(search.value.length, search.value.length); }
+    if (full && state.query) { search.focus(); search.setSelectionRange(search.value.length, search.value.length); }
 }
 
 /* ---------- smart review session ---------- */
@@ -9941,6 +10049,11 @@ function weekDots() {
 function wirdCard(chapters) {
     const plan = readKhatma();
     if (!plan) {
+        // v187: with no khatma plan this block was a 327px empty card at the top of home.
+        // Starting a plan lives in the profile page (khatmaProfileSection), so home skips it.
+        return null;
+    }
+    if (false) {
         // Plans start right here on home: pick a duration, the daily portion follows the reading place.
         let days = 30;
         const chipRow = h('div', { class: 'wird-days' });
@@ -11527,6 +11640,7 @@ function route() {
             return;
         }
     }
+    if (hash === 'surahs') { showSurahs(); return; }
     showHome();
 }
 
@@ -11535,8 +11649,10 @@ applyFace();
 renderAppBar();
 document.body.append(h('div', { class: 'mini-player', id: 'mini-player', hidden: true }));
 markActivity();
-if (readGoogle()) loadFirebase();
-if (readNotify().enabled) syncSubscription();
+// v186: restoring the account and re-checking the push subscription wait for an idle
+// slot, so on a weak phone they never compete with the first paint.
+onIdle(() => { if (readGoogle()) loadFirebase(); }, 1500);
+onIdle(() => { if (readNotify().enabled) syncSubscription(); }, 2000);
 const skipLink = document.getElementById('skip-link');
 if (skipLink) {
     skipLink.addEventListener('click', (event) => {
@@ -11791,5 +11907,6 @@ input.search{border-radius:12px;box-shadow:none}
 })();
 </script>
 <script src="/mh-tools.js"></script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "ad962f6d633c4af8a4f23cbd46f99d50"}'></script>
 </body>
 </html>
